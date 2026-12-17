@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import { Icon } from "../components/ui/Icon";
+import { isPublished } from "../lib/listings";
 
 const SAVED_ITEMS_PREFIX = "eventflowSavedItems_";
 
@@ -84,7 +85,7 @@ export default function Venues() {
   const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   /*
-   * Load approved venues.
+   * Load published venues.
    */
   useEffect(() => {
     const loadVenues = () => {
@@ -93,11 +94,7 @@ export default function Venues() {
           localStorage.getItem("eventflowVenues") || "[]"
         );
 
-        const approvedVenues = savedVenues.filter(
-          (venue) => venue.status === "approved"
-        );
-
-        setVenues(approvedVenues);
+        setVenues(savedVenues.filter(isPublished));
       } catch (error) {
         console.error("Failed to load venues:", error);
         setVenues([]);
@@ -375,7 +372,7 @@ export default function Venues() {
               </h1>
 
               <p className="mt-5 max-w-2xl text-sm leading-7 text-mist sm:text-base">
-                Explore approved venues across Ghana and compare
+                Explore venues across Ghana and compare
                 spaces by location, guest capacity, event type and
                 starting price.
               </p>
@@ -664,7 +661,7 @@ export default function Venues() {
                 </h3>
 
                 <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-mist">
-                  We couldn't find an approved venue matching
+                  We couldn't find a venue matching
                   your current search and filters.
                 </p>
 

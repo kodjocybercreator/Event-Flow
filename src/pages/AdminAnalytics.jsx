@@ -4,6 +4,7 @@ import Navbar from '../components/Navbar';
 import { Card } from '../components/ui/Card';
 import { StatCard } from '../components/ui/StatCard';
 import { Icon } from '../components/ui/Icon';
+import { summarizeCommission } from '../lib/commission';
 
 const BOOKINGS_KEY = 'eventflowBookings';
 
@@ -85,6 +86,7 @@ export default function AdminAnalytics() {
       closed: closed.length,
       open,
       agreedValue: confirmed.reduce((t, b) => t + getAgreedAmount(b), 0),
+      commission: summarizeCommission(bookings),
     };
   }, [bookings]);
 
@@ -122,6 +124,21 @@ export default function AdminAnalytics() {
           <StatCard value={summary.open} label="In negotiation" icon="swap" detail="Quotes and counter offers" />
           <StatCard value={summary.confirmed} label="Confirmed" icon="check" detail="Price agreed by both sides" />
           <StatCard value={formatMoney(summary.agreedValue)} label="Agreed value" icon="tag" detail="Sum of confirmed prices" />
+        </div>
+
+        <div className="mb-8 grid gap-4 sm:grid-cols-2">
+          <StatCard
+            value={formatMoney(summary.commission.due.amount)}
+            label="Commission due"
+            icon="clock"
+            detail={`${summary.commission.due.count} locked bookings, 10% vendors and 15% venues`}
+          />
+          <StatCard
+            value={formatMoney(summary.commission.settled.amount)}
+            label="Commission settled"
+            icon="check"
+            detail={`${summary.commission.settled.count} bookings marked settled by providers`}
+          />
         </div>
 
         <div className="mb-8 grid gap-6 lg:grid-cols-3">

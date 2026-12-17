@@ -242,8 +242,6 @@ function createSmallUserSession(user) {
     category: user.category,
     location: user.location,
     status: user.status,
-    approvalStatus: user.approvalStatus,
-    approved: user.approved,
   };
 }
 
@@ -766,13 +764,7 @@ export default function VendorRegistration() {
           imageSources.length,
 
         status:
-          "pending",
-
-        approvalStatus:
-          "pending",
-
-        approved:
-          false,
+          "active",
 
         createdAt:
           now,
@@ -1001,9 +993,9 @@ export default function VendorRegistration() {
               </h1>
 
               <p className="mt-3 max-w-2xl text-sm leading-6 text-mist sm:text-base">
-                Tell organizers about your business,
-                showcase your previous work, and submit
-                your profile for EventFlow approval.
+                Tell organizers about your business and
+                show your previous work. You can start
+                taking requests as soon as you finish.
               </p>
             </div>
           </div>
@@ -1014,14 +1006,15 @@ export default function VendorRegistration() {
             </div>
 
             <div>
-              <p className="text-sm font-bold text-charcoal">
-                Your profile will be reviewed before going live
+              <p className="text-sm font-bold text-cream">
+                No waiting for approval
               </p>
 
-              <p className="mt-1 text-sm leading-6 text-raised/80">
-                EventFlow reviews vendor applications
-                and portfolio images before a vendor
-                profile is made available to organizers.
+              <p className="mt-1 text-sm leading-6 text-mist">
+                Your profile goes live when you submit.
+                Add more services later from your
+                dashboard and keep any of them as a
+                draft until you are ready to publish.
               </p>
             </div>
           </div>
@@ -1445,8 +1438,8 @@ export default function VendorRegistration() {
 
                   <p className="text-xs leading-5 text-mist">
                     Upload genuine examples of your previous
-                    work. EventFlow may review submitted images
-                    before approving your vendor profile.
+                    work. Organizers see these photos on your
+                    public profile.
                   </p>
                 </div>
               </div>
@@ -1456,13 +1449,12 @@ export default function VendorRegistration() {
               <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="text-sm font-bold text-cream">
-                    Ready to submit your vendor profile?
+                    Ready to publish your vendor profile?
                   </p>
 
                   <p className="mt-1 max-w-xl text-xs leading-5 text-mist">
-                    Your account will be submitted for EventFlow
-                    review. Your profile and portfolio will become
-                    publicly available after approval.
+                    Your profile and portfolio go public on
+                    EventFlow straight away.
                   </p>
                 </div>
 

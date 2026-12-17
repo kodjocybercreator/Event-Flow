@@ -189,14 +189,6 @@ export default function Register() {
         password,
         accountType,
         status: "active",
-        approvalStatus:
-          accountType === "venue" || accountType === "vendor"
-            ? "pending"
-            : "approved",
-        approved:
-          accountType === "venue" || accountType === "vendor"
-            ? false
-            : true,
         createdAt: now,
         updatedAt: now,
       };

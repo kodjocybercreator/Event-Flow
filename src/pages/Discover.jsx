@@ -1,3 +1,4 @@
+import { isPublished, isVendorAccountPublic } from "../lib/listings";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -71,7 +72,7 @@ export default function Discover() {
         .filter(
           (account) =>
             account.accountType === "vendor" &&
-            account.status === "approved"
+            isVendorAccountPublic(account)
         )
         .forEach((vendor) => {
           const vendorEmail = vendor.email?.toLowerCase();
@@ -89,7 +90,9 @@ export default function Discover() {
 
           if (!Array.isArray(vendorServices)) return;
 
-          vendorServices.forEach((service) => {
+          vendorServices
+            .filter((service) => isPublished(service) && service.available !== false)
+            .forEach((service) => {
             allServices.push({
               ...service,
               vendorId: vendor.id,
@@ -151,8 +154,8 @@ export default function Discover() {
   }, []);
 
   const listings = useMemo(() => {
-    const approvedVenues = venues
-      .filter((venue) => venue.status === "approved")
+    const publishedVenues = venues
+      .filter(isPublished)
       .map((venue) => ({
         id: venue.id,
         type: "Venues",
@@ -220,7 +223,7 @@ export default function Discover() {
       };
     });
 
-    return [...approvedVenues, ...vendorListings];
+    return [...publishedVenues, ...vendorListings];
   }, [venues, services]);
 
   const filteredListings = useMemo(() => {
@@ -407,7 +410,7 @@ export default function Discover() {
                   transition={{ duration: 0.8 }}
                   className="mt-6 max-w-2xl text-lead sm:text-xl"
                 >
-                  Explore approved venues and event professionals across Ghana.
+                  Explore venues and event professionals across Ghana.
                   Compare options, save your favourites, and connect with the
                   right provider for your event.
                 </motion.p>
@@ -536,7 +539,7 @@ export default function Discover() {
                 </h2>
               </div>
               <span className="hidden text-sm text-mist sm:block">
-                {listings.length} approved listings
+                {listings.length} listings
               </span>
             </div>
 
@@ -835,15 +838,6 @@ export default function Discover() {
                         </button>
                       </div>
 
-                      {/* APPROVED BADGE */}
-                      {listing.verified && (
-                        <div className="absolute bottom-4 left-4 flex items-center gap-1.5 rounded-xl bg-paper text-cream px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em]">
-                          <span className="flex h-4 w-4 items-center justify-center rounded-lg bg-gold text-[9px]">
-                            <Icon name="check" />
-                          </span>
-                          EventFlow approved
-                        </div>
-                      )}
                     </div>
 
                     {/* CARD CONTENT */}
@@ -939,10 +933,10 @@ export default function Discover() {
               <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-gold/10 text-lg font-bold text-gold mb-4">
                 <Icon name="check" />
               </div>
-              <h3 className="font-bold text-cream">Approved businesses</h3>
+              <h3 className="font-bold text-cream">Prices agreed up front</h3>
               <p className="mt-2 text-sm leading-6 text-mist">
-                Listings shown on EventFlow are reviewed before they become
-                available in the marketplace.
+                Send a request, agree a price in Messages, and the booking
+                is locked once both sides accept.
               </p>
             </Card>
             <Card padding="p-6">

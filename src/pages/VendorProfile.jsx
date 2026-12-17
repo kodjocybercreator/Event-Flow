@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Navbar from "../components/Navbar";
 import { Icon } from "../components/ui/Icon";
+import { isPublished, isVendorAccountPublic } from "../lib/listings";
 
 function getStoredUser() {
   try {
@@ -100,24 +101,9 @@ function getServiceImage(service) {
   );
 }
 
-/*
- * Public profiles should display approved services only.
- * Services created before the approval workflow may not have a status.
- * Those legacy services remain visible for compatibility.
- */
+/* Public profiles show published, available services only. */
 function isPublicService(service) {
-  if (service?.available === false) return false;
-
-  const status = String(
-    service?.status || service?.approvalStatus || ""
-  ).toLowerCase();
-
-  if (status) {
-    return status === "approved";
-  }
-
-  // Legacy services without an approval field.
-  return true;
+  return service?.available !== false && isPublished(service);
 }
 
 export default function VendorProfile() {
@@ -287,8 +273,8 @@ export default function VendorProfile() {
       return;
     }
 
-    if (vendor.status !== "approved") {
-      alert("This vendor is not yet approved for bookings.");
+    if (!isVendorAccountPublic(vendor)) {
+      alert("This vendor is not taking bookings right now.");
       return;
     }
 
@@ -344,7 +330,7 @@ export default function VendorProfile() {
     );
   }
 
-  if (vendor.status !== "approved") {
+  if (!isVendorAccountPublic(vendor)) {
     return (
       <div className="min-h-screen bg-surface text-cream">
         <Navbar />
@@ -355,7 +341,7 @@ export default function VendorProfile() {
               <span className="text-4xl"><Icon name="lock" /></span>
             </div>
             <p className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-amber">
-              Profile pending approval
+              Profile unavailable
             </p>
             <h1 className="mt-3 text-3xl font-bold tracking-tight text-cream">
               {vendor.name}
@@ -364,9 +350,8 @@ export default function VendorProfile() {
               {vendor.specialization}
             </p>
             <p className="mt-4 max-w-md mx-auto text-sm leading-6 text-mist">
-              This vendor has not yet been approved by EventFlow. Their profile
-              picture, cover photo and portfolio gallery are hidden until an
-              admin approves their application.
+              This vendor profile is not available on EventFlow right now.
+              Browse Discover to find other providers.
             </p>
 
             <div className="mt-8 grid grid-cols-2 gap-4">
@@ -378,7 +363,7 @@ export default function VendorProfile() {
                   <Icon name={vendor.icon} />
                 </div>
                 <p className="mt-2 text-xs text-amber">
-                  Hidden until approved
+                  Hidden
                 </p>
               </div>
               <div className="rounded-2xl border border-amber/20 bg-amber/10/50 p-6">
@@ -389,7 +374,7 @@ export default function VendorProfile() {
                   <Icon name="camera" />
                 </div>
                 <p className="mt-2 text-xs text-amber">
-                  Hidden until approved
+                  Hidden
                 </p>
               </div>
             </div>
@@ -564,7 +549,7 @@ export default function VendorProfile() {
                       Services coming soon
                     </h3>
                     <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-mist">
-                      This vendor has no approved, available services to display yet.
+                      This vendor has not published any services yet.
                     </p>
                   </div>
                 )}
@@ -737,9 +722,9 @@ export default function VendorProfile() {
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-raised text-emerald-600 shadow-sm">
                 <Icon name="check" />
               </div>
-              <h3 className="mt-4 font-bold text-cream">Verified by EventFlow</h3>
+              <h3 className="mt-4 font-bold text-cream">Book through EventFlow</h3>
               <p className="mt-2 text-sm leading-6 text-mist">
-                This vendor has been approved by EventFlow and is available for public discovery.
+                Send a request, agree a price and keep every message in one place.
               </p>
             </section>
 

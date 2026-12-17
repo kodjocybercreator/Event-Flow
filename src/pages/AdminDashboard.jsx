@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { withDelivery } from "../lib/notifications";
+import { isPublished, isVendorAccountPublic, visibilityLabel } from "../lib/listings";
+import CommissionStatus from "../components/CommissionStatus";
+import { getCommission, summarizeCommission } from "../lib/commission";
 import { Icon } from "../components/ui/Icon";
 import LiveActivity from "../components/admin/LiveActivity";
 import { getLiveSnapshot } from "../lib/liveActivity";
@@ -417,9 +420,7 @@ export default function AdminDashboard() {
     currentAccounts
       .filter(
         (account) =>
-          account.accountType === "vendor" &&
-          String(account.status || "pending").toLowerCase() !==
-            "approved"
+          account.accountType === "vendor"
       )
       .forEach((vendor) => {
         const vendorName =
@@ -434,30 +435,24 @@ export default function AdminDashboard() {
         addAdminNotification({
           sourceId: `vendor-registration-${vendor.id}`,
           type: "vendor_registration",
-          title: "New vendor registration",
-          message: `${vendorName} has registered and requires review.`,
-          severity: "warning",
-          linkSection: "approvals",
+          title: "New vendor joined",
+          message: `${vendorName} created a vendor profile.`,
+          severity: "info",
+          linkSection: "listings",
           createdAt: vendor.createdAt,
         });
       });
 
-    currentVenues
-      .filter(
-        (venue) =>
-          String(venue.status || "pending").toLowerCase() ===
-          "pending"
-      )
-      .forEach((venue) => {
+    currentVenues.forEach((venue) => {
         addAdminNotification({
           sourceId: `venue-registration-${venue.id}`,
           type: "venue_registration",
-          title: "New venue registration",
+          title: "New venue added",
           message: `${getVenueName(
             venue
-          )} has been submitted and requires review.`,
-          severity: "warning",
-          linkSection: "approvals",
+          )} was added${isPublished(venue) ? " and published" : " as a draft"}.`,
+          severity: "info",
+          linkSection: "listings",
           createdAt: venue.createdAt,
         });
       });
@@ -508,35 +503,12 @@ export default function AdminDashboard() {
     [accounts]
   );
 
-  const pendingVenues = useMemo(
-    () =>
-      venues.filter(
-        (venue) =>
-          String(venue.status || "pending").toLowerCase() ===
-          "pending"
-      ),
-    [venues]
-  );
+  // Admin is read-only: providers publish or draft their own listings.
+  const publishedVenues = useMemo(() => venues.filter(isPublished), [venues]);
 
-  const approvedVenues = useMemo(
-    () =>
-      venues.filter(
-        (venue) =>
-          String(venue.status || "").toLowerCase() ===
-          "approved"
-      ),
-    [venues]
-  );
+  const draftVenueCount = venues.length - publishedVenues.length;
 
-  const pendingVendors = useMemo(
-    () =>
-      vendors.filter(
-        (vendor) =>
-          String(vendor.status || "pending").toLowerCase() !==
-          "approved"
-      ),
-    [vendors]
-  );
+  const commissionSummary = useMemo(() => summarizeCommission(bookings), [bookings]);
 
   const unreadNotifications = useMemo(
     () => notifications.filter((item) => !item.read),
@@ -569,163 +541,6 @@ export default function AdminDashboard() {
     [securityLogs]
   );
 
-  const updateVenueStatus = (venueId, status) => {
-    const action =
-      status === "approved" ? "approve" : "reject";
-
-    const confirmed = window.confirm(
-      `Are you sure you want to ${action} this venue?`
-    );
-
-    if (!confirmed) return;
-
-    const currentVenues = getJson(VENUES_KEY, []);
-
-    const updatedVenues = currentVenues.map((venue) => {
-      if (String(venue.id) !== String(venueId)) {
-        return venue;
-      }
-
-      return {
-        ...venue,
-        status,
-        updatedAt: new Date().toISOString(),
-        reviewedAt: new Date().toISOString(),
-        reviewedBy: admin?.email || "admin",
-      };
-    });
-
-    saveJson(VENUES_KEY, updatedVenues);
-    setVenues(updatedVenues);
-
-    const venue = currentVenues.find(
-      (item) => String(item.id) === String(venueId)
-    );
-
-    const venueName = getVenueName(venue);
-
-    addSecurityLog({
-      type: `venue_${status}`,
-      description: `${venueName} was ${status} by ${
-        admin?.email || "admin"
-      }.`,
-      severity: status === "rejected" ? "high" : "info",
-    });
-
-    addAdminNotification({
-      sourceId: `venue-review-${venueId}-${status}`,
-      type: "venue_review",
-      title:
-        status === "approved"
-          ? "Venue approved"
-          : "Venue rejected",
-      message: `${venueName} has been ${status}.`,
-      severity: status === "approved" ? "success" : "warning",
-      linkSection: "approvals",
-    });
-
-    window.dispatchEvent(
-      new Event("eventflow-venues-updated")
-    );
-  };
-
-  const updateVendorStatus = (vendorId, status) => {
-    const action =
-      status === "approved" ? "approve" : "reject";
-
-    const confirmed = window.confirm(
-      `Are you sure you want to ${action} this vendor?`
-    );
-
-    if (!confirmed) return;
-
-    const currentAccounts = getJson(ACCOUNTS_KEY, []);
-
-    const updatedAccounts = currentAccounts.map((account) => {
-      if (String(account.id) !== String(vendorId)) {
-        return account;
-      }
-
-      return {
-        ...account,
-        status,
-        updatedAt: new Date().toISOString(),
-        reviewedAt: new Date().toISOString(),
-        reviewedBy: admin?.email || "admin",
-      };
-    });
-
-    saveJson(ACCOUNTS_KEY, updatedAccounts);
-    setAccounts(updatedAccounts);
-
-    const vendor = currentAccounts.find(
-      (item) => String(item.id) === String(vendorId)
-    );
-
-    const vendorName = getAccountName(vendor);
-
-    addSecurityLog({
-      type: `vendor_${status}`,
-      description: `${vendorName} was ${status} by ${
-        admin?.email || "admin"
-      }.`,
-      severity: status === "rejected" ? "high" : "info",
-    });
-
-    addAdminNotification({
-      sourceId: `vendor-review-${vendorId}-${status}`,
-      type: "vendor_review",
-      title:
-        status === "approved"
-          ? "Vendor approved"
-          : "Vendor rejected",
-      message: `${vendorName} has been ${status}.`,
-      severity: status === "approved" ? "success" : "warning",
-      linkSection: "approvals",
-    });
-
-    window.dispatchEvent(
-      new Event("eventflow-auth-changed")
-    );
-
-    window.dispatchEvent(
-      new Event("eventflow-accounts-updated")
-    );
-  };
-
-  const deleteVenue = (venueId) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to permanently delete this venue registration?"
-    );
-
-    if (!confirmed) return;
-
-    const currentVenues = getJson(VENUES_KEY, []);
-
-    const venue = currentVenues.find(
-      (item) => String(item.id) === String(venueId)
-    );
-
-    const updatedVenues = currentVenues.filter(
-      (item) => String(item.id) !== String(venueId)
-    );
-
-    saveJson(VENUES_KEY, updatedVenues);
-    setVenues(updatedVenues);
-
-    addSecurityLog({
-      type: "venue_deleted",
-      description: `${getVenueName(
-        venue
-      )} was permanently deleted by ${admin?.email || "admin"}.`,
-      severity: "high",
-    });
-
-    window.dispatchEvent(
-      new Event("eventflow-venues-updated")
-    );
-  };
-
   const markNotificationRead = (notificationId) => {
     const current = getJson(NOTIFICATIONS_KEY, []);
 
@@ -752,7 +567,8 @@ export default function AdminDashboard() {
   };
 
   const navigateToSection = (section) => {
-    setActiveSection(section);
+    // Older notifications still point at the removed approvals section.
+    setActiveSection(section === "approvals" ? "listings" : section);
     setMobileMenuOpen(false);
     setNotificationOpen(false);
   };
@@ -905,11 +721,10 @@ export default function AdminDashboard() {
       icon: "building",
     },
     {
-      id: "approvals",
-      label: "Approvals",
-      icon: "check",
-      count: pendingVenues.length + pendingVendors.length,
-      href: "/admin/approvals",
+      id: "listings",
+      label: "Listings",
+      icon: "layers",
+      count: venues.length + vendors.length,
     },
     {
       id: "analytics",
@@ -945,7 +760,7 @@ export default function AdminDashboard() {
 
   const sectionTitles = {
     overview: "Overview",
-    approvals: "Provider Approvals",
+    listings: "Venues & vendors",
     live: "Live bookings & events",
     bookings: "Bookings",
     users: "Users",
@@ -1314,9 +1129,9 @@ export default function AdminDashboard() {
                 />
 
                 <StatCard
-                  label="Approved Venues"
-                  value={approvedVenues.length}
-                  detail={`${pendingVenues.length} awaiting review`}
+                  label="Published venues"
+                  value={publishedVenues.length}
+                  detail={`${draftVenueCount} in drafts`}
                   icon="building"
                 />
 
@@ -1328,13 +1143,10 @@ export default function AdminDashboard() {
                 />
 
                 <StatCard
-                  label="Pending Reviews"
-                  value={
-                    pendingVenues.length +
-                    pendingVendors.length
-                  }
-                  detail={`${pendingVendors.length} vendors`}
-                  icon="check"
+                  label="Commission due"
+                  value={formatMoney(commissionSummary.due.amount)}
+                  detail={`${formatMoney(commissionSummary.settled.amount)} marked settled`}
+                  icon="tag"
                 />
               </section>
 
@@ -1359,23 +1171,23 @@ export default function AdminDashboard() {
 
                 <div className="rounded-3xl border border-line bg-raised p-6 shadow-sm">
                   <p className="text-xs font-semibold uppercase tracking-[0.15em] text-fog">
-                    Attention required
+                    At a glance
                   </p>
 
                   <div className="mt-5 space-y-3">
                     <AttentionCard
-                      label="Venue approvals"
-                      count={pendingVenues.length}
+                      label="Bookings in progress"
+                      count={liveCount}
                       onClick={() =>
-                        navigateToSection("approvals")
+                        navigateToSection("live")
                       }
                     />
 
                     <AttentionCard
-                      label="Vendor approvals"
-                      count={pendingVendors.length}
+                      label="Venues and vendors"
+                      count={venues.length + vendors.length}
                       onClick={() =>
-                        navigateToSection("approvals")
+                        navigateToSection("listings")
                       }
                     />
 
@@ -1481,12 +1293,12 @@ export default function AdminDashboard() {
           {/* =========================
               APPROVALS
           ========================== */}
-          {activeSection === "approvals" && (
+          {activeSection === "listings" && (
             <div className="space-y-6">
               <PageHeader
-                eyebrow="Provider verification"
-                title="Approvals"
-                description="Review and manage venue and vendor registrations before they become active on EventFlow."
+                eyebrow="View only"
+                title="Venues and vendors"
+                description="Everything providers have listed, including drafts. Providers publish and edit their own listings; this view cannot change them."
               />
 
               {/* VENUES */}
@@ -1495,17 +1307,17 @@ export default function AdminDashboard() {
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <h3 className="text-lg font-bold text-cream">
-                        Venue registrations
+                        Venues
                       </h3>
 
                       <p className="mt-1 text-sm text-mist">
-                        Verify venue information and uploaded
-                        gallery images.
+                        Venue details and gallery photos as the
+                        owner listed them.
                       </p>
                     </div>
 
-                    <span className="w-fit rounded-full bg-amber/10 px-3 py-1 text-xs font-bold text-amber">
-                      {pendingVenues.length} pending
+                    <span className="w-fit rounded-full bg-paper px-3 py-1 text-xs font-bold text-mist">
+                      {publishedVenues.length} published, {draftVenueCount} drafts
                     </span>
                   </div>
                 </div>
@@ -1592,12 +1404,13 @@ export default function AdminDashboard() {
                                   </h4>
 
                                   <span
-                                    className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${getStatusClasses(
-                                      venue.status
-                                    )}`}
+                                    className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${
+                                      isPublished(venue)
+                                        ? "bg-emerald-50 text-emerald-700"
+                                        : "bg-paper text-mist"
+                                    }`}
                                   >
-                                    {venue.status ||
-                                      "Pending"}
+                                    {visibilityLabel(venue)}
                                   </span>
                                 </div>
 
@@ -1673,53 +1486,7 @@ export default function AdminDashboard() {
                               </p>
                             </div>
 
-                            <div className="flex flex-wrap gap-2">
-                              {String(
-                                venue.status || "pending"
-                              ).toLowerCase() !==
-                                "approved" && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    updateVenueStatus(
-                                      venue.id,
-                                      "approved"
-                                    )
-                                  }
-                                  className="rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-cream transition hover:bg-emerald-700"
-                                >
-                                  Approve
-                                </button>
-                              )}
 
-                              {String(
-                                venue.status || "pending"
-                              ).toLowerCase() !==
-                                "rejected" && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    updateVenueStatus(
-                                      venue.id,
-                                      "rejected"
-                                    )
-                                  }
-                                  className="rounded-xl bg-rose/10 px-4 py-2.5 text-xs font-bold text-rose transition hover:bg-rose/15"
-                                >
-                                  Reject
-                                </button>
-                              )}
-
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  deleteVenue(venue.id)
-                                }
-                                className="rounded-xl border border-line bg-raised px-4 py-2.5 text-xs font-bold text-mist transition hover:border-rose/20 hover:bg-rose/10 hover:text-rose"
-                              >
-                                Delete
-                              </button>
-                            </div>
                           </div>
                         </div>
                       );
@@ -1734,18 +1501,17 @@ export default function AdminDashboard() {
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <h3 className="text-lg font-bold text-cream">
-                        Vendor registrations
+                        Vendors
                       </h3>
 
                       <p className="mt-1 text-sm text-mist">
-                        Review vendor information and portfolio
-                        photos before activating their marketplace
-                        profile.
+                        Vendor profiles and portfolio photos as
+                        the vendor listed them.
                       </p>
                     </div>
 
-                    <span className="w-fit rounded-full bg-amber/10 px-3 py-1 text-xs font-bold text-amber">
-                      {pendingVendors.length} pending
+                    <span className="w-fit rounded-full bg-paper px-3 py-1 text-xs font-bold text-mist">
+                      {vendors.length} vendors
                     </span>
                   </div>
                 </div>
@@ -1765,15 +1531,8 @@ export default function AdminDashboard() {
                       const vendorName =
                         getAccountName(vendor);
 
-                      const isApproved =
-                        String(
-                          vendor.status || "pending"
-                        ).toLowerCase() === "approved";
-
-                      const isRejected =
-                        String(
-                          vendor.status || ""
-                        ).toLowerCase() === "rejected";
+                      const isPublic =
+                        isVendorAccountPublic(vendor);
 
                       return (
                         <div
@@ -1801,12 +1560,13 @@ export default function AdminDashboard() {
                                   </h4>
 
                                   <span
-                                    className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${getStatusClasses(
-                                      vendor.status
-                                    )}`}
+                                    className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${
+                                      isVendorAccountPublic(vendor)
+                                        ? "bg-emerald-50 text-emerald-700"
+                                        : "bg-paper text-mist"
+                                    }`}
                                   >
-                                    {vendor.status ||
-                                      "Pending"}
+                                    {isVendorAccountPublic(vendor) ? "Public" : "Hidden"}
                                   </span>
                                 </div>
 
@@ -1986,14 +1746,8 @@ export default function AdminDashboard() {
                             />
 
                             <InfoItem
-                              label="Verification"
-                              value={
-                                isApproved
-                                  ? "Approved"
-                                  : isRejected
-                                  ? "Rejected"
-                                  : "Pending review"
-                              }
+                              label="Profile"
+                              value={isPublic ? "Public" : "Hidden"}
                             />
                           </div>
 
@@ -2001,13 +1755,12 @@ export default function AdminDashboard() {
                           <div className="mt-5 flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
                             <div>
                               <p className="text-xs text-fog">
-                                Approval control
+                                View only
                               </p>
 
                               <p className="mt-1 text-sm text-mist">
-                                Review the vendor's profile and
-                                portfolio before making the account
-                                publicly available.
+                                The vendor manages their own profile
+                                and decides which services to publish.
                               </p>
                             </div>
 
@@ -2023,39 +1776,10 @@ export default function AdminDashboard() {
                                   }
                                   className="rounded-xl border border-line bg-raised px-4 py-2.5 text-xs font-bold text-mist transition hover:border-gold/30 hover:bg-gold/10 hover:text-gold-dim"
                                 >
-                                  Review photos
+                                  View photos
                                 </button>
                               )}
 
-                              {!isApproved && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    updateVendorStatus(
-                                      vendor.id,
-                                      "approved"
-                                    )
-                                  }
-                                  className="rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-cream transition hover:bg-emerald-700"
-                                >
-                                  Approve
-                                </button>
-                              )}
-
-                              {!isRejected && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    updateVendorStatus(
-                                      vendor.id,
-                                      "rejected"
-                                    )
-                                  }
-                                  className="rounded-xl bg-rose/10 px-4 py-2.5 text-xs font-bold text-rose transition hover:bg-rose/15"
-                                >
-                                  Reject
-                                </button>
-                              )}
                             </div>
                           </div>
                         </div>
@@ -2093,6 +1817,22 @@ export default function AdminDashboard() {
                 description="Monitor organizer requests, provider agreements and booking status across EventFlow."
               />
 
+              <section className="grid gap-4 sm:grid-cols-2">
+                <StatCard
+                  label="Commission due"
+                  value={formatMoney(commissionSummary.due.amount)}
+                  detail={`${commissionSummary.due.count} locked booking${commissionSummary.due.count === 1 ? "" : "s"}, 10% vendors, 15% venues`}
+                  icon="tag"
+                />
+
+                <StatCard
+                  label="Commission settled"
+                  value={formatMoney(commissionSummary.settled.amount)}
+                  detail={`Marked settled by ${commissionSummary.settled.count} provider booking${commissionSummary.settled.count === 1 ? "" : "s"}`}
+                  icon="check"
+                />
+              </section>
+
               <section className="overflow-hidden rounded-3xl border border-line bg-raised shadow-sm">
                 {bookings.length === 0 ? (
                   <EmptyState
@@ -2127,6 +1867,10 @@ export default function AdminDashboard() {
 
                           <th className="px-6 py-4">
                             Status
+                          </th>
+
+                          <th className="px-6 py-4">
+                            Commission
                           </th>
                         </tr>
                       </thead>
@@ -2197,6 +1941,16 @@ export default function AdminDashboard() {
                                   "Pending"}
                               </span>
                             </td>
+
+                            <td className="px-6 py-5">
+                              {getCommission(booking) ? (
+                                <CommissionStatus booking={booking} compact />
+                              ) : (
+                                <span className="text-xs text-fog">
+                                  Not locked yet
+                                </span>
+                              )}
+                            </td>
                           </tr>
                         ))}
                       </tbody>
@@ -2236,7 +1990,7 @@ export default function AdminDashboard() {
                 <StatCard
                   label="Vendors"
                   value={vendors.length}
-                  detail={`${pendingVendors.length} awaiting approval`}
+                  detail="Service providers"
                   icon="tag"
                 />
 

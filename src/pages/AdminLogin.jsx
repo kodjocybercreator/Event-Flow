@@ -247,46 +247,46 @@ function AdminLogin() {
     <div className="min-h-screen bg-paper">
       <div className="grid min-h-screen lg:grid-cols-2">
         {/* Brand panel */}
-        <div className="relative hidden overflow-hidden bg-[#4f39f6] lg:flex">
+        <div className="relative hidden overflow-hidden bg-ink lg:flex">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.22),transparent_35%),radial-gradient(circle_at_bottom_left,rgba(0,0,0,0.2),transparent_40%)]" />
 
           <div className="relative flex w-full flex-col justify-between p-12 xl:p-16">
             <div>
               <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-raised text-xl font-black text-[#4f39f6] shadow-lg">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-raised text-xl font-black text-ink shadow-lg">
                   E
                 </div>
 
                 <div>
-                  <p className="text-lg font-bold text-cream">
+                  <p className="text-lg font-bold text-raised">
                     EventFlow
                   </p>
 
-                  <p className="text-xs text-cream/70">
+                  <p className="text-xs text-raised/70">
                     Administration Console
                   </p>
                 </div>
               </div>
 
               <div className="mt-24 max-w-xl">
-                <p className="text-sm font-semibold uppercase tracking-[0.2em] text-cream/70">
+                <p className="text-sm font-semibold uppercase tracking-[0.2em] text-raised/70">
                   Secure Operations
                 </p>
 
-                <h1 className="mt-4 text-5xl font-black leading-tight text-cream">
+                <h1 className="mt-4 text-5xl font-black leading-tight text-raised">
                   Manage your event marketplace with confidence.
                 </h1>
 
-                <p className="mt-6 max-w-lg text-lg leading-8 text-cream/75">
-                  Approve providers, follow live bookings and events, and keep
-                  an eye on platform activity from one secure workspace.
+                <p className="mt-6 max-w-lg text-lg leading-8 text-raised/75">
+                  See every listing, live booking and event across the
+                  marketplace from one secure, view-only workspace.
                 </p>
               </div>
             </div>
 
             <div className="grid grid-cols-3 gap-4">
               {[
-                ["01", "Approvals"],
+                ["01", "Listings"],
                 ["02", "Live bookings"],
                 ["03", "Security"],
               ].map(([number, label]) => (
@@ -294,10 +294,10 @@ function AdminLogin() {
                   key={number}
                   className="rounded-2xl border border-white/15 bg-raised/10 p-4 backdrop-blur"
                 >
-                  <p className="text-xs font-bold text-cream/50">
+                  <p className="text-xs font-bold text-raised/50">
                     {number}
                   </p>
-                  <p className="mt-2 text-sm font-semibold text-cream">
+                  <p className="mt-2 text-sm font-semibold text-raised">
                     {label}
                   </p>
                 </div>
@@ -311,7 +311,7 @@ function AdminLogin() {
           <div className="w-full max-w-md">
             <div className="mb-8 lg:hidden">
               <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#4f39f6] text-xl font-black text-cream">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold text-xl font-black text-raised">
                   E
                 </div>
 
@@ -333,7 +333,7 @@ function AdminLogin() {
                   <Icon name="lock" />
                 </div>
 
-                <p className="text-sm font-semibold text-[#4f39f6]">
+                <p className="text-sm font-semibold text-gold-dim">
                   Restricted Access
                 </p>
 
@@ -374,7 +374,7 @@ function AdminLogin() {
                     placeholder="admin@eventflow.com"
                     autoComplete="username"
                     disabled={isLocked || loading}
-                    className="w-full rounded-2xl border border-line-bright bg-raised px-4 py-3.5 text-sm text-cream outline-none transition placeholder:text-fog focus:border-[#4f39f6] focus:ring-4 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:bg-surface"
+                    className="w-full rounded-2xl border border-line-bright bg-raised px-4 py-3.5 text-sm text-cream outline-none transition placeholder:text-fog focus:border-gold focus:ring-4 focus:ring-gold/20 disabled:cursor-not-allowed disabled:bg-surface"
                     required
                   />
                 </div>
@@ -394,7 +394,7 @@ function AdminLogin() {
                       placeholder="Enter your password"
                       autoComplete="current-password"
                       disabled={isLocked || loading}
-                      className="w-full rounded-2xl border border-line-bright bg-raised px-4 py-3.5 pr-20 text-sm text-cream outline-none transition placeholder:text-fog focus:border-[#4f39f6] focus:ring-4 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:bg-surface"
+                      className="w-full rounded-2xl border border-line-bright bg-raised px-4 py-3.5 pr-20 text-sm text-cream outline-none transition placeholder:text-fog focus:border-gold focus:ring-4 focus:ring-gold/20 disabled:cursor-not-allowed disabled:bg-surface"
                       required
                     />
 
@@ -414,7 +414,7 @@ function AdminLogin() {
                 <button
                   type="submit"
                   disabled={isLocked || loading}
-                  className="w-full rounded-2xl bg-[#4f39f6] px-5 py-3.5 font-bold text-cream shadow-lg shadow-indigo-200 transition hover:bg-[#4330dc] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="w-full rounded-2xl bg-gold px-5 py-3.5 font-bold text-raised shadow-lg shadow-gold/20 transition hover:bg-gold-dim disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {loading
                     ? "Verifying access..."

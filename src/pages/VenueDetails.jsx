@@ -2,6 +2,19 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import Navbar from "../components/Navbar";
 import { Icon } from "../components/ui/Icon";
+import { isPublished } from "../lib/listings";
+
+/* Drafts stay private, but their owner can preview them. */
+function canViewVenue(venue) {
+  if (isPublished(venue)) return true;
+  try {
+    const user = JSON.parse(localStorage.getItem("eventflowUser") || "null");
+    const email = String(user?.email || "").toLowerCase();
+    return Boolean(email) && String(venue.ownerEmail || "").toLowerCase() === email;
+  } catch {
+    return false;
+  }
+}
 
 const BOOKINGS_KEY = "eventflowBookings";
 
@@ -138,7 +151,7 @@ export default function VenueDetails() {
         (item) => String(item.id) === String(id)
       );
 
-      if (!foundVenue || foundVenue.status !== "approved") {
+      if (!foundVenue || !canViewVenue(foundVenue)) {
         setVenue(null);
       } else {
         setVenue(foundVenue);
@@ -215,7 +228,7 @@ export default function VenueDetails() {
 
   const venueDescription =
     venue?.description ||
-    "This venue has been approved and listed on EventFlow. Contact the venue owner for more information about availability, pricing and event arrangements.";
+    "A venue listed on EventFlow. Contact the venue owner for more information about availability, pricing and event arrangements.";
 
   /*
    * ============================================================
@@ -789,7 +802,7 @@ export default function VenueDetails() {
 
             <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-mist">
               This venue may have been removed, is no longer
-              available, or has not yet been approved by EventFlow.
+              available, or has not been published yet.
             </p>
 
             <Link
@@ -913,7 +926,7 @@ export default function VenueDetails() {
                 </span>
 
                 <span className="rounded-full bg-emerald-500/90 px-3 py-1.5 text-xs font-bold text-cream">
-                  <Icon name="check" /> Approved
+                  <Icon name="check" /> Taking requests
                 </span>
               </div>
 
@@ -1180,8 +1193,8 @@ export default function VenueDetails() {
 
                 <Highlight
                   icon="check"
-                  title="EventFlow approval"
-                  text="This venue has been reviewed and approved for public listing."
+                  title="Book through EventFlow"
+                  text="Send a request, agree a price and keep every message in one place."
                 />
               </div>
             </section>
@@ -1491,7 +1504,7 @@ export default function VenueDetails() {
                   </div>
 
                   <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
-                    Approved
+                    Available
                   </span>
                 </div>
 
@@ -1567,7 +1580,7 @@ export default function VenueDetails() {
                 <DetailRow
                   icon="check"
                   label="Status"
-                  value="EventFlow approved"
+                  value="Listed on EventFlow"
                 />
               </div>
             </section>
@@ -1584,8 +1597,8 @@ export default function VenueDetails() {
               </h3>
 
               <p className="mt-2 text-sm leading-6 text-mist">
-                This venue has been approved by EventFlow and is
-                available for organizers to discover and request.
+                This venue is listed on EventFlow and organizers
+                can send it a booking request.
               </p>
             </section>
 
@@ -1633,7 +1646,7 @@ export default function VenueDetails() {
               </h3>
 
               <p className="mt-2 text-sm leading-6 text-fog">
-                Compare more approved venues and find a location
+                Compare more venues and find a location
                 that fits your event.
               </p>
 

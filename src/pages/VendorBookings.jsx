@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import { sendExternalNotification, withDelivery } from "../lib/notifications";
+import CommissionStatus from "../components/CommissionStatus";
 import { Icon } from "../components/ui/Icon";
 
 const BOOKINGS_KEY = "eventflowBookings";
@@ -2063,6 +2064,12 @@ export default function VendorBookings() {
                             </div>
                           </div>
                         </div>
+
+                        <CommissionStatus
+                          booking={booking}
+                          canSettle
+                          onSettled={loadEverything}
+                        />
 
                         {/* ORGANIZER COUNTER */}
 

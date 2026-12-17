@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from "react";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Navigate, Routes, Route, useLocation } from "react-router-dom";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminRoute from "./components/AdminRoute";
 
@@ -34,7 +34,6 @@ const BookingSuccess = lazy(() => import("./pages/BookingSuccess"));
 
 const AdminLogin = lazy(() => import("./pages/AdminLogin"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
-const AdminApprovals = lazy(() => import("./pages/AdminApprovals"));
 const AdminAnalytics = lazy(() => import("./pages/AdminAnalytics"));
 
 /* Start each new page at the top, or at #section when the link has one. */
@@ -114,7 +113,8 @@ export default function App() {
           {/* Admin */}
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/admin" element={admin(<AdminDashboard />)} />
-          <Route path="/admin/approvals" element={admin(<AdminApprovals />)} />
+          {/* Approvals were removed: providers publish their own listings. */}
+          <Route path="/admin/approvals" element={<Navigate to="/admin" replace />} />
           <Route path="/admin/analytics" element={admin(<AdminAnalytics />)} />
 
           <Route path="*" element={<Home />} />

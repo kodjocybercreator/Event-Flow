@@ -1,5 +1,7 @@
 import { useMemo } from "react";
 import { Icon } from "../ui/Icon";
+import CommissionStatus from "../CommissionStatus";
+import { getCommission } from "../../lib/commission";
 import { getLiveSnapshot } from "../../lib/liveActivity";
 
 /*
@@ -100,6 +102,11 @@ function BookingRow({ booking }) {
           </span>
         )}
       </p>
+      {getCommission(booking) && (
+        <div className="mt-2">
+          <CommissionStatus booking={booking} compact />
+        </div>
+      )}
     </li>
   );
 }

@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import { sendExternalNotification, withDelivery } from "../lib/notifications";
+import CommissionStatus from "../components/CommissionStatus";
 import { Icon } from "../components/ui/Icon";
+import { DRAFT, PUBLISHED, isPublished } from "../lib/listings";
 
 /* ============================================================
    STORAGE
@@ -653,6 +655,22 @@ export default function VenueDashboard() {
     0
   );
 
+  function setVenueVisibility(venueId, visibility) {
+    try {
+      const updated = getVenues().map((venue) =>
+        String(venue.id ?? venue._id) === String(venueId)
+          ? { ...venue, visibility, updatedAt: new Date().toISOString() }
+          : venue
+      );
+      localStorage.setItem(VENUES_KEY, JSON.stringify(updated));
+      window.dispatchEvent(new Event("eventflow-venues-updated"));
+      setVenues(updated);
+    } catch (error) {
+      console.error("Unable to update venue visibility:", error);
+      alert("The venue could not be updated. Please try again.");
+    }
+  }
+
   function refreshBookings() {
     setBookings(getBookings());
     setVenues(getVenues());
@@ -994,7 +1012,7 @@ export default function VenueDashboard() {
         "venue_counter",
       ].includes(status)
     ) {
-      return "bg-violet-50 text-violet-700 ring-violet-200";
+      return "bg-gold/10 text-gold-dim ring-gold/30";
     }
 
     if (
@@ -1032,7 +1050,7 @@ export default function VenueDashboard() {
         <div className="border-b border-line p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-wider text-violet-600">
+              <p className="text-xs font-semibold uppercase tracking-wider text-gold-dim">
                 {booking.eventType || "Event booking"}
               </p>
 
@@ -1079,7 +1097,7 @@ export default function VenueDashboard() {
               <span className="text-sm text-mist">
                 Your quotation
               </span>
-              <span className="font-bold text-violet-700">
+              <span className="font-bold text-gold-dim">
                 {formatPrice(venueCounter)}
               </span>
             </div>
@@ -1107,8 +1125,14 @@ export default function VenueDashboard() {
             </div>
           )}
 
+          <CommissionStatus
+            booking={booking}
+            canSettle
+            onSettled={() => refreshBookings()}
+          />
+
           {needsVenueResponse && (
-            <p className="rounded-xl border border-violet-100 bg-violet-50 p-3 text-sm text-violet-800">
+            <p className="rounded-xl border border-gold/20 bg-gold/10 p-3 text-sm text-gold-dim">
               The organizer has made a counter-offer. Review the
               amount and accept, reject, or send another quotation.
             </p>
@@ -1140,7 +1164,7 @@ export default function VenueDashboard() {
                 <button
                   type="button"
                   onClick={() => openQuoteModal(booking, "another")}
-                  className="rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-cream transition hover:bg-violet-700"
+                  className="rounded-xl bg-gold px-4 py-2.5 text-sm font-semibold text-raised transition hover:bg-gold-dim"
                 >
                   Counter again
                 </button>
@@ -1152,7 +1176,7 @@ export default function VenueDashboard() {
                 <button
                   type="button"
                   onClick={() => openQuoteModal(booking, "send")}
-                  className="rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-cream transition hover:bg-violet-700"
+                  className="rounded-xl bg-gold px-4 py-2.5 text-sm font-semibold text-raised transition hover:bg-gold-dim"
                 >
                   Send quotation
                 </button>
@@ -1185,7 +1209,7 @@ export default function VenueDashboard() {
       <div className="mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-6 lg:px-8">
         <div className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
           <div>
-            <div className="mb-2 flex items-center gap-2 text-sm font-medium text-violet-700">
+            <div className="mb-2 flex items-center gap-2 text-sm font-medium text-gold-dim">
               <span className="h-2 w-2 rounded-full bg-emerald-500" />
               Venue partner portal
             </div>
@@ -1221,7 +1245,7 @@ export default function VenueDashboard() {
         {feedback && (
           <div
             role="status"
-            className="mb-6 flex items-start justify-between gap-3 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm text-violet-800"
+            className="mb-6 flex items-start justify-between gap-3 rounded-xl border border-gold/30 bg-gold/10 px-4 py-3 text-sm text-gold-dim"
           >
             <p>{feedback}</p>
 
@@ -1236,10 +1260,10 @@ export default function VenueDashboard() {
           </div>
         )}
 
-        <div className="mb-8 overflow-hidden rounded-3xl bg-gradient-to-r from-violet-800 via-violet-700 to-indigo-700 p-6 text-cream shadow-lg sm:p-8">
+        <div className="mb-8 overflow-hidden rounded-3xl bg-ink p-6 text-raised shadow-lg sm:p-8">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
             <div>
-              <p className="text-sm font-medium text-violet-200">
+              <p className="text-sm font-medium text-raised/70">
                 Welcome back
               </p>
 
@@ -1250,18 +1274,18 @@ export default function VenueDashboard() {
                   "Venue partner"}
               </h2>
 
-              <p className="mt-2 max-w-xl text-sm leading-6 text-violet-100">
+              <p className="mt-2 max-w-xl text-sm leading-6 text-raised/80">
                 Stay on top of new enquiries and keep your venue
                 bookings moving forward.
               </p>
             </div>
 
             <div className="rounded-2xl border border-white/20 bg-raised/10 p-5 backdrop-blur-xl">
-              <p className="text-sm text-violet-100">Your venues</p>
+              <p className="text-sm text-raised/80">Your venues</p>
               <p className="mt-2 text-3xl font-extrabold">
                 {ownedVenues.length}
               </p>
-              <p className="mt-1 text-xs text-violet-200">
+              <p className="mt-1 text-xs text-raised/70">
                 Registered under your account
               </p>
             </div>
@@ -1274,7 +1298,7 @@ export default function VenueDashboard() {
               <p className="text-sm font-medium text-mist">
                 Total enquiries
               </p>
-              <span className="rounded-xl bg-violet-100 p-2 text-lg">
+              <span className="rounded-xl bg-gold/10 p-2 text-lg">
                 <Icon name="camera" />
               </span>
             </div>
@@ -1333,7 +1357,7 @@ export default function VenueDashboard() {
               {unreadNotifications}
             </p>
             <p className="mt-1 text-xs text-mist">
-              Also sent to your email and phone
+              Booking and message updates
             </p>
           </div>
         </div>
@@ -1352,8 +1376,8 @@ export default function VenueDashboard() {
               onClick={() => setActiveTab(tab.id)}
               className={`rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
                 activeTab === tab.id
-                  ? "bg-violet-700 text-cream shadow-sm"
-                  : "text-mist hover:bg-raised hover:text-violet-700"
+                  ? "bg-gold text-raised shadow-sm"
+                  : "text-mist hover:bg-raised hover:text-gold-dim"
               }`}
             >
               {tab.label}
@@ -1395,7 +1419,7 @@ export default function VenueDashboard() {
                   <button
                     type="button"
                     onClick={() => setActiveTab("bookings")}
-                    className="text-sm font-semibold text-violet-700 hover:text-violet-900"
+                    className="text-sm font-semibold text-gold-dim hover:text-cream"
                   >
                     View all bookings <Icon name="arrow-right" />
                   </button>
@@ -1462,18 +1486,18 @@ export default function VenueDashboard() {
                     <button
                       type="button"
                       onClick={() => setActiveTab("counteroffers")}
-                      className="flex w-full items-center justify-between rounded-xl bg-violet-50 p-4 text-left transition hover:bg-violet-100"
+                      className="flex w-full items-center justify-between rounded-xl bg-gold/10 p-4 text-left transition hover:bg-gold/10"
                     >
                       <div>
-                        <p className="text-sm font-semibold text-violet-900">
+                        <p className="text-sm font-semibold text-cream">
                           Counter-offers
                         </p>
-                        <p className="mt-1 text-xs text-violet-700">
+                        <p className="mt-1 text-xs text-gold-dim">
                           Awaiting your response
                         </p>
                       </div>
 
-                      <span className="text-2xl font-bold text-violet-800">
+                      <span className="text-2xl font-bold text-gold-dim">
                         {counterOfferBookings.length}
                       </span>
                     </button>
@@ -1561,13 +1585,13 @@ export default function VenueDashboard() {
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
                 placeholder="Search event or organizer..."
-                className="w-full rounded-xl border border-line bg-raised px-4 py-3 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
+                className="w-full rounded-xl border border-line bg-raised px-4 py-3 text-sm outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/20"
               />
 
               <select
                 value={statusFilter}
                 onChange={(event) => setStatusFilter(event.target.value)}
-                className="w-full rounded-xl border border-line bg-raised px-4 py-3 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
+                className="w-full rounded-xl border border-line bg-raised px-4 py-3 text-sm outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/20"
               >
                 <option value="all">All booking statuses</option>
                 <option value="pending">Awaiting quotation</option>
@@ -1597,7 +1621,7 @@ export default function VenueDashboard() {
                       setSearchTerm("");
                       setStatusFilter("all");
                     }}
-                    className="mt-4 rounded-xl bg-violet-700 px-4 py-2.5 text-sm font-semibold text-cream hover:bg-violet-800"
+                    className="mt-4 rounded-xl bg-gold px-4 py-2.5 text-sm font-semibold text-raised hover:bg-gold-dim"
                   >
                     Clear filters
                   </button>
@@ -1645,10 +1669,10 @@ export default function VenueDashboard() {
                 {counterOfferBookings.map((booking) => (
                   <div
                     key={String(getId(booking) ?? booking.bookingId)}
-                    className="overflow-hidden rounded-2xl border border-violet-200 bg-raised shadow-sm"
+                    className="overflow-hidden rounded-2xl border border-gold/30 bg-raised shadow-sm"
                   >
-                    <div className="border-b border-violet-100 bg-violet-50 p-5">
-                      <span className="inline-flex rounded-full bg-violet-100 px-3 py-1 text-xs font-bold text-violet-800">
+                    <div className="border-b border-gold/20 bg-gold/10 p-5">
+                      <span className="inline-flex rounded-full bg-gold/10 px-3 py-1 text-xs font-bold text-gold-dim">
                         Action required
                       </span>
 
@@ -1672,11 +1696,11 @@ export default function VenueDashboard() {
                           </p>
                         </div>
 
-                        <div className="rounded-xl border border-violet-200 bg-violet-50 p-4">
-                          <p className="text-xs font-medium text-violet-700">
+                        <div className="rounded-xl border border-gold/30 bg-gold/10 p-4">
+                          <p className="text-xs font-medium text-gold-dim">
                             Organizer's offer
                           </p>
-                          <p className="mt-2 text-xl font-extrabold text-violet-800">
+                          <p className="mt-2 text-xl font-extrabold text-gold-dim">
                             {formatPrice(getOrganizerCounterPrice(booking))}
                           </p>
                         </div>
@@ -1717,7 +1741,7 @@ export default function VenueDashboard() {
                         <button
                           type="button"
                           onClick={() => openQuoteModal(booking, "another")}
-                          className="rounded-xl bg-violet-700 px-4 py-3 text-sm font-semibold text-cream transition hover:bg-violet-800"
+                          className="rounded-xl bg-gold px-4 py-3 text-sm font-semibold text-raised transition hover:bg-gold-dim"
                         >
                           Send counter-offer
                         </button>
@@ -1756,7 +1780,7 @@ export default function VenueDashboard() {
 
               <Link
                 to="/venue-registration"
-                className="inline-flex items-center justify-center rounded-xl bg-violet-700 px-5 py-3 text-sm font-semibold text-cream shadow-sm transition hover:bg-violet-800"
+                className="inline-flex items-center justify-center rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-raised shadow-sm transition hover:bg-gold-dim"
               >
                 + Register a venue
               </Link>
@@ -1775,7 +1799,7 @@ export default function VenueDashboard() {
 
                 <Link
                   to="/venue-registration"
-                  className="mt-5 inline-flex rounded-xl bg-violet-700 px-5 py-3 text-sm font-semibold text-cream hover:bg-violet-800"
+                  className="mt-5 inline-flex rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-raised hover:bg-gold-dim"
                 >
                   Register your venue
                 </Link>
@@ -1785,7 +1809,7 @@ export default function VenueDashboard() {
                 {ownedVenues.map((venue) => {
                   const image = getVenueImage(venue);
                   const venueId = venue.id ?? venue._id;
-                  const status = normalize(venue.status || "pending");
+                  const published = isPublished(venue);
 
                   return (
                     <article
@@ -1799,7 +1823,7 @@ export default function VenueDashboard() {
                           className="h-48 w-full object-cover"
                         />
                       ) : (
-                        <div className="flex h-48 items-center justify-center bg-gradient-to-br from-violet-100 to-indigo-100 text-5xl">
+                        <div className="flex h-48 items-center justify-center bg-gold/10 text-5xl">
                           <Icon name="building" />
                         </div>
                       )}
@@ -1814,14 +1838,12 @@ export default function VenueDashboard() {
 
                           <span
                             className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                              status === "approved"
+                              published
                                 ? "bg-emerald-50 text-emerald-700"
-                                : status === "rejected"
-                                  ? "bg-rose-50 text-rose-700"
-                                  : "bg-amber/10 text-amber"
+                                : "bg-paper text-mist"
                             }`}
                           >
-                            {status.replaceAll("_", " ")}
+                            {published ? "Published" : "Draft"}
                           </span>
                         </div>
 
@@ -1833,7 +1855,7 @@ export default function VenueDashboard() {
                           Capacity: {venue.capacity || "Not specified"}
                         </p>
 
-                        <p className="mt-3 text-xl font-extrabold text-violet-800">
+                        <p className="mt-3 text-xl font-extrabold text-gold-dim">
                           {formatPrice(venue.price)}
                         </p>
 
@@ -1854,6 +1876,29 @@ export default function VenueDashboard() {
                               {venue.images.length === 1 ? "" : "s"}
                             </p>
                           )}
+
+                        <div className="mt-5 flex flex-wrap gap-2 border-t border-line pt-4">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setVenueVisibility(venueId, published ? DRAFT : PUBLISHED)
+                            }
+                            className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
+                              published
+                                ? "border border-line-bright bg-raised text-cream hover:bg-paper"
+                                : "bg-gold text-raised hover:bg-gold-dim"
+                            }`}
+                          >
+                            {published ? "Move to drafts" : "Publish venue"}
+                          </button>
+
+                          <Link
+                            to={`/venues/${encodeURIComponent(venueId)}`}
+                            className="rounded-xl px-4 py-2 text-sm font-semibold text-mist transition hover:bg-paper hover:text-cream"
+                          >
+                            {published ? "View public page" : "Preview"}
+                          </Link>
+                        </div>
                       </div>
                     </article>
                   );
@@ -1879,7 +1924,7 @@ export default function VenueDashboard() {
                 </p>
               </div>
 
-              <span className="rounded-full bg-violet-50 px-3 py-1.5 text-xs font-semibold text-violet-700">
+              <span className="rounded-full bg-gold/10 px-3 py-1.5 text-xs font-semibold text-gold-dim">
                 {unreadNotifications} unread
               </span>
             </div>
@@ -1902,7 +1947,7 @@ export default function VenueDashboard() {
                     className={`flex flex-col justify-between gap-3 rounded-xl border p-4 sm:flex-row sm:items-start ${
                       notification.read
                         ? "border-line bg-raised"
-                        : "border-violet-200 bg-violet-50/60"
+                        : "border-gold/30 bg-gold/5"
                     }`}
                   >
                     <div className="flex gap-3">
@@ -1936,7 +1981,7 @@ export default function VenueDashboard() {
                             getVenueNotifications(userEmail)
                           );
                         }}
-                        className="shrink-0 text-left text-xs font-semibold text-violet-700 hover:text-violet-900"
+                        className="shrink-0 text-left text-xs font-semibold text-gold-dim hover:text-cream"
                       >
                         Mark as read
                       </button>
@@ -1968,10 +2013,10 @@ export default function VenueDashboard() {
             aria-labelledby="venue-quote-title"
             className="my-auto w-full max-w-lg overflow-hidden rounded-2xl bg-raised shadow-2xl"
           >
-            <div className="bg-gradient-to-r from-violet-800 to-indigo-700 px-6 py-5 text-cream">
+            <div className="bg-ink px-6 py-5 text-raised">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-violet-200">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-raised/70">
                     Venue quotation
                   </p>
 
@@ -1984,7 +2029,7 @@ export default function VenueDashboard() {
                       : "Send your quotation"}
                   </h2>
 
-                  <p className="mt-1 text-sm text-violet-100">
+                  <p className="mt-1 text-sm text-raised/80">
                     {selectedBooking.eventName || "Event booking"}
                   </p>
                 </div>
@@ -2024,7 +2069,7 @@ export default function VenueDashboard() {
                     <p className="mt-3 text-sm text-mist">
                       Organizer's current offer
                     </p>
-                    <p className="mt-1 font-bold text-violet-700">
+                    <p className="mt-1 font-bold text-gold-dim">
                       {formatPrice(
                         getOrganizerCounterPrice(selectedBooking)
                       )}
@@ -2052,7 +2097,7 @@ export default function VenueDashboard() {
                   value={quotePrice}
                   onChange={(event) => setQuotePrice(event.target.value)}
                   placeholder="e.g. 2500"
-                  className="w-full rounded-xl border border-line px-4 py-3 text-lg font-semibold outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
+                  className="w-full rounded-xl border border-line px-4 py-3 text-lg font-semibold outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/20"
                 />
 
                 <p className="mt-2 text-xs text-mist">
@@ -2076,7 +2121,7 @@ export default function VenueDashboard() {
                   value={quoteNote}
                   onChange={(event) => setQuoteNote(event.target.value)}
                   placeholder="Add any details about your quotation..."
-                  className="w-full resize-y rounded-xl border border-line px-4 py-3 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
+                  className="w-full resize-y rounded-xl border border-line px-4 py-3 text-sm outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/20"
                 />
               </div>
 
@@ -2098,7 +2143,7 @@ export default function VenueDashboard() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex-1 rounded-xl bg-violet-700 px-4 py-3 text-sm font-semibold text-cream transition hover:bg-violet-800 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="flex-1 rounded-xl bg-gold px-4 py-3 text-sm font-semibold text-raised transition hover:bg-gold-dim disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {saving
                     ? "Sending..."
@@ -2133,7 +2178,7 @@ export default function VenueDashboard() {
           >
             <div className="sticky top-0 flex items-start justify-between gap-4 border-b border-line bg-raised px-6 py-5">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-violet-700">
+                <p className="text-xs font-semibold uppercase tracking-wider text-gold-dim">
                   Booking details
                 </p>
 
@@ -2254,7 +2299,7 @@ export default function VenueDashboard() {
                     <span className="text-sm text-mist">
                       Your quotation
                     </span>
-                    <span className="font-semibold text-violet-700">
+                    <span className="font-semibold text-gold-dim">
                       {formatPrice(getVenueCounterPrice(selectedBooking))}
                     </span>
                   </div>
@@ -2281,11 +2326,11 @@ export default function VenueDashboard() {
                 </div>
 
                 {selectedBooking.venueQuotationNote && (
-                  <div className="mt-4 rounded-xl bg-violet-50 p-4">
-                    <p className="text-xs font-semibold text-violet-800">
+                  <div className="mt-4 rounded-xl bg-gold/10 p-4">
+                    <p className="text-xs font-semibold text-gold-dim">
                       Your quotation message
                     </p>
-                    <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-violet-900">
+                    <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-cream">
                       {selectedBooking.venueQuotationNote}
                     </p>
                   </div>
@@ -2321,7 +2366,7 @@ export default function VenueDashboard() {
                       setShowDetailsModal(false);
                       openQuoteModal(selectedBooking, "another");
                     }}
-                    className="rounded-xl bg-violet-700 px-4 py-3 text-sm font-semibold text-cream hover:bg-violet-800"
+                    className="rounded-xl bg-gold px-4 py-3 text-sm font-semibold text-raised hover:bg-gold-dim"
                   >
                     Make another offer
                   </button>

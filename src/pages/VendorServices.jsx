@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import { Icon } from "../components/ui/Icon";
+import { DRAFT, PUBLISHED, isPublished } from "../lib/listings";
 
 const SERVICES_PREFIX = "eventflowServices_";
 
@@ -214,6 +215,14 @@ export default function VendorServices() {
   const handleSubmit = (event) => {
     event.preventDefault();
 
+    // "Save as draft" and "Publish" are both submit buttons.
+    const visibility =
+      event.nativeEvent?.submitter?.value === DRAFT ? DRAFT : PUBLISHED;
+    const doneMessage =
+      visibility === DRAFT
+        ? "Saved as a draft. Only you can see it."
+        : "Published. Organizers can now find this service.";
+
     if (!user) {
       alert("Please log in as a vendor.");
       return;
@@ -279,6 +288,8 @@ export default function VendorServices() {
             categoryIcons[form.category] ||
             "box",
 
+          visibility,
+
           updatedAt: new Date().toISOString(),
         };
       });
@@ -286,7 +297,7 @@ export default function VendorServices() {
       const saved = saveServices(updatedServices);
 
       if (saved) {
-        setSaveMessage("Service updated successfully.");
+        setSaveMessage(doneMessage);
         resetForm();
       }
 
@@ -328,6 +339,8 @@ export default function VendorServices() {
 
       available: true,
 
+      visibility,
+
       createdAt: now,
       updatedAt: now,
     };
@@ -338,7 +351,7 @@ export default function VendorServices() {
     ]);
 
     if (saved) {
-      setSaveMessage("Service added successfully.");
+      setSaveMessage(doneMessage);
       resetForm();
     }
   };
@@ -424,6 +437,20 @@ export default function VendorServices() {
      TOGGLE AVAILABILITY
   ============================================================ */
 
+  const toggleVisibility = (id) => {
+    const updatedServices = services.map((service) =>
+      String(service.id) !== String(id)
+        ? service
+        : {
+            ...service,
+            visibility: isPublished(service) ? DRAFT : PUBLISHED,
+            updatedAt: new Date().toISOString(),
+          }
+    );
+
+    saveServices(updatedServices);
+  };
+
   const toggleAvailability = (id) => {
     const updatedServices = services.map((service) => {
       if (String(service.id) !== String(id)) {
@@ -480,12 +507,14 @@ export default function VendorServices() {
     });
   }, [services, searchText]);
 
-  const activeServices = services.filter(
-    (service) => service.available !== false
-  ).length;
+  const publishedServices = services.filter(isPublished).length;
 
-  const unavailableServices =
-    services.length - activeServices;
+  const draftServices = services.length - publishedServices;
+
+  const editingPublished = services.some(
+    (service) =>
+      String(service.id) === String(editingId) && isPublished(service)
+  );
 
   /* ============================================================
      NO USER
@@ -621,28 +650,28 @@ export default function VendorServices() {
           <div className="rounded-2xl border border-line bg-raised p-4 shadow-sm sm:p-5">
             <div className="flex items-center justify-between">
               <p className="text-xs font-bold uppercase tracking-wider text-fog">
-                Available
+                Published
               </p>
 
               <span className="hidden h-2 w-2 rounded-full bg-emerald-500 sm:block" />
             </div>
 
             <p className="mt-3 text-2xl font-bold tracking-tight text-emerald-600">
-              {activeServices}
+              {publishedServices}
             </p>
           </div>
 
           <div className="col-span-2 rounded-2xl border border-line bg-raised p-4 shadow-sm sm:col-span-1 sm:p-5">
             <div className="flex items-center justify-between">
               <p className="text-xs font-bold uppercase tracking-wider text-fog">
-                Unavailable
+                Drafts
               </p>
 
               <span className="hidden h-2 w-2 rounded-full bg-elevated sm:block" />
             </div>
 
             <p className="mt-3 text-2xl font-bold tracking-tight text-mist">
-              {unavailableServices}
+              {draftServices}
             </p>
           </div>
         </section>
@@ -883,11 +912,24 @@ export default function VendorServices() {
               <div className="flex flex-col gap-3 border-t border-line pt-6 sm:flex-row md:col-span-2">
                 <button
                   type="submit"
-                  className="inline-flex items-center justify-center rounded-xl bg-gold px-6 py-3.5 text-sm font-bold text-cream shadow-sm transition hover:bg-gold-dim"
+                  name="visibility"
+                  value={PUBLISHED}
+                  className="inline-flex items-center justify-center rounded-xl bg-gold px-6 py-3.5 text-sm font-bold text-raised shadow-sm transition hover:bg-gold-dim"
                 >
-                  {editingId !== null
-                    ? "Save changes"
-                    : "Add service"}
+                  {editingId === null
+                    ? "Publish service"
+                    : editingPublished
+                      ? "Save changes"
+                      : "Save and publish"}
+                </button>
+
+                <button
+                  type="submit"
+                  name="visibility"
+                  value={DRAFT}
+                  className="inline-flex items-center justify-center rounded-xl border border-line-bright bg-raised px-6 py-3.5 text-sm font-bold text-cream transition hover:bg-surface"
+                >
+                  {editingPublished ? "Unpublish and save as draft" : "Save as draft"}
                 </button>
 
                 <button
@@ -960,6 +1002,8 @@ export default function VendorServices() {
             const isAvailable =
               service.available !== false;
 
+            const published = isPublished(service);
+
             const pricingType =
               service.pricingType ||
               "Starting from";
@@ -996,9 +1040,17 @@ export default function VendorServices() {
                     </span>
                   </div>
 
-                  <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.14em] text-gold">
-                    {category}
-                  </p>
+                  <div className="mt-6 flex items-center gap-2">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-gold-dim">
+                      {category}
+                    </p>
+
+                    {!published && (
+                      <span className="rounded-full bg-paper px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-mist ring-1 ring-line">
+                        Draft
+                      </span>
+                    )}
+                  </div>
 
                   <h3 className="mt-1.5 text-xl font-bold tracking-tight text-cream">
                     {serviceName}
@@ -1071,21 +1123,37 @@ export default function VendorServices() {
                     </button>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() =>
-                      toggleAvailability(service.id)
-                    }
-                    className={`mt-2 w-full rounded-xl py-2.5 text-xs font-bold transition ${
-                      isAvailable
-                        ? "bg-paper text-cream hover:bg-raised"
-                        : "bg-emerald-600 text-cream hover:bg-emerald-700"
-                    }`}
-                  >
-                    {isAvailable
-                      ? "Mark as unavailable"
-                      : "Make available"}
-                  </button>
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        toggleVisibility(service.id)
+                      }
+                      className={`rounded-xl py-2.5 text-xs font-bold transition ${
+                        published
+                          ? "border border-line bg-raised text-mist hover:bg-surface"
+                          : "bg-gold text-raised hover:bg-gold-dim"
+                      }`}
+                    >
+                      {published ? "Move to drafts" : "Publish"}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        toggleAvailability(service.id)
+                      }
+                      className={`rounded-xl py-2.5 text-xs font-bold transition ${
+                        isAvailable
+                          ? "border border-line bg-raised text-mist hover:bg-surface"
+                          : "bg-emerald-600 text-raised hover:bg-emerald-700"
+                      }`}
+                    >
+                      {isAvailable
+                        ? "Mark unavailable"
+                        : "Make available"}
+                    </button>
+                  </div>
                 </div>
               </article>
             );

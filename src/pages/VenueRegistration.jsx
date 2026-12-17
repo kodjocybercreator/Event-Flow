@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import { Icon } from "../components/ui/Icon";
+import { DRAFT, PUBLISHED } from "../lib/listings";
 
 const MAX_GALLERY_IMAGES = 8;
 
@@ -306,6 +307,10 @@ export default function VenueRegistration() {
   const handleSubmit = (e) => {
     e.preventDefault();
 
+    // "Save as draft" and "Publish" are both submit buttons.
+    const visibility =
+      e.nativeEvent?.submitter?.value === DRAFT ? DRAFT : PUBLISHED;
+
     setError("");
     setImageError("");
 
@@ -476,10 +481,11 @@ export default function VenueRegistration() {
         formData.description.trim(),
 
       /*
-        Important:
-        The venue remains pending until the admin approves it.
+        No admin approval: the owner chooses to keep the
+        venue as a private draft or publish it straight away.
       */
-      status: "pending",
+      status: "active",
+      visibility,
 
       /*
         Complete venue gallery.
@@ -554,7 +560,7 @@ export default function VenueRegistration() {
         )
       );
 
-      setSubmitted(true);
+      setSubmitted(visibility);
     } catch (storageError) {
       console.error(
         "Venue registration storage error:",
@@ -580,46 +586,44 @@ export default function VenueRegistration() {
 
         <main className="mx-auto flex min-h-[80vh] max-w-3xl items-center justify-center px-4 py-12 sm:px-6 sm:py-16">
           <div className="w-full overflow-hidden rounded-3xl border border-line bg-raised shadow-xl">
-            <div className="bg-gradient-to-br from-indigo-700 via-indigo-600 to-violet-600 px-6 py-10 text-center text-cream sm:px-10">
+            <div className="bg-ink px-6 py-10 text-center text-raised sm:px-10">
               <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-raised/15 ring-8 ring-white/10">
                 <span className="text-4xl">
                   <Icon name="check" />
                 </span>
               </div>
 
-              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-cream">
+              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-raised/70">
                 EventFlow Venues
               </p>
 
               <h1 className="mt-2 text-3xl font-bold sm:text-4xl">
-                Venue Submitted
+                {submitted === DRAFT ? "Draft saved" : "Venue published"}
               </h1>
 
-              <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-cream sm:text-base">
-                Your venue profile and gallery
-                have been submitted successfully.
-                Our team will review the
-                information before the venue is
-                published on EventFlow.
+              <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-raised/80 sm:text-base">
+                {submitted === DRAFT
+                  ? "Your venue and gallery are saved privately. Publish it from your venue dashboard when you are ready."
+                  : "Your venue is now live on EventFlow and organizers can send you booking requests."}
               </p>
             </div>
 
             <div className="p-6 sm:p-10">
-              <div className="rounded-2xl border border-amber/20 bg-amber/10 p-5">
+              <div className="rounded-2xl border border-line bg-surface p-5">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber/15 text-amber">
-                    <Icon name="clock" />
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold/15 text-gold-dim">
+                    <Icon name={submitted === DRAFT ? "lock" : "globe"} />
                   </div>
 
                   <div>
-                    <p className="font-bold text-amber-900">
-                      Pending approval
+                    <p className="font-bold text-cream">
+                      {submitted === DRAFT ? "Only you can see this draft" : "Public on Discover and Venues"}
                     </p>
 
-                    <p className="mt-1 text-sm leading-6 text-amber-800">
-                      Your venue will not appear
-                      in public venue discovery
-                      until it has been approved.
+                    <p className="mt-1 text-sm leading-6 text-mist">
+                      {submitted === DRAFT
+                        ? "Drafts do not appear in search. You can switch it to published at any time."
+                        : "You can switch it back to a draft from your dashboard to hide it."}
                     </p>
                   </div>
                 </div>
@@ -900,7 +904,7 @@ export default function VenueRegistration() {
 
               <section className="border-t border-line p-5 sm:p-8">
                 <div className="flex items-start gap-4">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-violet-50 text-xl">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gold/10 text-xl">
                     <Icon name="image" />
                   </div>
 
@@ -1209,10 +1213,10 @@ export default function VenueRegistration() {
                           </span>
 
                           <span>
-                            Your venue is placed
-                            under review and
-                            remains pending until
-                            approved.
+                            Choose to save it as a
+                            private draft or publish
+                            it straight away. There
+                            is no approval wait.
                           </span>
                         </div>
 
@@ -1222,11 +1226,10 @@ export default function VenueRegistration() {
                           </span>
 
                           <span>
-                            Once approved, your
-                            venue profile and
-                            gallery can appear in
-                            EventFlow venue
-                            discovery.
+                            Published venues appear
+                            in EventFlow venue
+                            discovery. You can
+                            unpublish at any time.
                           </span>
                         </div>
 
@@ -1262,17 +1265,32 @@ export default function VenueRegistration() {
 
                   <button
                     type="submit"
+                    name="visibility"
+                    value={DRAFT}
                     disabled={
                       isSubmitting ||
                       isProcessingImages
                     }
-                    className="rounded-xl bg-gold px-6 py-3 text-center text-sm font-bold text-cream shadow-sm transition hover:bg-gold-dim disabled:cursor-not-allowed disabled:opacity-60"
+                    className="rounded-xl border border-line-bright bg-raised px-6 py-3 text-center text-sm font-semibold text-cream transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    Save as draft
+                  </button>
+
+                  <button
+                    type="submit"
+                    name="visibility"
+                    value={PUBLISHED}
+                    disabled={
+                      isSubmitting ||
+                      isProcessingImages
+                    }
+                    className="rounded-xl bg-gold px-6 py-3 text-center text-sm font-bold text-raised shadow-sm transition hover:bg-gold-dim disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {isProcessingImages
                       ? "Processing photos..."
                       : isSubmitting
-                      ? "Submitting venue..."
-                      : "Submit Venue for Review"}
+                      ? "Saving venue..."
+                      : "Publish venue"}
                   </button>
                 </div>
               </div>
@@ -1281,7 +1299,7 @@ export default function VenueRegistration() {
             {/* SIDEBAR */}
 
             <aside className="space-y-5">
-              <div className="rounded-3xl border border-gold/20 bg-gradient-to-br from-indigo-700 to-violet-700 p-6 text-cream shadow-sm">
+              <div className="rounded-3xl bg-ink p-6 text-raised shadow-sm">
                 <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-raised/15 text-xl">
                   <Icon name="sparkle" />
                 </div>
@@ -1290,7 +1308,7 @@ export default function VenueRegistration() {
                   Build a strong venue profile
                 </h2>
 
-                <p className="mt-2 text-sm leading-6 text-cream">
+                <p className="mt-2 text-sm leading-6 text-raised/80">
                   Good photos and accurate
                   information help organizers
                   understand your venue before they

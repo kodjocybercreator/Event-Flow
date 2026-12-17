@@ -800,13 +800,12 @@ function ListingDetails() {
                 </div>
 
                 <h3 className="mt-4 font-bold text-cream">
-                  EventFlow verified
+                  Booking through EventFlow
                 </h3>
 
                 <p className="mt-2 text-sm leading-6 text-mist">
-                  This listing has been approved for display on
-                  EventFlow. Organizers can review the provider's
-                  information before sending a booking request.
+                  Review the provider's information, then send a
+                  booking request. Prices are agreed in Messages.
                 </p>
               </section>
 

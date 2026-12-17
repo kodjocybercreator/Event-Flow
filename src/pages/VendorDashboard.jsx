@@ -763,44 +763,6 @@ function VendorDashboard() {
           </div>
         </section>
 
-        {/* PENDING APPROVAL BANNER */}
-        {(function () {
-          const cu = getCurrentUser();
-          if (
-            cu &&
-            (String(cu.status || cu.approvalStatus || 'pending').toLowerCase() !== 'approved')
-          ) {
-            return (
-              <section className="mb-6">
-                <div className="rounded-2xl border border-amber/20 bg-amber/10 p-5 sm:p-6 shadow-sm">
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber/15 text-xl font-bold text-amber">
-                        <Icon name="clock" />
-                      </span>
-                      <div>
-                        <h3 className="font-bold text-cream">
-                          Profile pending approval
-                        </h3>
-                        <p className="mt-1 text-sm text-mist">
-                          Your vendor profile and media are hidden from the
-                          public marketplace until an EventFlow admin approves
-                          your application.
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <p className="text-xs font-bold uppercase tracking-wide text-amber">
-                        Status: {cu.status || cu.approvalStatus || 'Pending'}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </section>
-            );
-          }
-          return null;
-        })()}
 
         {/* TOP METRICS */}
         <section className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
