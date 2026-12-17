@@ -107,7 +107,7 @@ export default function ProfileSettings() {
         <Link to={DASHBOARD[role] || "/"} className="text-sm text-mist hover:text-cream">
           Back to dashboard
         </Link>
-        <h1 className="mt-3 text-3xl font-bold text-cream">Your profile</h1>
+        <h1 className="mt-3 text-3xl font-bold text-cream">Me</h1>
         <p className="mt-2 text-mist">
           {isProvider
             ? "This is what organizers see about you and your business. Change it whenever you like."

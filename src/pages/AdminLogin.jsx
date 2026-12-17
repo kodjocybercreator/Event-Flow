@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Icon } from "../components/ui/Icon";
-
-const ADMIN_EMAIL = "admin@eventflow.com";
-const ADMIN_PASSWORD = "Admin@123";
+import { ADMIN_EMAIL, ADMIN_PASSWORD } from "../lib/admin";
 
 const MAX_ATTEMPTS = 5;
 const LOCKOUT_MINUTES = 10;
@@ -32,6 +30,12 @@ function createId(prefix = "EF") {
 function getSecurityState() {
   const stored = getJson("eventflowAdminSecurity", null);
 
+  // A lock that has run out starts the count again; otherwise one more
+  // typo straight after the lock would lock the console again.
+  if (stored?.lockedUntil && new Date(stored.lockedUntil).getTime() <= Date.now()) {
+    return { ...stored, failedAttempts: 0, lockedUntil: null };
+  }
+
   return (
     stored || {
       failedAttempts: 0,
@@ -44,13 +48,16 @@ function getSecurityState() {
 
 function AdminLogin() {
   const navigate = useNavigate();
+  const location = useLocation();
 
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(() => String(location.state?.email || ""));
   const [password, setPassword] = useState("");
 
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState(() =>
+    location.state?.fromUserLogin ? "Admin accounts sign in here, not on the main sign-in page." : ""
+  );
 
   const [loading, setLoading] = useState(false);
   const [lockedUntil, setLockedUntil] = useState(null);
@@ -141,9 +148,10 @@ function AdminLogin() {
 
     await new Promise((resolve) => setTimeout(resolve, 500));
 
+    // Phone keyboards and autofill often add a space at the end.
     if (
       cleanEmail === ADMIN_EMAIL &&
-      password === ADMIN_PASSWORD
+      password.trim() === ADMIN_PASSWORD
     ) {
       const now = new Date();
       const expiresAt = new Date(

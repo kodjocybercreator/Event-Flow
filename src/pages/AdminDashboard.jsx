@@ -271,7 +271,7 @@ export default function AdminDashboard() {
 
       if (
         storedAdmin.sessionExpiresAt &&
-        Date.now() > Number(storedAdmin.sessionExpiresAt)
+        Date.now() > new Date(storedAdmin.sessionExpiresAt).getTime()
       ) {
         localStorage.removeItem(ADMIN_SESSION_KEY);
         navigate("/admin/login", { replace: true });

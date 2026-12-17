@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import { isBlacklisted } from "../lib/blacklist";
+import { isAdminEmail } from "../lib/admin";
 import { Icon } from "../components/ui/Icon";
 
 export default function Login() {
@@ -93,6 +94,12 @@ export default function Login() {
 
     if (!password) {
       setError("Please enter your password.");
+      return;
+    }
+
+    // The admin account has its own sign-in page.
+    if (isAdminEmail(email)) {
+      navigate("/admin/login", { state: { email, fromUserLogin: true } });
       return;
     }
 
@@ -532,9 +539,9 @@ export default function Login() {
                 <Icon name="arrow-left" /> Back to EventFlow
               </Link>
 
-              <span className="text-xs text-fog">
-                Ghana's event marketplace
-              </span>
+              <Link to="/admin/login" className="text-xs font-medium text-fog transition hover:text-gold">
+                Admin sign in
+              </Link>
             </div>
           </div>
         </div>
