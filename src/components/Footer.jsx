@@ -16,6 +16,7 @@ const columns = [
       { label: 'Join as a vendor', to: '/register/vendor' },
       { label: 'List your venue', to: '/register/venue' },
       { label: 'Log in', to: '/login' },
+      { label: 'Terms and privacy', to: '/terms' },
     ],
   },
 ];

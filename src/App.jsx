@@ -27,6 +27,8 @@ const Venues = lazy(() => import("./pages/Venues"));
 const OrganizerDashboard = lazy(() => import("./pages/OrganizerDashboard"));
 const Me = lazy(() => import("./pages/Me"));
 const Messages = lazy(() => import("./pages/Messages"));
+const ProfileSettings = lazy(() => import("./pages/ProfileSettings"));
+const Terms = lazy(() => import("./pages/Terms"));
 
 const ListingDetails = lazy(() => import("./pages/ListingDetails"));
 const BookingRequest = lazy(() => import("./pages/BookingRequest"));
@@ -90,6 +92,7 @@ export default function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/register/:accountType" element={<Register />} />
           <Route path="/vendor-registration" element={<VendorRegistration />} />
+          <Route path="/terms" element={<Terms />} />
 
           {/* Organizer: the dashboard is the organizer's home */}
           <Route path="/dashboard/organizer" element={organizer(<OrganizerDashboard />)} />
@@ -109,6 +112,7 @@ export default function App() {
 
           {/* Shared inbox: counter offers and notifications */}
           <Route path="/messages" element={signedIn(<Messages />)} />
+          <Route path="/account/profile" element={signedIn(<ProfileSettings />)} />
 
           {/* Admin */}
           <Route path="/admin/login" element={<AdminLogin />} />

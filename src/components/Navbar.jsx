@@ -206,7 +206,7 @@ export default function Navbar() {
           ) : (
             <>
               <Link
-                to={isOrganizer ? '/organizer/me' : dashboardPath}
+                to={isOrganizer ? '/organizer/me' : '/account/profile'}
                 className="flex items-center gap-3 rounded-xl border border-line bg-raised px-4 py-2.5 transition-all hover:border-gold/30 hover:bg-surface"
               >
                 <Avatar src={user.profileImage} label={accountName} size="sm" />
@@ -263,7 +263,7 @@ export default function Navbar() {
             <div className="px-6 pb-8 pt-4">
               {user && (
                 <Link
-                  to={isOrganizer ? '/organizer/me' : dashboardPath}
+                  to={isOrganizer ? '/organizer/me' : '/account/profile'}
                   onClick={() => setMobileOpen(false)}
                   className="mb-6 flex items-center gap-3 rounded-xl border border-line bg-raised p-5"
                 >

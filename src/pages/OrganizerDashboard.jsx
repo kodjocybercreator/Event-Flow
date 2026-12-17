@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import ProfileNudge from "../components/ProfileNudge";
 import { sendExternalNotification, withDelivery } from "../lib/notifications";
 import { Icon } from "../components/ui/Icon";
 
@@ -1629,6 +1630,7 @@ export default function OrganizerDashboard() {
       <Navbar />
 
       <main className="mx-auto max-w-[1500px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <ProfileNudge user={user} />
 
         {/* =================================================
             HERO
@@ -2845,6 +2847,11 @@ function NotificationDetailModal({ notification, onClose, onViewBooking }) {
             {notification?.createdAt && <p className="mt-4 border-t border-line pt-3 text-xs text-fog">{new Date(notification.createdAt).toLocaleString("en-GH")}</p>}
           </div>
           {bookingId && <div className="mt-4 rounded-xl border border-gold/20 bg-gold/10 px-4 py-3 text-xs leading-5 text-gold">Related booking: <strong>{bookingId}</strong></div>}
+          {typeof notification?.link === "string" && notification.link.startsWith("/") && (
+            <Link to={notification.link} className="mt-1.5 inline-block text-xs font-semibold text-gold-dim underline underline-offset-2">
+              {notification.linkLabel || "Open"}
+            </Link>
+          )}
           <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <button type="button" onClick={onClose} className="rounded-xl border border-line px-5 py-3 text-sm font-bold text-mist hover:bg-surface">Close</button>
             {bookingId && <button type="button" onClick={onViewBooking} className="rounded-xl bg-gold px-5 py-3 text-sm font-bold text-cream hover:bg-gold">View related booking</button>}

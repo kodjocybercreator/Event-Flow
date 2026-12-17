@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import ProfileNudge from "../components/ProfileNudge";
 import CommissionPanel from "../components/billing/CommissionPanel";
 
 const BOOKINGS_KEY = "eventflowBookings";
@@ -705,6 +706,7 @@ function VendorDashboard() {
       <Navbar />
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <ProfileNudge user={user} />
 
         {/* HERO / BUSINESS HEADER */}
         <section className="relative mb-6 overflow-hidden rounded-2xl bg-paper shadow-md">
@@ -1562,6 +1564,12 @@ function VendorDashboard() {
                                       notification.message
                                     }
                                   </p>
+                                )}
+
+                                {typeof notification?.link === "string" && notification.link.startsWith("/") && (
+                                  <Link to={notification.link} className="mt-1.5 inline-block text-xs font-semibold text-gold-dim underline underline-offset-2">
+                                    {notification.linkLabel || "Open"}
+                                  </Link>
                                 )}
 
                               <p className="mt-1.5 text-[10px] font-medium text-fog">

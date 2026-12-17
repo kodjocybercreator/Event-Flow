@@ -4,6 +4,9 @@ import Navbar from "../components/Navbar";
 import { isBlacklisted } from "../lib/blacklist";
 import Footer from "../components/Footer";
 import { Icon } from "../components/ui/Icon";
+import TermsDialog from "../components/terms/TermsDialog";
+import { TERMS_VERSION } from "../content/terms";
+import { sendWelcomeNotification } from "../lib/profile";
 
 export default function Register() {
   const navigate = useNavigate();
@@ -13,6 +16,8 @@ export default function Register() {
     ["vendor", "venue"].includes(requestedType) ? requestedType : "organizer"
   );
   const [error, setError] = useState("");
+  const [agreed, setAgreed] = useState(false);
+  const [showTerms, setShowTerms] = useState(false);
 
   const [formData, setFormData] = useState({
     firstName: "",
@@ -70,6 +75,12 @@ export default function Register() {
 
     if (password.length < 6) {
       setError("Password must be at least 6 characters.");
+      return;
+    }
+
+    if (!agreed) {
+      setError("Please read and agree to the terms and conditions.");
+      setShowTerms(true);
       return;
     }
 
@@ -158,32 +169,9 @@ export default function Register() {
       }
 
       // ============================================================
-      // VENDOR FLOW
-      // ============================================================
-      //
-      // Vendors need additional information and portfolio
-      // photos, so we DO NOT create their account here.
-      // We pass their personal details to VendorRegistration.jsx.
-      //
-      // ============================================================
-
-      if (accountType === "vendor") {
-        navigate("/vendor-registration", {
-          replace: true,
-          state: {
-            firstName,
-            lastName,
-            email,
-            phone,
-            password,
-          },
-        });
-
-        return;
-      }
-
-      // ============================================================
-      // CREATE ORGANIZER / VENUE ACCOUNT
+      // CREATE ACCOUNT
+      // Everyone starts with the basics and lands on their dashboard;
+      // business details are added later from the profile page.
       // ============================================================
 
       const now = new Date().toISOString();
@@ -197,6 +185,8 @@ export default function Register() {
         password,
         accountType,
         status: "active",
+        termsVersion: TERMS_VERSION,
+        termsAcceptedAt: now,
         createdAt: now,
         updatedAt: now,
       };
@@ -226,6 +216,8 @@ export default function Register() {
         new Event("eventflow-auth-changed")
       );
 
+      sendWelcomeNotification(user);
+
       // ============================================================
       // REDIRECT
       // ============================================================
@@ -239,6 +231,12 @@ export default function Register() {
 
         case "venue":
           navigate("/dashboard/venue", {
+            replace: true,
+          });
+          break;
+
+        case "vendor":
+          navigate("/dashboard/vendor", {
             replace: true,
           });
           break;
@@ -575,18 +573,42 @@ export default function Register() {
 
               {/* TERMS */}
 
-              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-surface p-4">
+              <div className="flex items-start gap-3 rounded-xl border border-line bg-surface p-4">
                 <input
+                  id="agree-terms"
                   type="checkbox"
-                  required
-                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-line-bright text-gold focus:ring-gold/200"
+                  aria-label="I have read and agree to EventFlow's terms and conditions and privacy policy"
+                  checked={agreed}
+                  onChange={(event) => {
+                    // Ticking opens the full terms; agreeing there ticks it.
+                    if (event.target.checked) setShowTerms(true);
+                    else setAgreed(false);
+                  }}
+                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-line-bright accent-gold"
                 />
 
-                <span className="text-xs leading-5 text-mist">
-                  I agree to EventFlow's terms and conditions
-                  and privacy policy.
-                </span>
-              </label>
+                <label htmlFor="agree-terms" className="text-sm leading-6 text-mist">
+                  I have read and agree to EventFlow's{" "}
+                  <button
+                    type="button"
+                    onClick={() => setShowTerms(true)}
+                    className="font-semibold text-gold-dim underline underline-offset-2 hover:text-cream"
+                  >
+                    terms and conditions and privacy policy
+                  </button>
+                  .
+                </label>
+              </div>
+
+              <TermsDialog
+                open={showTerms}
+                onClose={() => setShowTerms(false)}
+                onAgree={() => {
+                  setAgreed(true);
+                  setShowTerms(false);
+                  setError("");
+                }}
+              />
 
               {/* SUBMIT */}
 
@@ -594,9 +616,7 @@ export default function Register() {
                 type="submit"
                 className="group flex w-full items-center justify-center gap-2 rounded-xl bg-gold px-5 py-3.5 text-sm font-semibold text-cream shadow-sm transition hover:bg-gold-dim hover:shadow-md"
               >
-                {accountType === "vendor"
-                  ? "Continue to vendor registration"
-                  : "Create your account"}
+                Create your account
 
                 <span className="transition-transform group-hover:translate-x-0.5">
                   <Icon name="arrow-right" />

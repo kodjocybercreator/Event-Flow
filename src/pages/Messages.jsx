@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import {
   getNotificationKey,
@@ -76,6 +76,7 @@ const FILTERS = [
 ];
 
 export default function Messages() {
+  const navigate = useNavigate();
   const [user] = useState(() => getCurrentUser());
   const [notifications, setNotifications] = useState([]);
   const [filter, setFilter] = useState("all");
@@ -276,7 +277,11 @@ export default function Messages() {
                   <li key={String(item.id)}>
                     <button
                       type="button"
-                      onClick={() => markRead(item.id)}
+                      onClick={() => {
+                        markRead(item.id);
+                        // e.g. the sign-up notification opens the profile page.
+                        if (typeof item.link === "string" && item.link.startsWith("/")) navigate(item.link);
+                      }}
                       className={`flex w-full items-start gap-4 px-5 py-5 text-left transition hover:bg-surface sm:px-7 ${
                         item.read ? "bg-raised" : "bg-gold/5"
                       }`}
@@ -324,8 +329,8 @@ export default function Messages() {
                             </span>
                           )}
 
-                          <span className="text-[11px] font-semibold text-gold">
-                            Open in dashboard <Icon name="arrow-right" />
+                          <span className="text-xs font-semibold text-gold-dim">
+                            {item.link ? item.linkLabel || "Open" : "Open in dashboard"} <Icon name="arrow-right" />
                           </span>
                         </span>
                       </span>

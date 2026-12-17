@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import ProfileNudge from "../components/ProfileNudge";
 import CommissionPanel from "../components/billing/CommissionPanel";
 import { sendExternalNotification, withDelivery } from "../lib/notifications";
 import CommissionStatus from "../components/CommissionStatus";
@@ -1204,6 +1205,7 @@ export default function VenueDashboard() {
       <Navbar />
 
       <div className="mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-6 lg:px-8">
+        <ProfileNudge user={user} />
         <div className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
           <div>
             <div className="mb-2 flex items-center gap-2 text-sm font-medium text-gold-dim">
@@ -1958,6 +1960,12 @@ export default function VenueDashboard() {
                         <p className="text-sm leading-6 text-cream">
                           {notification.message || "You have a new notification."}
                         </p>
+
+                        {typeof notification?.link === "string" && notification.link.startsWith("/") && (
+                          <Link to={notification.link} className="mt-1.5 inline-block text-xs font-semibold text-gold-dim underline underline-offset-2">
+                            {notification.linkLabel || "Open"}
+                          </Link>
+                        )}
 
                         <p className="mt-1 text-xs text-fog">
                           {formatDateTime(

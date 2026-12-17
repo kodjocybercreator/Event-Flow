@@ -475,9 +475,11 @@ export default function Me() {
             </div>
 
             <div className="border-t border-line bg-surface/70 px-5 py-4 sm:px-7">
-              <p className="text-xs leading-5 text-mist">
-                Your personal details are displayed from your saved account.
-                Profile editing can be added separately.
+              <p className="text-sm leading-6 text-mist">
+                Need to change your name or phone number?{" "}
+                <Link to="/account/profile" className="font-semibold text-gold-dim underline underline-offset-2">
+                  Edit your profile
+                </Link>
               </p>
             </div>
           </section>
