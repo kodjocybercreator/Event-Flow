@@ -41,7 +41,10 @@ export default function ProtectedRoute({
   /*
    * Get the user's account role.
    */
-  const userRole = user.accountType || user.role;
+  const rawRole = String(user.accountType || user.role || "").toLowerCase();
+  const userRole = ["venueowner", "venue_owner"].includes(rawRole)
+    ? "venue"
+    : rawRole;
 
   /*
    * User tried to access another role's dashboard.

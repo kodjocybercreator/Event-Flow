@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import { Icon } from "../components/ui/Icon";
 
 const MAX_GALLERY_IMAGES = 8;
 
@@ -384,7 +385,7 @@ export default function VenueRegistration() {
       return;
     }
 
-    let existingVenues = [];
+    let existingVenues;
 
     try {
       existingVenues = JSON.parse(
@@ -582,7 +583,7 @@ export default function VenueRegistration() {
             <div className="bg-gradient-to-br from-indigo-700 via-indigo-600 to-violet-600 px-6 py-10 text-center text-cream sm:px-10">
               <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-raised/15 ring-8 ring-white/10">
                 <span className="text-4xl">
-                  ✓
+                  <Icon name="check" />
                 </span>
               </div>
 
@@ -607,7 +608,7 @@ export default function VenueRegistration() {
               <div className="rounded-2xl border border-amber/20 bg-amber/10 p-5">
                 <div className="flex items-start gap-3">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber/15 text-amber">
-                    ⏳
+                    <Icon name="clock" />
                   </div>
 
                   <div>
@@ -739,7 +740,7 @@ export default function VenueRegistration() {
               <section className="p-5 sm:p-8">
                 <div className="flex items-start gap-4">
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gold/10 text-xl">
-                    🏢
+                    <Icon name="briefcase" />
                   </div>
 
                   <div>
@@ -900,7 +901,7 @@ export default function VenueRegistration() {
               <section className="border-t border-line p-5 sm:p-8">
                 <div className="flex items-start gap-4">
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-violet-50 text-xl">
-                    🖼️
+                    <Icon name="image" />
                   </div>
 
                   <div>
@@ -941,9 +942,7 @@ export default function VenueRegistration() {
                     className="group flex w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-line-bright bg-surface px-5 py-10 text-center transition hover:border-gold/50 hover:bg-gold/10/40 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-raised text-2xl shadow-sm">
-                      {isProcessingImages
-                        ? "⏳"
-                        : "📷"}
+                      <Icon name={isProcessingImages ? "clock" : "camera"} />
                     </span>
 
                     <span className="mt-4 text-sm font-bold text-cream">
@@ -956,7 +955,7 @@ export default function VenueRegistration() {
                     </span>
 
                     <span className="mt-1 text-xs text-mist">
-                      JPG, PNG or WEBP · Up to{" "}
+                      JPG, PNG or WEBP, Up to{" "}
                       {MAX_GALLERY_IMAGES} photos
                     </span>
 
@@ -1082,7 +1081,7 @@ export default function VenueRegistration() {
               <section className="border-t border-line p-5 sm:p-8">
                 <div className="flex items-start gap-4">
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-xl">
-                    👤
+                    <Icon name="user" />
                   </div>
 
                   <div>
@@ -1182,7 +1181,7 @@ export default function VenueRegistration() {
                 <div className="rounded-2xl border border-line bg-surface p-5">
                   <div className="flex items-start gap-3">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold/15 text-gold">
-                      ✓
+                      <Icon name="check" />
                     </div>
 
                     <div>
@@ -1284,7 +1283,7 @@ export default function VenueRegistration() {
             <aside className="space-y-5">
               <div className="rounded-3xl border border-gold/20 bg-gradient-to-br from-indigo-700 to-violet-700 p-6 text-cream shadow-sm">
                 <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-raised/15 text-xl">
-                  ✨
+                  <Icon name="sparkle" />
                 </div>
 
                 <h2 className="mt-5 text-xl font-bold">
@@ -1300,14 +1299,14 @@ export default function VenueRegistration() {
 
                 <div className="mt-6 space-y-3 text-sm">
                   <div className="flex gap-3">
-                    <span>✓</span>
+                    <span><Icon name="check" /></span>
                     <span>
                       Use clear, recent venue photos
                     </span>
                   </div>
 
                   <div className="flex gap-3">
-                    <span>✓</span>
+                    <span><Icon name="check" /></span>
                     <span>
                       Show different areas of the
                       venue
@@ -1315,7 +1314,7 @@ export default function VenueRegistration() {
                   </div>
 
                   <div className="flex gap-3">
-                    <span>✓</span>
+                    <span><Icon name="check" /></span>
                     <span>
                       Give an accurate maximum
                       capacity
@@ -1323,7 +1322,7 @@ export default function VenueRegistration() {
                   </div>
 
                   <div className="flex gap-3">
-                    <span>✓</span>
+                    <span><Icon name="check" /></span>
                     <span>
                       Describe important facilities
                     </span>
@@ -1423,7 +1422,7 @@ function ChecklistItem({ done, label }) {
             : "bg-surface text-fog"
         }`}
       >
-        {done ? "✓" : "•"}
+        {done ? <Icon name="check" /> : <span className="h-1.5 w-1.5 rounded-full bg-current" />}
       </div>
 
       <span

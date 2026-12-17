@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import { sendExternalNotification, withDelivery } from "../lib/notifications";
+import { Icon } from "../components/ui/Icon";
 
 const BOOKINGS_KEY = "eventflowBookings";
 const QUOTATIONS_KEY = "eventflowQuotations";
@@ -8,7 +10,6 @@ const QUOTATIONS_KEY = "eventflowQuotations";
 const BOOKING_UPDATED_EVENT = "eventflow-booking-updated";
 const BOOKINGS_UPDATED_EVENT = "eventflow-bookings-updated";
 const QUOTATIONS_UPDATED_EVENT = "eventflow-quotations-updated";
-const PAYMENT_UPDATED_EVENT = "eventflow-payment-updated";
 
 function getCurrentUser() {
   try {
@@ -146,7 +147,7 @@ function getGuests(booking) {
     booking?.guestCount ??
     booking?.guests ??
     booking?.numberOfGuests ??
-    "—"
+    "Not set"
   );
 }
 
@@ -204,31 +205,6 @@ function getAgreedPrice(booking) {
       booking?.acceptedPrice ||
       0
   );
-}
-
-function getPaymentStatus(booking) {
-  return booking?.paymentStatus || "unpaid";
-}
-
-function getAmountPaid(booking) {
-  return Number(booking?.amountPaid || 0);
-}
-
-function getRemainingBalance(booking) {
-  if (
-    booking?.remainingBalance !== undefined &&
-    booking?.remainingBalance !== null
-  ) {
-    return Math.max(
-      0,
-      Number(booking.remainingBalance)
-    );
-  }
-
-  const agreed = getAgreedPrice(booking);
-  const paid = getAmountPaid(booking);
-
-  return Math.max(0, agreed - paid);
 }
 
 function getStatus(booking) {
@@ -361,34 +337,6 @@ function statusClasses(booking) {
   return "bg-gold/10 text-gold border-gold/30";
 }
 
-function paymentLabel(booking) {
-  const status = getPaymentStatus(booking);
-
-  if (status === "paid") {
-    return "Paid in full";
-  }
-
-  if (status === "deposit_paid") {
-    return "50% deposit received";
-  }
-
-  return "Payment pending";
-}
-
-function paymentClasses(booking) {
-  const status = getPaymentStatus(booking);
-
-  if (status === "paid") {
-    return "bg-emerald-50 text-emerald-700 border-emerald-200";
-  }
-
-  if (status === "deposit_paid") {
-    return "bg-gold/10 text-gold border-blue-200";
-  }
-
-  return "bg-surface text-mist border-line";
-}
-
 function getBookingVendorEmail(booking) {
   return String(
     booking?.vendorEmail ||
@@ -478,7 +426,7 @@ function notifyOrganizer(booking, notification) {
 
   const existing = getArray(key);
 
-  const item = {
+  const item = withDelivery({
     id: `notification-${Date.now()}-${Math.random()
       .toString(36)
       .slice(2, 7)}`,
@@ -491,12 +439,14 @@ function notifyOrganizer(booking, notification) {
       new Date().toISOString(),
 
     ...notification,
-  };
+  });
 
   saveArray(key, [
     item,
     ...existing,
   ]);
+
+  sendExternalNotification(item, email);
 
   window.dispatchEvent(
     new CustomEvent(
@@ -872,7 +822,7 @@ function StatCard({
             accentClasses[accent]
           }`}
         >
-          {icon}
+          <Icon name={icon} />
         </div>
       </div>
     </div>
@@ -890,7 +840,7 @@ function DetailItem({
       </p>
 
       <p className="mt-1.5 break-words text-sm font-semibold text-cream">
-        {value || "—"}
+        {value || "Not set"}
       </p>
     </div>
   );
@@ -969,7 +919,6 @@ export default function VendorBookings() {
       BOOKINGS_UPDATED_EVENT,
       BOOKING_UPDATED_EVENT,
       QUOTATIONS_UPDATED_EVENT,
-      PAYMENT_UPDATED_EVENT,
       "eventflow-vendor-notifications-updated",
       "eventflow-auth-changed",
     ];
@@ -1057,17 +1006,6 @@ export default function VendorBookings() {
         );
       }
 
-      if (activeTab === "payments") {
-        result = result.filter(
-          (booking) =>
-            getStatus(booking) ===
-              "accepted" ||
-            getAmountPaid(
-              booking
-            ) > 0
-        );
-      }
-
       if (activeTab === "rejected") {
         result = result.filter(
           (booking) =>
@@ -1115,13 +1053,6 @@ export default function VendorBookings() {
       search,
     ]);
 
-  const selectedBooking =
-    bookings.find(
-      (booking) =>
-        String(booking.id) ===
-        String(selectedBookingId)
-    ) || null;
-
   const stats =
     useMemo(() => {
       const pending =
@@ -1147,41 +1078,10 @@ export default function VendorBookings() {
             "accepted"
         ).length;
 
-      const paid =
-        bookings.filter(
-          (booking) =>
-            getPaymentStatus(
-              booking
-            ) === "paid"
-        ).length;
-
-      const received =
-        bookings.reduce(
-          (total, booking) =>
-            total +
-            getAmountPaid(
-              booking
-            ),
-          0
-        );
-
-      const outstanding =
-        bookings.reduce(
-          (total, booking) =>
-            total +
-            getRemainingBalance(
-              booking
-            ),
-          0
-        );
-
       return {
         pending,
         counters,
         confirmed,
-        paid,
-        received,
-        outstanding,
       };
     }, [bookings]);
 
@@ -1680,7 +1580,7 @@ export default function VendorBookings() {
 
         <main className="mx-auto max-w-3xl px-5 py-20 text-center">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gold/10 text-2xl">
-            🔐
+            <Icon name="lock" />
           </div>
 
           <h1 className="mt-5 text-3xl font-bold tracking-tight text-cream">
@@ -1736,9 +1636,8 @@ export default function VendorBookings() {
 
               <p className="mt-3 max-w-xl text-sm leading-6 text-mist sm:text-base">
                 Manage organizer requests, quotations,
-                negotiations, confirmed bookings and
-                payment activity from one professional
-                workspace.
+                negotiations and confirmed bookings from
+                one professional workspace.
               </p>
             </div>
 
@@ -1746,7 +1645,7 @@ export default function VendorBookings() {
               to="/dashboard/vendor"
               className="inline-flex w-fit items-center rounded-xl border border-white/15 bg-raised/10 px-4 py-2.5 text-sm font-semibold text-cream transition hover:bg-raised/15"
             >
-              ← Dashboard
+              <Icon name="arrow-left" /> Dashboard
             </Link>
           </div>
         </section>
@@ -1758,7 +1657,7 @@ export default function VendorBookings() {
             label="New requests"
             value={stats.pending}
             description="Awaiting your response"
-            icon="📥"
+            icon="inbox"
             accent="indigo"
           />
 
@@ -1766,7 +1665,7 @@ export default function VendorBookings() {
             label="Negotiations"
             value={stats.counters}
             description="Organizer counter-offers"
-            icon="↔"
+            icon="swap"
             accent="amber"
           />
 
@@ -1774,15 +1673,15 @@ export default function VendorBookings() {
             label="Confirmed"
             value={stats.confirmed}
             description="Agreed bookings"
-            icon="✓"
+            icon="check"
             accent="emerald"
           />
 
           <StatCard
-            label="Received"
-            value={money(stats.received)}
-            description="Recorded payments"
-            icon="₵"
+            label="All bookings"
+            value={bookings.length}
+            description="Requests received so far"
+            icon="clipboard"
             accent="violet"
           />
         </section>
@@ -1808,7 +1707,7 @@ export default function VendorBookings() {
 
               <div className="relative w-full sm:max-w-sm">
                 <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-fog">
-                  ⌕
+                  <Icon name="search" />
                 </span>
 
                 <input
@@ -1850,19 +1749,6 @@ export default function VendorBookings() {
                   "confirmed",
                   "Confirmed",
                   stats.confirmed,
-                ],
-                [
-                  "payments",
-                  "Payments",
-                  bookings.filter(
-                    (booking) =>
-                      getStatus(
-                        booking
-                      ) === "accepted" ||
-                      getAmountPaid(
-                        booking
-                      ) > 0
-                  ).length,
                 ],
                 [
                   "rejected",
@@ -1918,7 +1804,7 @@ export default function VendorBookings() {
             {filteredBookings.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-line-bright bg-raised px-6 py-16 text-center">
                 <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-surface text-2xl">
-                  📋
+                  <Icon name="clipboard" />
                 </div>
 
                 <h2 className="mt-5 text-lg font-bold text-cream">
@@ -1968,16 +1854,6 @@ export default function VendorBookings() {
 
                   const agreed =
                     getAgreedPrice(
-                      booking
-                    );
-
-                  const paid =
-                    getAmountPaid(
-                      booking
-                    );
-
-                  const balance =
-                    getRemainingBalance(
                       booking
                     );
 
@@ -2035,7 +1911,7 @@ export default function VendorBookings() {
 
                               {locked && (
                                 <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">
-                                  ✓ Price locked
+                                  <Icon name="check" /> Price locked
                                 </span>
                               )}
                             </div>
@@ -2053,9 +1929,7 @@ export default function VendorBookings() {
                                 )}
                               </span>
 
-                              <span className="text-mist">
-                                •
-                              </span>
+                              <span className="h-1 w-1 rounded-full bg-fog" aria-hidden="true" />
 
                               <span>
                                 {getOrganizerName(
@@ -2171,24 +2045,18 @@ export default function VendorBookings() {
 
                             <div className="p-4">
                               <p className="text-[11px] font-bold uppercase tracking-wide text-fog">
-                                Payment
+                                Status
                               </p>
 
-                              <span
-                                className={`mt-2 inline-flex rounded-full border px-2.5 py-1 text-[11px] font-bold ${paymentClasses(
-                                  booking
-                                )}`}
-                              >
-                                {paymentLabel(
-                                  booking
-                                )}
+                              <span className="mt-2 inline-flex rounded-full border border-line bg-surface px-2.5 py-1 text-[11px] font-bold text-mist">
+                                {locked ? "Confirmed" : "In negotiation"}
                               </span>
 
                               {locked && (
                                 <p className="mt-1 text-xs text-fog">
-                                  Balance:{" "}
+                                  Agreed:{" "}
                                   {money(
-                                    balance
+                                    agreed
                                   )}
                                 </p>
                               )}
@@ -2293,7 +2161,7 @@ export default function VendorBookings() {
                           </div>
                         )}
 
-                        {/* CONFIRMED PAYMENT PANEL */}
+                        {/* CONFIRMED BOOKING PANEL */}
 
                         {locked && (
                           <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">
@@ -2301,7 +2169,7 @@ export default function VendorBookings() {
                               <div>
                                 <div className="flex items-center gap-2">
                                   <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-100 text-sm text-emerald-700">
-                                    ✓
+                                    <Icon name="check" />
                                   </span>
 
                                   <p className="text-sm font-bold text-emerald-900">
@@ -2317,37 +2185,12 @@ export default function VendorBookings() {
 
                                 <p className="mt-1 text-sm leading-5 text-mist">
                                   The agreed price is
-                                  locked. Payment
-                                  activity is shown
-                                  below.
+                                  locked. Reach out to the
+                                  organizer through Messages
+                                  to finalise the details.
                                 </p>
                               </div>
 
-                              <div className="grid grid-cols-2 gap-3 lg:min-w-[280px]">
-                                <div className="rounded-xl border border-emerald-100 bg-raised p-3.5">
-                                  <p className="text-xs text-fog">
-                                    Received
-                                  </p>
-
-                                  <p className="mt-1 font-bold text-emerald-700">
-                                    {money(
-                                      paid
-                                    )}
-                                  </p>
-                                </div>
-
-                                <div className="rounded-xl border border-emerald-100 bg-raised p-3.5">
-                                  <p className="text-xs text-fog">
-                                    Balance
-                                  </p>
-
-                                  <p className="mt-1 font-bold text-cream">
-                                    {money(
-                                      balance
-                                    )}
-                                  </p>
-                                </div>
-                              </div>
                             </div>
                           </div>
                         )}
@@ -2371,7 +2214,7 @@ export default function VendorBookings() {
                               >
                                 Send quotation
                                 <span className="ml-2">
-                                  →
+                                  <Icon name="arrow-right" />
                                 </span>
                               </button>
 
@@ -2415,7 +2258,7 @@ export default function VendorBookings() {
 
                           {locked && (
                             <span className="inline-flex items-center gap-2 rounded-xl bg-surface px-4 py-2.5 text-sm font-semibold text-mist">
-                              <span>🔒</span>
+                              <span><Icon name="lock" /></span>
                               Agreement locked
                             </span>
                           )}
@@ -2448,7 +2291,7 @@ export default function VendorBookings() {
                               <div>
                                 <div className="flex items-center gap-2">
                                   <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gold/10 text-sm text-gold">
-                                    📅
+                                    <Icon name="calendar" />
                                   </div>
 
                                   <h3 className="text-sm font-bold text-cream">
@@ -2468,7 +2311,7 @@ export default function VendorBookings() {
                                     label="Type"
                                     value={
                                       booking.eventType ||
-                                      "—"
+                                      "Not set"
                                     }
                                   />
 
@@ -2483,7 +2326,7 @@ export default function VendorBookings() {
                                     label="Time"
                                     value={
                                       booking.eventTime ||
-                                      "—"
+                                      "Not set"
                                     }
                                   />
 
@@ -2508,7 +2351,7 @@ export default function VendorBookings() {
                               <div>
                                 <div className="flex items-center gap-2">
                                   <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-50 text-sm text-violet-600">
-                                    👤
+                                    <Icon name="user" />
                                   </div>
 
                                   <h3 className="text-sm font-bold text-cream">
@@ -2741,7 +2584,7 @@ export default function VendorBookings() {
                 0 ? (
                   <div className="p-6 text-center">
                     <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-surface">
-                      🔔
+                      <Icon name="bell" />
                     </div>
 
                     <p className="mt-3 text-sm font-semibold text-mist">
@@ -2835,21 +2678,21 @@ export default function VendorBookings() {
               )}
             </section>
 
-            {/* PAYMENT SUMMARY */}
+            {/* BOOKING SUMMARY */}
 
             <section className="rounded-2xl border border-line bg-raised p-5 shadow-sm">
               <div className="flex items-center gap-3">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                  ₵
+                  <Icon name="check" />
                 </div>
 
                 <div>
                   <h2 className="font-bold text-cream">
-                    Payment activity
+                    Booking summary
                   </h2>
 
                   <p className="mt-0.5 text-xs text-fog">
-                    Booking payment overview
+                    Overview of your bookings
                   </p>
                 </div>
               </div>
@@ -2857,47 +2700,34 @@ export default function VendorBookings() {
               <div className="mt-5 space-y-4">
                 <div className="flex items-center justify-between gap-4">
                   <span className="text-sm text-mist">
-                    Received
+                    Confirmed
                   </span>
 
                   <span className="font-bold text-emerald-700">
-                    {money(
-                      stats.received
-                    )}
+                    {stats.confirmed}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between gap-4">
                   <span className="text-sm text-mist">
-                    Outstanding
+                    Counter offers
                   </span>
 
                   <span className="font-bold text-cream">
-                    {money(
-                      stats.outstanding
-                    )}
+                    {stats.counters}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between gap-4">
                   <span className="text-sm text-mist">
-                    Fully paid
+                    New requests
                   </span>
 
                   <span className="font-bold text-cream">
-                    {stats.paid}
+                    {stats.pending}
                   </span>
                 </div>
 
-                <div className="border-t border-line pt-4">
-                  <p className="text-[11px] leading-5 text-fog">
-                    Payment amounts shown here are
-                    based on recorded organizer payment
-                    activity. EventFlow's current payment
-                    flow is a demonstration and does not
-                    process real funds.
-                  </p>
-                </div>
               </div>
             </section>
 
@@ -2923,7 +2753,7 @@ export default function VendorBookings() {
                     Vendor dashboard
                   </span>
 
-                  <span>→</span>
+                  <span><Icon name="arrow-right" /></span>
                 </Link>
 
                 <Link
@@ -2934,18 +2764,18 @@ export default function VendorBookings() {
                     Manage services
                   </span>
 
-                  <span>→</span>
+                  <span><Icon name="arrow-right" /></span>
                 </Link>
 
                 <Link
-                  to="/vendor/profile"
+                  to={`/vendor/${encodeURIComponent(user?.id || user?.email || "")}`}
                   className="flex items-center justify-between rounded-xl bg-surface px-4 py-3 text-sm font-semibold text-mist transition hover:bg-gold/10 hover:text-gold-dim"
                 >
                   <span>
                     View profile
                   </span>
 
-                  <span>→</span>
+                  <span><Icon name="arrow-right" /></span>
                 </Link>
               </div>
             </section>
@@ -2974,8 +2804,8 @@ export default function VendorBookings() {
                 </h2>
 
                 <p className="mt-2 text-sm leading-6 text-mist">
-                  Set the amount you are prepared to
-                  charge for this specific event.
+                  Set the amount you would quote
+                  for this specific event.
                 </p>
               </div>
 
@@ -2987,7 +2817,7 @@ export default function VendorBookings() {
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xl text-fog transition hover:bg-surface hover:text-mist"
                 aria-label="Close quotation modal"
               >
-                ×
+                <Icon name="x" />
               </button>
             </div>
 
@@ -3084,7 +2914,7 @@ export default function VendorBookings() {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
-                  ↔
+                  <Icon name="swap" />
                 </div>
 
                 <p className="mt-4 text-xs font-bold uppercase tracking-[0.12em] text-violet-600">
@@ -3110,7 +2940,7 @@ export default function VendorBookings() {
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xl text-fog transition hover:bg-surface hover:text-mist"
                 aria-label="Close counter-offer modal"
               >
-                ×
+                <Icon name="x" />
               </button>
             </div>
 

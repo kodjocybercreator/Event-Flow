@@ -2,6 +2,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import { Icon } from "../components/ui/Icon";
 
 const SAVED_ITEMS_PREFIX = "eventflowSavedItems_";
 
@@ -9,7 +10,7 @@ const listings = [
   {
     id: 1,
     type: "Venue",
-    icon: "🏛️",
+    icon: "building",
     name: "Golden Palace Events",
     location: "Kumasi, Ashanti Region",
     rating: "4.8",
@@ -32,7 +33,7 @@ const listings = [
   {
     id: 2,
     type: "Photography",
-    icon: "📸",
+    icon: "camera",
     name: "Kofi Visuals",
     location: "Kumasi, Ashanti Region",
     rating: "4.9",
@@ -56,7 +57,7 @@ const listings = [
   {
     id: 3,
     type: "Decoration",
-    icon: "🎨",
+    icon: "sparkle",
     name: "Creative Moments GH",
     location: "Accra, Greater Accra",
     rating: "4.7",
@@ -79,7 +80,7 @@ const listings = [
   {
     id: 4,
     type: "DJ & Music",
-    icon: "🎧",
+    icon: "music",
     name: "DJ Mike Events",
     location: "Accra, Greater Accra",
     rating: "4.8",
@@ -102,7 +103,7 @@ const listings = [
   {
     id: 5,
     type: "Venue",
-    icon: "🏛️",
+    icon: "building",
     name: "Royal Gardens",
     location: "Accra, Greater Accra",
     rating: "4.6",
@@ -125,7 +126,7 @@ const listings = [
   {
     id: 6,
     type: "Videography",
-    icon: "🎥",
+    icon: "video",
     name: "Vision Films GH",
     location: "Kumasi, Ashanti Region",
     rating: "4.9",
@@ -390,7 +391,7 @@ function ListingDetails() {
     }
 
     if (listing.vendorId) {
-      navigate(`/booking/${listing.vendorId}`);
+      navigate(`/booking-request?vendorId=${encodeURIComponent(listing.vendorId)}`);
       return;
     }
 
@@ -434,13 +435,13 @@ function ListingDetails() {
                 <div className="absolute -bottom-20 -right-20 h-72 w-72 rounded-full bg-gold/30/20 blur-3xl" />
 
                 <div className="relative flex h-28 w-28 items-center justify-center rounded-[2rem] bg-raised/80 text-7xl shadow-xl backdrop-blur sm:h-36 sm:w-36 sm:text-8xl">
-                  {listing.icon}
+                  <Icon name={listing.icon} />
                 </div>
 
                 {listing.verified && (
                   <div className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full border border-line-bright bg-raised/90 px-3.5 py-2 text-xs font-bold text-emerald-700 shadow-lg backdrop-blur">
                     <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-[10px] text-cream">
-                      ✓
+                      <Icon name="check" />
                     </span>
 
                     Verified listing
@@ -483,7 +484,7 @@ function ListingDetails() {
                       {listing.rating && (
                         <span className="inline-flex items-center gap-1.5">
                           <span className="text-amber">
-                            ★
+                            <Icon name="star" />
                           </span>
 
                           <strong className="text-cream">
@@ -605,7 +606,7 @@ function ListingDetails() {
                       className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 transition hover:border-gold/20 hover:bg-gold/10/40"
                     >
                       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-sm font-bold text-emerald-600">
-                        ✓
+                        <Icon name="check" />
                       </div>
 
                       <span className="text-sm font-semibold text-mist">
@@ -636,7 +637,7 @@ function ListingDetails() {
                       </p>
 
                       <div className="mt-1 text-sm tracking-wide text-amber">
-                        ★★★★★
+                        <span className="inline-flex gap-0.5">{[0, 1, 2, 3, 4].map((n) => <Icon key={n} name="star-solid" />)}</span>
                       </div>
 
                       {listing.reviews ? (

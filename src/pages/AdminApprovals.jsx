@@ -4,7 +4,7 @@ import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { Avatar } from '../components/ui/Avatar';
-import { StatCard } from '../components/ui/StatCard';
+import { Icon } from "../components/ui/Icon";
 
 const ACCOUNTS_KEY = 'eventflowAccounts';
 const VENUES_KEY = 'eventflowVenues';
@@ -26,9 +26,9 @@ function saveJson(key, value) {
   }
 }
 function formatDate(value) {
-  if (!value) return '—';
+  if (!value) return 'Not set';
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) return 'Not set';
   return date.toLocaleDateString('en-GH', {
     day: '2-digit', month: 'short', year: 'numeric',
   });
@@ -47,7 +47,6 @@ function getVendorImages(vendor) {
 }
 
 export default function AdminApprovals() {
-  const [admin, setAdmin] = useState(null);
   const [accounts, setAccounts] = useState([]);
   const [venues, setVenues] = useState([]);
   const [activeTab, setActiveTab] = useState('vendors');
@@ -56,10 +55,11 @@ export default function AdminApprovals() {
     try {
       const storedAdmin = JSON.parse(localStorage.getItem('eventflowAdmin') || 'null');
       if (!storedAdmin || storedAdmin.role !== 'admin') return;
-      setAdmin(storedAdmin);
       setAccounts(getJson(ACCOUNTS_KEY, []));
       setVenues(getJson(VENUES_KEY, []));
-    } catch {}
+    } catch (error) {
+      console.error("Could not load approval data:", error);
+    }
   }, []);
 
   useEffect(() => {
@@ -142,7 +142,7 @@ export default function AdminApprovals() {
                 {vendor.businessName || vendor.email}
               </p>
               <p className="mt-1 text-xs text-fog truncate">
-                {vendor.category || vendor.serviceCategory || 'Event Services'} · {vendor.location}
+                {vendor.category || vendor.serviceCategory || 'Event Services'}, {vendor.location}
               </p>
             </div>
           </div>
@@ -201,7 +201,7 @@ export default function AdminApprovals() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gold/10 text-xl text-gold">
-              🏛️
+              <Icon name="building" />
             </div>
             <div>
               <h3 className="font-bold text-cream truncate">
@@ -268,7 +268,7 @@ export default function AdminApprovals() {
       {pendingVendors.length === 0 ? (
         <Card className="p-12 text-center">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-3xl mb-4">
-            ✓
+            <Icon name="check" />
           </div>
           <h3 className="font-bold text-cream">No pending vendors</h3>
           <p className="mt-2 text-sm text-mist">
@@ -286,7 +286,7 @@ export default function AdminApprovals() {
       {pendingVenues.length === 0 ? (
         <Card className="p-12 text-center">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-3xl mb-4">
-            ✓
+            <Icon name="check" />
           </div>
           <h3 className="font-bold text-cream">No pending venues</h3>
           <p className="mt-2 text-sm text-mist">

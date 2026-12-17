@@ -1,12 +1,16 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import { Icon } from "../components/ui/Icon";
 
 export default function Register() {
   const navigate = useNavigate();
 
-  const [accountType, setAccountType] = useState("organizer");
+  const { accountType: requestedType } = useParams();
+  const [accountType, setAccountType] = useState(() =>
+    ["vendor", "venue"].includes(requestedType) ? requestedType : "organizer"
+  );
   const [error, setError] = useState("");
 
   const [formData, setFormData] = useState({
@@ -400,7 +404,7 @@ export default function Register() {
                       setAccountType("organizer");
                       setError("");
                     }}
-                    icon="O"
+                    icon="calendar"
                     title="Organizer"
                     description="Plan events"
                   />
@@ -411,7 +415,7 @@ export default function Register() {
                       setAccountType("vendor");
                       setError("");
                     }}
-                    icon="V"
+                    icon="briefcase"
                     title="Vendor"
                     description="Offer services"
                   />
@@ -422,7 +426,7 @@ export default function Register() {
                       setAccountType("venue");
                       setError("");
                     }}
-                    icon="L"
+                    icon="building"
                     title="Venue owner"
                     description="List a venue"
                   />
@@ -595,7 +599,7 @@ export default function Register() {
                   : "Create your account"}
 
                 <span className="transition-transform group-hover:translate-x-0.5">
-                  →
+                  <Icon name="arrow-right" />
                 </span>
               </button>
             </form>
@@ -612,7 +616,7 @@ export default function Register() {
                 className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-gold transition hover:text-gold-dim"
               >
                 Sign in
-                <span>→</span>
+                <span><Icon name="arrow-right" /></span>
               </Link>
             </div>
           </div>
@@ -654,12 +658,12 @@ function AccountTypeCard({
               : "bg-surface text-mist"
           }`}
         >
-          {icon}
+          <Icon name={icon} />
         </div>
 
         {active && (
           <div className="flex h-5 w-5 items-center justify-center rounded-full bg-gold text-[10px] font-bold text-cream">
-            ✓
+            <Icon name="check" />
           </div>
         )}
       </div>

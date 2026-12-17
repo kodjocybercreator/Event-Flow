@@ -1,6 +1,7 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import Navbar from "../components/Navbar";
+import { Icon } from "../components/ui/Icon";
 
 const BOOKINGS_KEY = "eventflowBookings";
 
@@ -775,7 +776,7 @@ export default function VenueDetails() {
         <main className="mx-auto flex min-h-[70vh] max-w-4xl items-center justify-center px-5 py-12">
           <div className="w-full rounded-3xl border border-line bg-raised p-8 text-center shadow-sm sm:p-12">
             <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-gold/10 text-3xl">
-              🏛️
+              <Icon name="building" />
             </div>
 
             <p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-gold">
@@ -795,7 +796,7 @@ export default function VenueDetails() {
               to="/venues"
               className="mt-7 inline-flex items-center justify-center rounded-xl bg-gold px-6 py-3 text-sm font-bold text-cream transition hover:bg-gold-dim"
             >
-              ← Browse venues
+              <Icon name="arrow-left" /> Browse venues
             </Link>
           </div>
         </main>
@@ -862,7 +863,7 @@ export default function VenueDetails() {
 
                 {venueImages.length > 1 && (
                   <div className="pointer-events-none absolute bottom-5 right-5 z-20 rounded-xl border border-white/15 bg-paper/40 px-3 py-2 text-xs font-bold text-cream backdrop-blur-xl">
-                    📷 {activeImageIndex + 1} /{" "}
+                    <Icon name="camera" /> {activeImageIndex + 1} /{" "}
                     {venueImages.length}
                   </div>
                 )}
@@ -873,7 +874,7 @@ export default function VenueDetails() {
 
                 <div className="absolute inset-0 flex items-center justify-center">
                   <div className="flex h-28 w-28 items-center justify-center rounded-[2rem] border border-line bg-raised/10 text-6xl shadow-2xl backdrop-blur-xl sm:h-36 sm:w-36 sm:text-7xl">
-                    🏛️
+                    <Icon name="building" />
                   </div>
                 </div>
 
@@ -890,7 +891,7 @@ export default function VenueDetails() {
                 to="/venues"
                 className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-paper/25 px-4 py-2.5 text-sm font-semibold text-cream backdrop-blur-xl transition hover:bg-paper/40"
               >
-                ← Venues
+                <Icon name="arrow-left" /> Venues
               </Link>
             </div>
 
@@ -912,7 +913,7 @@ export default function VenueDetails() {
                 </span>
 
                 <span className="rounded-full bg-emerald-500/90 px-3 py-1.5 text-xs font-bold text-cream">
-                  ✓ Approved
+                  <Icon name="check" /> Approved
                 </span>
               </div>
 
@@ -921,7 +922,7 @@ export default function VenueDetails() {
               </h1>
 
               <p className="mt-2 flex items-center gap-2 text-sm font-medium text-cream/80 sm:text-base">
-                <span>📍</span>
+                <span><Icon name="pin" /></span>
                 {venueLocation}
               </p>
             </div>
@@ -1017,13 +1018,13 @@ export default function VenueDetails() {
 
             <div className="mt-8 grid gap-4 sm:grid-cols-3">
               <VenueInfoCard
-                icon="🏛️"
+                icon="building"
                 label="Venue type"
                 value={venueType}
               />
 
               <VenueInfoCard
-                icon="👥"
+                icon="users"
                 label="Capacity"
                 value={
                   venueCapacity > 0
@@ -1033,7 +1034,7 @@ export default function VenueDetails() {
               />
 
               <VenueInfoCard
-                icon="📍"
+                icon="pin"
                 label="Location"
                 value={venueLocation}
               />
@@ -1104,7 +1105,7 @@ export default function VenueDetails() {
                         </span>
 
                         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-raised/90 text-sm text-cream">
-                          ↗
+                          <Icon name="arrow-up-right" />
                         </span>
                       </div>
 
@@ -1124,7 +1125,7 @@ export default function VenueDetails() {
             <section className="rounded-3xl border border-line bg-raised p-6 shadow-sm sm:p-8">
               <div className="flex items-start gap-4">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold/10 text-lg">
-                  ✦
+                  <Icon name="sparkle" />
                 </div>
 
                 <div>
@@ -1156,7 +1157,7 @@ export default function VenueDetails() {
 
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
                 <Highlight
-                  icon="👥"
+                  icon="users"
                   title="Guest capacity"
                   text={
                     venueCapacity
@@ -1166,19 +1167,19 @@ export default function VenueDetails() {
                 />
 
                 <Highlight
-                  icon="📍"
+                  icon="pin"
                   title="Event location"
                   text={venueLocation}
                 />
 
                 <Highlight
-                  icon="🏛️"
+                  icon="building"
                   title="Venue category"
                   text={venueType}
                 />
 
                 <Highlight
-                  icon="✓"
+                  icon="check"
                   title="EventFlow approval"
                   text="This venue has been reviewed and approved for public listing."
                 />
@@ -1190,7 +1191,7 @@ export default function VenueDetails() {
             <section className="rounded-3xl border border-line bg-raised p-6 shadow-sm sm:p-8">
               <div className="flex items-start gap-4">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface text-lg">
-                  🏢
+                  <Icon name="briefcase" />
                 </div>
 
                 <div>
@@ -1211,7 +1212,7 @@ export default function VenueDetails() {
                     venue.ownerName ||
                     "Venue Owner"
                   }
-                  icon="👤"
+                  icon="user"
                 />
 
                 <OwnerInfo
@@ -1220,14 +1221,14 @@ export default function VenueDetails() {
                     venue.phone ||
                     "Contact through EventFlow"
                   }
-                  icon="☎"
+                  icon="phone"
                 />
 
                 {venue.email && (
                   <OwnerInfo
                     label="Email"
                     value={venue.email}
-                    icon="✉"
+                    icon="mail"
                   />
                 )}
               </div>
@@ -1398,7 +1399,7 @@ export default function VenueDetails() {
                       ) : (
                         <>
                           Send venue request
-                          <span>→</span>
+                          <span><Icon name="arrow-right" /></span>
                         </>
                       )}
                     </button>
@@ -1445,7 +1446,7 @@ export default function VenueDetails() {
                     onClick={handleRequestVenue}
                     className="shrink-0 rounded-xl bg-gold px-6 py-3.5 text-sm font-bold text-cream shadow-sm transition hover:bg-gold-dim"
                   >
-                    Request this venue →
+                    Request this venue <Icon name="arrow-right" />
                   </button>
                 </div>
               </section>
@@ -1499,7 +1500,7 @@ export default function VenueDetails() {
                   onClick={handleRequestVenue}
                   className="mt-5 w-full rounded-xl bg-gold px-5 py-3.5 text-sm font-bold text-cream transition hover:bg-gold-dim"
                 >
-                  Request this venue →
+                  Request this venue <Icon name="arrow-right" />
                 </button>
 
                 <button
@@ -1512,8 +1513,8 @@ export default function VenueDetails() {
                   }`}
                 >
                   {saved
-                    ? "♥ Saved venue"
-                    : "♡ Save venue"}
+                    ? "Saved venue"
+                    : "Save venue"}
                 </button>
 
                 <p className="mt-4 text-center text-xs leading-5 text-fog">
@@ -1532,13 +1533,13 @@ export default function VenueDetails() {
 
               <div className="mt-5 space-y-4">
                 <DetailRow
-                  icon="🏛️"
+                  icon="building"
                   label="Venue type"
                   value={venueType}
                 />
 
                 <DetailRow
-                  icon="👥"
+                  icon="users"
                   label="Capacity"
                   value={
                     venueCapacity
@@ -1548,13 +1549,13 @@ export default function VenueDetails() {
                 />
 
                 <DetailRow
-                  icon="📍"
+                  icon="pin"
                   label="Location"
                   value={venueLocation}
                 />
 
                 <DetailRow
-                  icon="📷"
+                  icon="camera"
                   label="Photos"
                   value={
                     venueImages.length
@@ -1564,7 +1565,7 @@ export default function VenueDetails() {
                 />
 
                 <DetailRow
-                  icon="✓"
+                  icon="check"
                   label="Status"
                   value="EventFlow approved"
                 />
@@ -1575,7 +1576,7 @@ export default function VenueDetails() {
 
             <section className="rounded-3xl border border-emerald-100 bg-emerald-50 p-6">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-raised text-emerald-600 shadow-sm">
-                ✓
+                <Icon name="check" />
               </div>
 
               <h3 className="mt-4 font-bold text-cream">
@@ -1640,7 +1641,7 @@ export default function VenueDetails() {
                 to="/venues"
                 className="mt-5 inline-flex w-full items-center justify-center rounded-xl bg-raised px-5 py-3 text-sm font-bold text-cream transition hover:bg-surface"
               >
-                Browse venues →
+                Browse venues <Icon name="arrow-right" />
               </Link>
             </section>
           </aside>
@@ -1667,7 +1668,7 @@ export default function VenueDetails() {
             className="absolute right-4 top-4 z-[110] flex h-11 w-11 items-center justify-center rounded-full border border-line bg-raised/10 text-xl text-cream backdrop-blur-xl transition hover:bg-raised/20 sm:right-7 sm:top-7"
             aria-label="Close gallery"
           >
-            ×
+            <Icon name="x" />
           </button>
 
           {/* Counter */}
@@ -1702,7 +1703,7 @@ export default function VenueDetails() {
                 className="absolute left-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-raised/10 text-2xl text-cream backdrop-blur-xl transition hover:bg-raised/20 sm:left-4 sm:h-14 sm:w-14"
                 aria-label="Previous image"
               >
-                ‹
+                <Icon name="chevron-left" />
               </button>
             )}
 
@@ -1715,7 +1716,7 @@ export default function VenueDetails() {
                 className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-raised/10 text-2xl text-cream backdrop-blur-xl transition hover:bg-raised/20 sm:right-4 sm:h-14 sm:w-14"
                 aria-label="Next image"
               >
-                ›
+                <Icon name="chevron-right" />
               </button>
             )}
 
@@ -1794,7 +1795,7 @@ function VenueInfoCard({ icon, label, value }) {
     <div className="rounded-2xl border border-line bg-surface p-4">
       <div className="flex items-center gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-raised text-lg shadow-sm">
-          {icon}
+          <Icon name={icon} />
         </div>
 
         <div className="min-w-0">
@@ -1819,7 +1820,7 @@ function Highlight({ icon, title, text }) {
   return (
     <div className="rounded-2xl border border-line bg-surface p-5">
       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-raised text-lg shadow-sm">
-        {icon}
+        <Icon name={icon} />
       </div>
 
       <h3 className="mt-4 text-sm font-bold text-cream">
@@ -1841,7 +1842,7 @@ function OwnerInfo({ icon, label, value }) {
   return (
     <div className="flex items-center gap-3 rounded-2xl bg-surface p-4">
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-raised text-sm shadow-sm">
-        {icon}
+        <Icon name={icon} />
       </div>
 
       <div className="min-w-0">
@@ -1865,7 +1866,7 @@ function DetailRow({ icon, label, value }) {
   return (
     <div className="flex items-center gap-3">
       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface text-sm">
-        {icon}
+        <Icon name={icon} />
       </div>
 
       <div className="min-w-0">

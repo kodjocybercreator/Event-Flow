@@ -103,6 +103,13 @@
     overflow-x: hidden;
   }
 
+  /* Keep content clear of the phone bottom navigation. */
+  @media (max-width: 1023px) {
+    body {
+      padding-bottom: 76px;
+    }
+  }
+
   button,
   input,
   textarea,

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import { sendExternalNotification, withDelivery } from "../lib/notifications";
+import { Icon } from "../components/ui/Icon";
 
 /* ============================================================
    STORAGE
@@ -37,11 +39,6 @@ function getBookings() {
 
 function getQuotations() {
   return getArray(QUOTATIONS_KEY);
-}
-
-function saveVenues(venues) {
-  localStorage.setItem(VENUES_KEY, JSON.stringify(venues));
-  window.dispatchEvent(new Event("eventflow-venues-updated"));
 }
 
 function saveBookings(bookings) {
@@ -112,42 +109,6 @@ function getAgreedPrice(booking) {
   );
 }
 
-function getAmountPaid(booking) {
-  const value = Number(booking?.amountPaid);
-  return Number.isFinite(value) && value >= 0 ? value : 0;
-}
-
-function getRemainingBalance(booking) {
-  const agreed = getAgreedPrice(booking);
-
-  if (!agreed) {
-    return Number(booking?.remainingBalance) || 0;
-  }
-
-  const remaining = Number(booking?.remainingBalance);
-
-  if (Number.isFinite(remaining) && remaining >= 0) {
-    return remaining;
-  }
-
-  return Math.max(agreed - getAmountPaid(booking), 0);
-}
-
-function isPaymentMade(booking) {
-  return (
-    normalize(booking?.paymentStatus) === "paid" ||
-    normalize(booking?.paymentStatus) === "deposit_paid"
-  );
-}
-
-function isFullyPaid(booking) {
-  return normalize(booking?.paymentStatus) === "paid";
-}
-
-function isDepositPaid(booking) {
-  return normalize(booking?.paymentStatus) === "deposit_paid";
-}
-
 function formatPrice(price) {
   const number = Number(price);
 
@@ -178,12 +139,12 @@ function formatDate(date) {
 }
 
 function formatShortDate(date) {
-  if (!date) return "—";
+  if (!date) return "Not set";
 
   const parsed = new Date(date);
 
   if (Number.isNaN(parsed.getTime())) {
-    return "—";
+    return "Not set";
   }
 
   return parsed.toLocaleDateString("en-GH", {
@@ -268,10 +229,6 @@ function syncQuotationFromBooking(booking) {
     agreedPrice: booking.agreedPrice,
     finalPrice: booking.finalPrice,
 
-    paymentStatus: booking.paymentStatus,
-    paymentOption: booking.paymentOption,
-    amountPaid: booking.amountPaid,
-    remainingBalance: booking.remainingBalance,
 
     updatedAt:
       booking.updatedAt ||
@@ -316,7 +273,7 @@ function addOrganizerNotification(booking, type, message) {
   const key =
     `eventflowOrganizerNotifications_${organizerEmail}`;
 
-  let notifications = [];
+  let notifications;
 
   try {
     const saved = JSON.parse(
@@ -328,14 +285,18 @@ function addOrganizerNotification(booking, type, message) {
     notifications = [];
   }
 
-  notifications.unshift({
+  const item = withDelivery({
     id: `${type}-${getId(booking)}-${Date.now()}`,
     bookingId: getId(booking),
     type,
+    title: "Update from the venue",
     message,
     createdAt: new Date().toISOString(),
     read: false,
   });
+
+  notifications.unshift(item);
+  sendExternalNotification(item, organizerEmail);
 
   localStorage.setItem(
     key,
@@ -364,7 +325,7 @@ function syncOrganizerBookingCopy(booking) {
   }
 
   keys.forEach((key) => {
-    let existing = [];
+    let existing;
 
     try {
       const saved = JSON.parse(localStorage.getItem(key) || "[]");
@@ -407,7 +368,7 @@ function syncVenueOwnerBookingCopy(booking, ownerEmail) {
 
   const key = `eventflowVenueBookings_${ownerEmail}`;
 
-  let existing = [];
+  let existing;
 
   try {
     const saved = JSON.parse(
@@ -498,7 +459,6 @@ export default function VenueDashboard() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [selectedBooking, setSelectedBooking] = useState(null);
-  const [showBookingModal, setShowBookingModal] = useState(false);
   const [showQuoteModal, setShowQuoteModal] = useState(false);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [quotePrice, setQuotePrice] = useState("");
@@ -527,7 +487,7 @@ export default function VenueDashboard() {
         accountType
       )
     ) {
-      navigate("/dashboard");
+      navigate(accountType === "vendor" ? "/dashboard/vendor" : "/dashboard/organizer");
     }
   }, [user, navigate]);
 
@@ -683,15 +643,6 @@ export default function VenueDashboard() {
     ].includes(getBookingStatus(booking))
   );
 
-  const rejectedBookings = venueBookings.filter((booking) =>
-    [
-      "rejected",
-      "declined",
-      "cancelled",
-      "canceled",
-    ].includes(getBookingStatus(booking))
-  );
-
   const unreadNotifications = notifications.filter(
     (notification) => !notification.read
   ).length;
@@ -699,17 +650,6 @@ export default function VenueDashboard() {
   const totalRevenue = acceptedBookings.reduce(
     (total, booking) =>
       total + (getAgreedPrice(booking) || 0),
-    0
-  );
-
-  const totalPaid = venueBookings.reduce(
-    (total, booking) => total + getAmountPaid(booking),
-    0
-  );
-
-  const totalOutstanding = venueBookings.reduce(
-    (total, booking) =>
-      total + getRemainingBalance(booking),
     0
   );
 
@@ -867,7 +807,7 @@ export default function VenueDashboard() {
 
   /* ============================================================
      RESPOND TO ORGANIZER COUNTER-OFFER
-  ============================================================
+  ============================================================ */
 
   function acceptOrganizerCounter(booking) {
     const counterPrice = getOrganizerCounterPrice(booking);
@@ -903,13 +843,6 @@ export default function VenueDashboard() {
       agreementLocked: true,
       agreementAcceptedAt: now,
       venueResponse: "accepted",
-
-      paymentStatus: booking.paymentStatus || "unpaid",
-      amountPaid: getAmountPaid(booking),
-      remainingBalance: Math.max(
-        counterPrice - getAmountPaid(booking),
-        0
-      ),
 
       acceptedBy: "venue",
       updatedAt: now,
@@ -998,83 +931,6 @@ export default function VenueDashboard() {
 
     if (saved) {
       setFeedback("Booking request rejected.");
-      setShowDetailsModal(false);
-    }
-  }
-
-  /* ============================================================
-     PAYMENT RECORDS
-  ============================================================ */
-
-  function recordPayment(booking, paymentType) {
-    const agreedPrice = getAgreedPrice(booking);
-
-    if (!agreedPrice) {
-      setFeedback(
-        "A final agreed price is required before recording payment."
-      );
-      return;
-    }
-
-    const confirmed = window.confirm(
-      paymentType === "full"
-        ? `Record full payment of ${formatPrice(agreedPrice)}?`
-        : `Record a 50% deposit of ${formatPrice(
-            agreedPrice / 2
-          )}?`
-    );
-
-    if (!confirmed) return;
-
-    const amount =
-      paymentType === "full"
-        ? agreedPrice
-        : agreedPrice / 2;
-
-    const now = new Date().toISOString();
-
-    const totalPaid =
-      paymentType === "full"
-        ? agreedPrice
-        : Math.min(
-            getAmountPaid(booking) + amount,
-            agreedPrice
-          );
-
-    const paymentStatus =
-      totalPaid >= agreedPrice
-        ? "paid"
-        : totalPaid > 0
-          ? "deposit_paid"
-          : "unpaid";
-
-    const updatedBooking = {
-      ...booking,
-      paymentStatus,
-      paymentOption:
-        paymentType === "full" ? "full" : "deposit",
-      amountPaid: totalPaid,
-      remainingBalance: Math.max(
-        agreedPrice - totalPaid,
-        0
-      ),
-      paymentRecordedAt: now,
-      updatedAt: now,
-    };
-
-    const saved = saveUpdatedBooking(updatedBooking, {
-      type: "venue_payment_updated",
-      message: `A payment record for ${formatPrice(
-        amount
-      )} has been updated for your venue booking.`,
-    });
-
-    if (saved) {
-      window.dispatchEvent(
-        new Event("eventflow-payment-updated")
-      );
-
-      setFeedback("Payment record updated.");
       setShowDetailsModal(false);
     }
   }
@@ -1375,7 +1231,7 @@ export default function VenueDashboard() {
               className="font-bold"
               aria-label="Dismiss message"
             >
-              ×
+              <Icon name="x" />
             </button>
           </div>
         )}
@@ -1419,7 +1275,7 @@ export default function VenueDashboard() {
                 Total enquiries
               </p>
               <span className="rounded-xl bg-violet-100 p-2 text-lg">
-                ◉
+                <Icon name="camera" />
               </span>
             </div>
             <p className="mt-4 text-3xl font-extrabold">
@@ -1436,7 +1292,7 @@ export default function VenueDashboard() {
                 Awaiting response
               </p>
               <span className="rounded-xl bg-amber/15 p-2 text-lg">
-                ◷
+                <Icon name="clock" />
               </span>
             </div>
             <p className="mt-4 text-3xl font-extrabold">
@@ -1453,7 +1309,7 @@ export default function VenueDashboard() {
                 Confirmed bookings
               </p>
               <span className="rounded-xl bg-emerald-100 p-2 text-lg">
-                ✓
+                <Icon name="check" />
               </span>
             </div>
             <p className="mt-4 text-3xl font-extrabold">
@@ -1467,17 +1323,17 @@ export default function VenueDashboard() {
           <div className="rounded-2xl border border-line bg-raised p-5 shadow-sm">
             <div className="flex items-center justify-between gap-3">
               <p className="text-sm font-medium text-mist">
-                Outstanding balance
+                Unread updates
               </p>
-              <span className="rounded-xl bg-gold/15 p-2 text-lg">
-                GH₵
+              <span className="rounded-xl bg-gold/15 p-2 text-lg text-gold">
+                <Icon name="bell" />
               </span>
             </div>
-            <p className="mt-4 break-words text-2xl font-extrabold">
-              {formatPrice(totalOutstanding)}
+            <p className="mt-4 text-3xl font-extrabold">
+              {unreadNotifications}
             </p>
             <p className="mt-1 text-xs text-mist">
-              Based on recorded booking balances
+              Also sent to your email and phone
             </p>
           </div>
         </div>
@@ -1541,14 +1397,14 @@ export default function VenueDashboard() {
                     onClick={() => setActiveTab("bookings")}
                     className="text-sm font-semibold text-violet-700 hover:text-violet-900"
                   >
-                    View all bookings →
+                    View all bookings <Icon name="arrow-right" />
                   </button>
                 </div>
 
                 <div className="mt-6 space-y-4">
                   {venueBookings.length === 0 ? (
                     <div className="rounded-xl border border-dashed border-line-bright px-5 py-10 text-center">
-                      <div className="text-3xl">📅</div>
+                      <div className="text-3xl"><Icon name="calendar" /></div>
                       <h3 className="mt-3 font-semibold text-cream">
                         No bookings yet
                       </h3>
@@ -1641,7 +1497,7 @@ export default function VenueDashboard() {
 
                 <div className="rounded-2xl border border-line bg-raised p-6 shadow-sm">
                   <h2 className="text-lg font-bold text-cream">
-                    Financial overview
+                    Booking overview
                   </h2>
 
                   <div className="mt-5 space-y-4">
@@ -1656,27 +1512,15 @@ export default function VenueDashboard() {
 
                     <div className="border-t border-line pt-4">
                       <p className="text-sm text-mist">
-                        Payments recorded
+                        Confirmed bookings
                       </p>
                       <p className="mt-1 text-xl font-bold text-emerald-700">
-                        {formatPrice(totalPaid)}
+                        {acceptedBookings.length}
                       </p>
                     </div>
 
-                    <div className="border-t border-line pt-4">
-                      <p className="text-sm text-mist">
-                        Outstanding balance
-                      </p>
-                      <p className="mt-1 text-xl font-bold text-amber">
-                        {formatPrice(totalOutstanding)}
-                      </p>
-                    </div>
                   </div>
 
-                  <p className="mt-4 text-xs leading-5 text-fog">
-                    These figures reflect the booking and payment
-                    records saved in this browser.
-                  </p>
                 </div>
               </div>
             </div>
@@ -1707,7 +1551,7 @@ export default function VenueDashboard() {
                 }}
                 className="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold text-mist hover:bg-surface"
               >
-                ↻ Refresh bookings
+                <Icon name="refresh" /> Refresh bookings
               </button>
             </div>
 
@@ -1739,7 +1583,7 @@ export default function VenueDashboard() {
             <div className="mt-6">
               {filteredBookings.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-line-bright px-5 py-12 text-center">
-                  <div className="text-4xl">🔎</div>
+                  <div className="text-4xl"><Icon name="search" /></div>
                   <h3 className="mt-3 text-lg font-bold text-cream">
                     No matching bookings
                   </h3>
@@ -1787,7 +1631,7 @@ export default function VenueDashboard() {
 
             {counterOfferBookings.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-line-bright bg-raised px-5 py-14 text-center">
-                <div className="text-4xl">🤝</div>
+                <div className="text-4xl"><Icon name="check-circle" /></div>
                 <h3 className="mt-3 text-lg font-bold text-cream">
                   No counter-offers to review
                 </h3>
@@ -1920,7 +1764,7 @@ export default function VenueDashboard() {
 
             {ownedVenues.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-line-bright bg-raised px-5 py-14 text-center">
-                <div className="text-4xl">🏛️</div>
+                <div className="text-4xl"><Icon name="building" /></div>
                 <h3 className="mt-3 text-lg font-bold text-cream">
                   No registered venues found
                 </h3>
@@ -1956,7 +1800,7 @@ export default function VenueDashboard() {
                         />
                       ) : (
                         <div className="flex h-48 items-center justify-center bg-gradient-to-br from-violet-100 to-indigo-100 text-5xl">
-                          🏛️
+                          <Icon name="building" />
                         </div>
                       )}
 
@@ -1982,7 +1826,7 @@ export default function VenueDashboard() {
                         </div>
 
                         <p className="mt-2 text-sm text-mist">
-                          📍 {venue.location || "Location not provided"}
+                          <Icon name="pin" /> {venue.location || "Location not provided"}
                         </p>
 
                         <p className="mt-1 text-sm text-mist">
@@ -2043,7 +1887,7 @@ export default function VenueDashboard() {
             <div className="mt-6 space-y-3">
               {notifications.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-line-bright px-5 py-10 text-center">
-                  <div className="text-3xl">🔔</div>
+                  <div className="text-3xl"><Icon name="bell" /></div>
                   <h3 className="mt-3 font-semibold text-cream">
                     You're all caught up
                   </h3>
@@ -2063,11 +1907,7 @@ export default function VenueDashboard() {
                   >
                     <div className="flex gap-3">
                       <span className="mt-0.5 text-xl">
-                        {notification.type?.includes("booking")
-                          ? "📅"
-                          : notification.type?.includes("payment")
-                            ? "💳"
-                            : "🔔"}
+                        <Icon name={notification.type?.includes("booking") ? "calendar" : "bell"} />
                       </span>
 
                       <div>
@@ -2155,7 +1995,7 @@ export default function VenueDashboard() {
                   className="rounded-lg px-2 py-1 text-2xl leading-none text-cream/80 hover:bg-raised/10 hover:text-cream"
                   aria-label="Close quotation modal"
                 >
-                  ×
+                  <Icon name="x" />
                 </button>
               </div>
             </div>
@@ -2315,7 +2155,7 @@ export default function VenueDashboard() {
                 className="rounded-lg px-2 py-1 text-2xl text-fog hover:bg-surface hover:text-cream"
                 aria-label="Close booking details"
               >
-                ×
+                <Icon name="x" />
               </button>
             </div>
 
@@ -2458,74 +2298,6 @@ export default function VenueDashboard() {
                 )}
               </div>
 
-              <div className="rounded-xl border border-line p-5">
-                <h3 className="font-bold text-cream">
-                  Payment summary
-                </h3>
-
-                <div className="mt-4 space-y-3">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-sm text-mist">
-                      Payment status
-                    </span>
-                    <span className="rounded-full bg-surface px-3 py-1 text-xs font-semibold text-mist">
-                      {String(
-                        selectedBooking.paymentStatus || "unpaid"
-                      ).replaceAll("_", " ")}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-sm text-mist">
-                      Amount paid
-                    </span>
-                    <span className="font-semibold text-cream">
-                      {formatPrice(getAmountPaid(selectedBooking))}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-sm text-mist">
-                      Remaining balance
-                    </span>
-                    <span className="font-semibold text-cream">
-                      {formatPrice(
-                        getRemainingBalance(selectedBooking)
-                      )}
-                    </span>
-                  </div>
-                </div>
-
-                {getAgreedPrice(selectedBooking) &&
-                  !isFullyPaid(selectedBooking) && (
-                    <div className="mt-5 flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          recordPayment(selectedBooking, "deposit")
-                        }
-                        className="rounded-xl border border-violet-200 px-4 py-2.5 text-sm font-semibold text-violet-700 hover:bg-violet-50"
-                      >
-                        Record 50% deposit
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() =>
-                          recordPayment(selectedBooking, "full")
-                        }
-                        className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-cream hover:bg-emerald-700"
-                      >
-                        Record full payment
-                      </button>
-                    </div>
-                  )}
-
-                <p className="mt-4 text-xs leading-5 text-fog">
-                  These controls update the local booking record only.
-                  They do not collect money or verify a real transaction.
-                </p>
-              </div>
 
               {[
                 "organizer_counter",

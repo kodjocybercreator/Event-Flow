@@ -9,7 +9,6 @@ const VENDOR_NOTIFICATIONS_PREFIX = "eventflowVendorNotifications_";
 const BOOKINGS_UPDATED_EVENT = "eventflow-bookings-updated";
 const BOOKING_UPDATED_EVENT = "eventflow-booking-updated";
 const QUOTATIONS_UPDATED_EVENT = "eventflow-quotations-updated";
-const PAYMENT_UPDATED_EVENT = "eventflow-payment-updated";
 
 function getCurrentUser() {
   try {
@@ -136,12 +135,6 @@ function getStatus(booking) {
   ).toLowerCase();
 }
 
-function getPaymentStatus(booking) {
-  return String(
-    booking?.paymentStatus || "unpaid"
-  ).toLowerCase();
-}
-
 function getAgreedPrice(booking) {
   const values = [
     booking?.agreedPrice,
@@ -156,31 +149,6 @@ function getAgreedPrice(booking) {
     if (Number.isFinite(number) && number > 0) {
       return number;
     }
-  }
-
-  return 0;
-}
-
-function getAmountPaid(booking) {
-  const amount = Number(booking?.amountPaid);
-
-  return Number.isFinite(amount) && amount > 0
-    ? amount
-    : 0;
-}
-
-function getRemainingBalance(booking) {
-  const explicit = Number(booking?.remainingBalance);
-
-  if (Number.isFinite(explicit) && explicit >= 0) {
-    return explicit;
-  }
-
-  const agreed = getAgreedPrice(booking);
-  const paid = getAmountPaid(booking);
-
-  if (agreed > 0) {
-    return Math.max(agreed - paid, 0);
   }
 
   return 0;
@@ -345,24 +313,6 @@ function getInitials(name) {
   return `${parts[0][0]}${
     parts[parts.length - 1][0]
   }`.toUpperCase();
-}
-
-function getPaymentLabel(status) {
-  if (status === "paid") return "Paid in full";
-  if (status === "deposit_paid") return "50% deposit";
-  return "Payment pending";
-}
-
-function getPaymentClasses(status) {
-  if (status === "paid") {
-    return "bg-emerald-50 text-emerald-700";
-  }
-
-  if (status === "deposit_paid") {
-    return "bg-amber/10 text-amber";
-  }
-
-  return "bg-surface text-mist";
 }
 
 function Icon({ name, className = "h-5 w-5" }) {
@@ -595,7 +545,6 @@ function VendorDashboard() {
       BOOKINGS_UPDATED_EVENT,
       BOOKING_UPDATED_EVENT,
       QUOTATIONS_UPDATED_EVENT,
-      PAYMENT_UPDATED_EVENT,
       "eventflow-auth-changed",
       "eventflow-services-updated",
     ];
@@ -673,45 +622,18 @@ function VendorDashboard() {
         getStatus(booking) === "accepted"
     );
 
-    const paidBookings = confirmedBookings.filter(
-      (booking) =>
-        getPaymentStatus(booking) === "paid"
-    );
-
-    const depositBookings = confirmedBookings.filter(
-      (booking) =>
-        getPaymentStatus(booking) === "deposit_paid"
-    );
-
     const totalRevenue = confirmedBookings.reduce(
       (sum, booking) =>
         sum + getAgreedPrice(booking),
       0
     );
 
-    const receivedPayments = confirmedBookings.reduce(
-      (sum, booking) =>
-        sum + getAmountPaid(booking),
-      0
-    );
-
-    const outstandingBalance =
-      confirmedBookings.reduce(
-        (sum, booking) =>
-          sum + getRemainingBalance(booking),
-        0
-      );
-
     return {
       activeBookings: activeBookings.length,
       pendingRequests: pendingRequests.length,
       counterOffers: counterOffers.length,
       confirmedBookings: confirmedBookings.length,
-      paidBookings: paidBookings.length,
-      depositBookings: depositBookings.length,
       totalRevenue,
-      receivedPayments,
-      outstandingBalance,
     };
   }, [bookings]);
 
@@ -742,15 +664,6 @@ function VendorDashboard() {
           "organizer_counter",
           "organizer_countered",
         ].includes(getStatus(booking))
-      ),
-    [bookings]
-  );
-
-  const confirmedBookings = useMemo(
-    () =>
-      bookings.filter(
-        (booking) =>
-          getStatus(booking) === "accepted"
       ),
     [bookings]
   );
@@ -824,7 +737,7 @@ function VendorDashboard() {
                   <p className="mt-2 max-w-2xl text-sm leading-6 text-fog">
                     Manage your event services, respond to
                     organizers, track agreements and monitor
-                    payments from one workspace.
+                    bookings from one workspace.
                   </p>
                 </div>
               </div>
@@ -863,7 +776,7 @@ function VendorDashboard() {
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div className="flex items-center gap-3">
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber/15 text-xl font-bold text-amber">
-                        ⏳
+                        <Icon name="clock" />
                       </span>
                       <div>
                         <h3 className="font-bold text-cream">
@@ -969,39 +882,39 @@ function VendorDashboard() {
           <div className="rounded-2xl border border-line bg-raised p-5 shadow-sm">
             <div className="flex items-center justify-between">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                <Icon name="wallet" className="h-5 w-5" />
+                <Icon name="check" className="h-5 w-5" />
               </div>
 
               <span className="text-xs font-semibold text-fog">
-                Recorded
+                Confirmed
               </span>
             </div>
 
             <p className="mt-5 text-sm font-semibold text-mist">
-              Received payments
+              Confirmed bookings
             </p>
 
-            <p className="mt-1 text-2xl font-extrabold tracking-tight text-cream">
-              {money(stats.receivedPayments)}
+            <p className="mt-1 text-3xl font-extrabold tracking-tight text-cream">
+              {stats.confirmedBookings}
             </p>
 
             <p className="mt-2 text-xs text-fog">
-              Payments recorded on EventFlow
+              Price agreed with the organizer
             </p>
           </div>
         </section>
 
-        {/* FINANCIAL SUMMARY */}
+        {/* BOOKING SUMMARY */}
         <section className="mb-6 rounded-3xl border border-line bg-raised shadow-sm">
           <div className="border-b border-line px-5 py-5 sm:px-6">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="font-extrabold text-cream">
-                  Financial overview
+                  Booking overview
                 </h2>
 
                 <p className="mt-1 text-sm text-mist">
-                  A summary of agreed booking value and recorded payments.
+                  A summary of your agreed bookings and open offers.
                 </p>
               </div>
 
@@ -1011,7 +924,7 @@ function VendorDashboard() {
             </div>
           </div>
 
-          <div className="grid divide-y divide-gray-100 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="grid divide-y divide-gray-100 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
             <div className="p-5 sm:p-6">
               <p className="text-xs font-bold uppercase tracking-wide text-fog">
                 Confirmed value
@@ -1028,31 +941,18 @@ function VendorDashboard() {
 
             <div className="p-5 sm:p-6">
               <p className="text-xs font-bold uppercase tracking-wide text-fog">
-                Deposit payments
+                Counter offers
               </p>
 
               <p className="mt-2 text-2xl font-extrabold text-cream">
-                {stats.depositBookings}
+                {stats.counterOffers}
               </p>
 
               <p className="mt-1 text-xs text-fog">
-                Confirmed bookings with a 50% deposit
+                Waiting for your response
               </p>
             </div>
 
-            <div className="p-5 sm:p-6">
-              <p className="text-xs font-bold uppercase tracking-wide text-fog">
-                Outstanding
-              </p>
-
-              <p className="mt-2 text-2xl font-extrabold text-cream">
-                {money(stats.outstandingBalance)}
-              </p>
-
-              <p className="mt-1 text-xs text-fog">
-                Remaining balance to be collected
-              </p>
-            </div>
           </div>
         </section>
 
@@ -1067,7 +967,6 @@ function VendorDashboard() {
                 {[
                   ["overview", "Overview"],
                   ["requests", "Requests"],
-                  ["payments", "Payments"],
                 ].map(([value, label]) => (
                   <button
                     key={value}
@@ -1158,11 +1057,6 @@ function VendorDashboard() {
                           const status =
                             getStatus(booking);
 
-                          const paymentStatus =
-                            getPaymentStatus(
-                              booking
-                            );
-
                           const agreedPrice =
                             getAgreedPrice(
                               booking
@@ -1202,7 +1096,7 @@ function VendorDashboard() {
                                     {getOrganizerName(
                                       booking
                                     )}
-                                    {" · "}
+                                    {", "}
                                     {getBookingService(
                                       booking
                                     )}
@@ -1251,23 +1145,6 @@ function VendorDashboard() {
                                         : "Quotation pending"}
                                     </p>
 
-                                    {status === "accepted" && (
-                                      <p
-                                        className={`mt-1 text-[11px] font-bold ${
-                                          paymentStatus ===
-                                          "paid"
-                                            ? "text-emerald-600"
-                                            : paymentStatus ===
-                                              "deposit_paid"
-                                            ? "text-amber"
-                                            : "text-fog"
-                                        }`}
-                                      >
-                                        {getPaymentLabel(
-                                          paymentStatus
-                                        )}
-                                      </p>
-                                    )}
                                   </div>
 
                                   <Link
@@ -1391,7 +1268,7 @@ function VendorDashboard() {
                       </h2>
 
                       <p className="mt-1 text-sm leading-5 text-mist">
-                        Your current marketplace and payment activity.
+                        Your current marketplace activity.
                       </p>
                     </div>
 
@@ -1408,35 +1285,24 @@ function VendorDashboard() {
 
                       <div className="flex items-center justify-between py-3">
                         <span className="text-sm text-mist">
-                          Full payments
+                          New requests
                         </span>
 
                         <span className="font-extrabold text-cream">
-                          {stats.paidBookings}
+                          {stats.pendingRequests}
                         </span>
                       </div>
 
                       <div className="flex items-center justify-between py-3">
                         <span className="text-sm text-mist">
-                          Deposit payments
+                          Counter offers
                         </span>
 
                         <span className="font-extrabold text-cream">
-                          {stats.depositBookings}
+                          {stats.counterOffers}
                         </span>
                       </div>
 
-                      <div className="flex items-center justify-between py-3 pb-0">
-                        <span className="text-sm text-mist">
-                          Outstanding
-                        </span>
-
-                        <span className="font-extrabold text-cream">
-                          {money(
-                            stats.outstandingBalance
-                          )}
-                        </span>
-                      </div>
                     </div>
                   </div>
                 </div>
@@ -1523,7 +1389,7 @@ function VendorDashboard() {
                                   {getOrganizerName(
                                     booking
                                   )}
-                                  {" · "}
+                                  {", "}
                                   {getBookingService(
                                     booking
                                   )}
@@ -1566,189 +1432,6 @@ function VendorDashboard() {
               </div>
             )}
 
-            {/* PAYMENTS */}
-            {activeTab === "payments" && (
-              <div className="overflow-hidden rounded-3xl border border-line bg-raised shadow-sm">
-                <div className="border-b border-line px-5 py-5 sm:px-6">
-                  <h2 className="text-lg font-extrabold text-cream">
-                    Payment activity
-                  </h2>
-
-                  <p className="mt-1 text-sm text-mist">
-                    Track recorded payments against confirmed bookings.
-                  </p>
-                </div>
-
-                {confirmedBookings.length === 0 ? (
-                  <div className="px-6 py-16 text-center">
-                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-surface text-fog">
-                      <Icon
-                        name="wallet"
-                        className="h-6 w-6"
-                      />
-                    </div>
-
-                    <h3 className="mt-4 font-bold text-cream">
-                      No confirmed bookings yet
-                    </h3>
-
-                    <p className="mt-1 text-sm text-mist">
-                      Payment information will appear after an agreement is reached.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="divide-y divide-gray-100">
-                    {confirmedBookings.map(
-                      (booking, index) => {
-                        const agreed =
-                          getAgreedPrice(
-                            booking
-                          );
-
-                        const paid =
-                          getAmountPaid(
-                            booking
-                          );
-
-                        const remaining =
-                          getRemainingBalance(
-                            booking
-                          );
-
-                        const paymentStatus =
-                          getPaymentStatus(
-                            booking
-                          );
-
-                        return (
-                          <div
-                            key={
-                              booking?.id ||
-                              booking?.bookingId ||
-                              index
-                            }
-                            className="p-5 sm:p-6"
-                          >
-                            <div className="flex flex-col gap-5">
-                              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                                <div>
-                                  <div className="flex flex-wrap items-center gap-2">
-                                    <p className="font-extrabold text-cream">
-                                      {getEventName(
-                                        booking
-                                      )}
-                                    </p>
-
-                                    <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700">
-                                      Confirmed
-                                    </span>
-                                  </div>
-
-                                  <p className="mt-1 text-sm text-mist">
-                                    {getOrganizerName(
-                                      booking
-                                    )}
-                                  </p>
-
-                                  <p className="mt-2 text-xs text-fog">
-                                    {formatDate(
-                                      booking?.eventDate
-                                    )}
-                                  </p>
-                                </div>
-
-                                <span
-                                  className={`w-fit rounded-full px-3 py-1.5 text-xs font-bold ${getPaymentClasses(
-                                    paymentStatus
-                                  )}`}
-                                >
-                                  {getPaymentLabel(
-                                    paymentStatus
-                                  )}
-                                </span>
-                              </div>
-
-                              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                                <div className="rounded-2xl bg-surface p-4">
-                                  <p className="text-[10px] font-bold uppercase tracking-wide text-fog">
-                                    Agreed
-                                  </p>
-
-                                  <p className="mt-1 text-sm font-extrabold text-cream">
-                                    {money(agreed)}
-                                  </p>
-                                </div>
-
-                                <div className="rounded-2xl bg-emerald-50 p-4">
-                                  <p className="text-[10px] font-bold uppercase tracking-wide text-emerald-600">
-                                    Received
-                                  </p>
-
-                                  <p className="mt-1 text-sm font-extrabold text-emerald-700">
-                                    {money(paid)}
-                                  </p>
-                                </div>
-
-                                <div className="rounded-2xl bg-surface p-4">
-                                  <p className="text-[10px] font-bold uppercase tracking-wide text-fog">
-                                    Balance
-                                  </p>
-
-                                  <p className="mt-1 text-sm font-extrabold text-cream">
-                                    {money(remaining)}
-                                  </p>
-                                </div>
-                              </div>
-
-                              {paymentStatus ===
-                                "deposit_paid" &&
-                                remaining > 0 && (
-                                  <div className="rounded-2xl border border-amber/20 bg-amber/10 px-4 py-3">
-                                    <p className="text-xs font-bold text-amber-800">
-                                      Deposit received
-                                    </p>
-
-                                    <p className="mt-1 text-sm text-amber">
-                                      {money(
-                                        remaining
-                                      )}{" "}
-                                      remains outstanding on this booking.
-                                    </p>
-                                  </div>
-                                )}
-
-                              {paymentStatus ===
-                                "paid" && (
-                                <div className="rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3">
-                                  <div className="flex items-start gap-3">
-                                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
-                                      <Icon
-                                        name="check"
-                                        className="h-4 w-4"
-                                      />
-                                    </div>
-
-                                    <div>
-                                      <p className="text-xs font-bold text-emerald-800">
-                                        Payment complete
-                                      </p>
-
-                                      <p className="mt-1 text-sm text-emerald-700">
-                                        The agreed booking value has been fully paid.
-                                      </p>
-                                    </div>
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      }
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
           </div>
 
           {/* SIDEBAR */}
@@ -1865,9 +1548,8 @@ function VendorDashboard() {
                   </p>
 
                   <p className="mt-1 text-xs leading-5 text-mist">
-                    New booking requests, quotations,
-                    counter offers and payment updates
-                    will appear here.
+                    New booking requests, quotations and
+                    counter offers will appear here.
                   </p>
                 </div>
               ) : (
@@ -1890,15 +1572,10 @@ function VendorDashboard() {
                             <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gold/10 text-xs font-extrabold text-gold">
                               {notification?.type
                                 ?.includes(
-                                  "payment"
+                                  "counter"
                                 )
-                                ? "₵"
-                                : notification?.type
-                                    ?.includes(
-                                      "quote"
-                                    )
-                                ? "Q"
-                                : "•"}
+                                ? <Icon name="arrow" className="h-4 w-4" />
+                                : <Icon name="clock" className="h-4 w-4" />}
                             </div>
 
                             <div className="min-w-0">

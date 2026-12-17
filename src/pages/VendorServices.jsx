@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import { Icon } from "../components/ui/Icon";
 
 const SERVICES_PREFIX = "eventflowServices_";
 
@@ -10,7 +11,7 @@ const emptyForm = {
   description: "",
   price: "",
   pricingType: "Starting from",
-  icon: "📸",
+  icon: "camera",
 };
 
 const categories = [
@@ -27,30 +28,30 @@ const categories = [
 ];
 
 const categoryIcons = {
-  Photography: "📸",
-  Videography: "🎥",
-  "Photography & Videography": "🎬",
-  "DJ & Music": "🎧",
-  Decoration: "🌸",
-  Catering: "🍽️",
-  Transportation: "🚐",
-  "Event Planning": "🎉",
-  "Makeup & Beauty": "💄",
-  Other: "📦",
+  Photography: "camera",
+  Videography: "video",
+  "Photography & Videography": "video",
+  "DJ & Music": "music",
+  Decoration: "sparkle",
+  Catering: "food",
+  Transportation: "car",
+  "Event Planning": "gift",
+  "Makeup & Beauty": "brush",
+  Other: "box",
 };
 
 const iconOptions = [
-  { value: "📸", label: "Photography" },
-  { value: "🎥", label: "Videography" },
-  { value: "🎬", label: "Photography & Videography" },
-  { value: "🎧", label: "DJ & Music" },
-  { value: "🎤", label: "Entertainment" },
-  { value: "🌸", label: "Decoration" },
-  { value: "🍽️", label: "Catering" },
-  { value: "🚐", label: "Transportation" },
-  { value: "💄", label: "Makeup & Beauty" },
-  { value: "🎉", label: "Event Planning" },
-  { value: "📦", label: "Other" },
+  { value: "camera", label: "Photography" },
+  { value: "video", label: "Videography" },
+  { value: "video", label: "Photography & Videography" },
+  { value: "music", label: "DJ & Music" },
+  { value: "music", label: "Entertainment" },
+  { value: "sparkle", label: "Decoration" },
+  { value: "food", label: "Catering" },
+  { value: "car", label: "Transportation" },
+  { value: "brush", label: "Makeup & Beauty" },
+  { value: "gift", label: "Event Planning" },
+  { value: "box", label: "Other" },
 ];
 
 function getCurrentUser() {
@@ -197,7 +198,7 @@ export default function VendorServices() {
       };
 
       if (name === "category" && !editingId) {
-        updated.icon = categoryIcons[value] || "📦";
+        updated.icon = categoryIcons[value] || "box";
       }
 
       return updated;
@@ -276,7 +277,7 @@ export default function VendorServices() {
           icon:
             form.icon ||
             categoryIcons[form.category] ||
-            "📦",
+            "box",
 
           updatedAt: new Date().toISOString(),
         };
@@ -323,7 +324,7 @@ export default function VendorServices() {
       icon:
         form.icon ||
         categoryIcons[form.category] ||
-        "📦",
+        "box",
 
       available: true,
 
@@ -377,7 +378,7 @@ export default function VendorServices() {
       icon:
         service.icon ||
         categoryIcons[category] ||
-        "📦",
+        "box",
     });
 
     setEditingId(service.id);
@@ -498,7 +499,7 @@ export default function VendorServices() {
         <main className="mx-auto flex min-h-[calc(100vh-80px)] max-w-3xl items-center justify-center px-5 py-16">
           <div className="w-full rounded-[28px] border border-line bg-raised p-8 text-center shadow-sm sm:p-12">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gold/10 text-2xl">
-              🔐
+              <Icon name="lock" />
             </div>
 
             <h1 className="mt-6 text-2xl font-bold tracking-tight text-cream sm:text-3xl">
@@ -548,7 +549,7 @@ export default function VendorServices() {
                 to="/dashboard/vendor"
                 className="inline-flex items-center gap-2 text-sm font-semibold text-fog transition hover:text-cream"
               >
-                <span>←</span>
+                <span><Icon name="arrow-left" /></span>
                 Vendor Dashboard
               </Link>
 
@@ -608,7 +609,7 @@ export default function VendorServices() {
               </p>
 
               <span className="hidden text-lg sm:block">
-                ◇
+                <Icon name="box" />
               </span>
             </div>
 
@@ -680,7 +681,7 @@ export default function VendorServices() {
                   aria-label="Close form"
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-raised text-mist transition hover:border-line-bright hover:bg-surface hover:text-cream"
                 >
-                  ✕
+                  <Icon name="x" />
                 </button>
               </div>
             </div>
@@ -924,7 +925,7 @@ export default function VendorServices() {
 
             <div className="relative w-full lg:w-80">
               <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-fog">
-                ⌕
+                <Icon name="search" />
               </span>
 
               <input
@@ -971,7 +972,7 @@ export default function VendorServices() {
                 <div className="p-5 sm:p-6">
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gold/10 text-2xl ring-1 ring-indigo-100">
-                      {service.icon || "📦"}
+                      <Icon name={service.icon || "box"} />
                     </div>
 
                     <span
@@ -1097,9 +1098,7 @@ export default function VendorServices() {
           {filteredServices.length === 0 && (
             <div className="rounded-[26px] border border-dashed border-line-bright bg-raised px-6 py-14 text-center md:col-span-2 xl:col-span-3">
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-surface text-2xl">
-                {services.length === 0
-                  ? "📦"
-                  : "⌕"}
+                <Icon name={services.length === 0 ? "box" : "search"} />
               </div>
 
               <h3 className="mt-5 text-lg font-bold text-cream">
@@ -1138,7 +1137,7 @@ export default function VendorServices() {
         <section className="mt-8 overflow-hidden rounded-[26px] border border-gold/20 bg-gold/10">
           <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-start sm:p-7">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-raised text-xl shadow-sm">
-              ✦
+              <Icon name="sparkle" />
             </div>
 
             <div>
@@ -1172,7 +1171,7 @@ export default function VendorServices() {
             to="/dashboard/vendor"
             className="inline-flex items-center gap-2 text-sm font-bold text-gold transition hover:text-gold-dim"
           >
-            <span>←</span>
+            <span><Icon name="arrow-left" /></span>
             Return to Vendor Dashboard
           </Link>
         </div>

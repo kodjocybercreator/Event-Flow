@@ -1,4 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion';
+import { Icon } from "./Icon";
 
 export function Modal({
   isOpen,
@@ -42,7 +43,7 @@ export function Modal({
               className="absolute top-4 right-4 rounded-full p-2 text-fog hover:bg-surface hover:text-mist transition"
               aria-label="Close"
             >
-              ✕
+              <Icon name="x" />
             </button>
             {children}
           </motion.div>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import { Icon } from "../components/ui/Icon";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -287,19 +288,19 @@ export default function Login() {
 
             <div className="space-y-4">
               <LoginFeature
-                icon="✓"
+                icon="check"
                 title="Discover event providers"
                 description="Find services and venues for your next event."
               />
 
               <LoginFeature
-                icon="✓"
+                icon="check"
                 title="Manage your bookings"
                 description="Keep your requests, quotations and agreements together."
               />
 
               <LoginFeature
-                icon="✓"
+                icon="check"
                 title="Plan with confidence"
                 description="Compare requirements and communicate with providers."
               />
@@ -414,7 +415,7 @@ export default function Login() {
 
                   <div className="relative mt-2">
                     <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-fog">
-                      •••
+                      <Icon name="lock" />
                     </span>
 
                     <input
@@ -476,7 +477,7 @@ export default function Login() {
                     <>
                       Sign in
                       <span className="transition-transform group-hover:translate-x-0.5">
-                        →
+                        <Icon name="arrow-right" />
                       </span>
                     </>
                   )}
@@ -494,7 +495,7 @@ export default function Login() {
                   className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-gold transition hover:text-gold-dim"
                 >
                   Create your account
-                  <span>→</span>
+                  <span><Icon name="arrow-right" /></span>
                 </Link>
               </div>
             </div>
@@ -505,7 +506,7 @@ export default function Login() {
                 to="/"
                 className="text-sm font-medium text-fog transition hover:text-gold"
               >
-                ← Back to EventFlow
+                <Icon name="arrow-left" /> Back to EventFlow
               </Link>
 
               <span className="text-xs text-fog">
@@ -527,7 +528,7 @@ function LoginFeature({
   return (
     <div className="flex gap-3">
       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-raised/10 text-sm font-bold text-gold">
-        {icon}
+        <Icon name={icon} />
       </div>
 
       <div>

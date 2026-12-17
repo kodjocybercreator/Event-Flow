@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 export function StatCard({
   value,
   label,
@@ -12,7 +13,7 @@ export function StatCard({
     >
       {icon && (
         <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-gold/15 text-lg text-gold">
-          {icon}
+          <Icon name={icon} />
         </div>
       )}
       <p className={valueClassName}>{value}</p>

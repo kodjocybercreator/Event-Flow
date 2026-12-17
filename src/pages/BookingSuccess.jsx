@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import { Icon } from "../components/ui/Icon";
 
 const BOOKINGS_KEY = "eventflowBookings";
 const LATEST_BOOKING_KEY = "eventflowLatestBooking";
@@ -182,7 +183,6 @@ function SectionHeading({ eyebrow, title, description }) {
 
 export default function BookingSuccess() {
   const { id } = useParams();
-  const navigate = useNavigate();
 
   const [booking, setBooking] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -319,10 +319,6 @@ export default function BookingSuccess() {
   const providerName = getProviderName(booking);
   const serviceName = getServiceName(booking);
 
-  const isPaid =
-    String(booking?.paymentStatus || '').toLowerCase() === 'paid' ||
-    String(booking?.paymentStatus || '').toLowerCase() === 'deposit_paid';
-
   const isVenue =
     String(booking.vendorType || "").toLowerCase() ===
       "venue" ||
@@ -343,7 +339,7 @@ export default function BookingSuccess() {
 
             <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-50">
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500 text-xl font-bold text-cream shadow-sm">
-                ✓
+                <Icon name="check" />
               </div>
             </div>
 
@@ -395,35 +391,22 @@ export default function BookingSuccess() {
           </div>
         </section>
 
-        {!isPaid && (
-          <section className="mt-5 rounded-2xl border border-amber/20 bg-amber/10 p-6 sm:p-8">
-            <div className="flex gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber/15 text-lg text-amber">
-                💳
-              </div>
-              <div>
-                <h3 className="font-bold text-cream">
-                  Payment required
-                </h3>
-                <p className="mt-1 text-sm text-mist leading-6">
-                  Your booking is not yet secured. Complete payment to confirm
-                  your event with {providerName}.
-                </p>
-              </div>
+        <section className="mt-5 rounded-2xl border border-gold/20 bg-gold/10 p-6 sm:p-8">
+          <div className="flex gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold/15 text-lg text-gold">
+              <Icon name="chat" />
             </div>
-            <div className="mt-4">
-              <button
-                type="button"
-                onClick={() =>
-                  navigate(`/payment/${booking.id}`)
-                }
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber px-6 py-3 text-sm font-bold text-cream shadow-sm hover:bg-amber-700 transition"
-              >
-                Pay now →
-              </button>
+            <div>
+              <h3 className="font-bold text-cream">
+                Watch your Messages
+              </h3>
+              <p className="mt-1 text-sm text-mist leading-6">
+                When {providerName} sends a quote or a counter offer it lands in
+                your Messages inbox.
+              </p>
             </div>
-          </section>
-        )}
+          </div>
+        </section>
 
         {/* Status information */}
         <section
@@ -431,7 +414,7 @@ export default function BookingSuccess() {
         >
           <div className="flex gap-3">
             <div className="mt-0.5 font-bold">
-              ●
+              <Icon name="dot" />
             </div>
 
             <div>

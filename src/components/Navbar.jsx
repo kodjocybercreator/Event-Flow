@@ -3,11 +3,12 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from './ui/Button';
 import { Avatar } from './ui/Avatar';
+import MobileNav from './MobileNav';
 
 const navLinks = [
   { label: 'Home', to: '/' },
   { label: 'Discover', to: '/discover' },
-  { label: 'Messages', to: '/messages' },
+  { label: 'Venues', to: '/venues' },
 ];
 
 export default function Navbar() {
@@ -72,25 +73,26 @@ export default function Navbar() {
     ? navLinks
     : isOrganizer
       ? [
-          ...navLinks.slice(0, 2), // Home, Discover
-          { label: 'My Bookings', to: '/dashboard/organizer' },
+          { label: 'Home', to: '/dashboard/organizer' },
+          { label: 'Discover', to: '/discover' },
           { label: 'Messages', to: '/messages' },
           { label: 'Me', to: '/organizer/me' },
         ]
       : isVendor
         ? [
-            ...navLinks,
-            { label: 'Dashboard', to: '/dashboard/vendor' },
-            { label: 'My Services', to: '/dashboard/vendor/services' },
+            { label: 'Home', to: '/dashboard/vendor' },
+            { label: 'Discover', to: '/discover' },
+            { label: 'Messages', to: '/messages' },
             { label: 'Bookings', to: '/dashboard/vendor/bookings' },
           ]
         : isVenueOwner
           ? [
-              ...navLinks,
-              { label: 'Dashboard', to: '/dashboard/venue' },
+              { label: 'Home', to: '/dashboard/venue' },
+              { label: 'Discover', to: '/discover' },
+              { label: 'Messages', to: '/messages' },
               { label: 'My Venue', to: '/dashboard/venue' },
             ]
-          : [];
+          : navLinks;
 
   const isActive = (to) => {
     const path = to.split('#')[0];
@@ -114,6 +116,7 @@ export default function Navbar() {
   };
 
   return (
+    <>
     <header className="sticky top-0 z-50 border-b border-line bg-paper/90 backdrop-blur-xl">
       <div className="mx-auto flex min-h-[72px] max-w-7xl items-center justify-between gap-4 px-6 sm:px-8 lg:px-12">
 
@@ -156,6 +159,27 @@ export default function Navbar() {
               </Link>
             );
           })}
+
+          {user && (
+            <Link
+              to="/"
+              title="Go to the EventFlow website home"
+              className="ml-2 flex items-center gap-1.5 rounded-lg border border-line px-3.5 py-2.5 text-sm font-medium text-mist transition-all hover:border-gold/30 hover:text-cream"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                className="h-4 w-4"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path d="M3.5 9h17M3.5 15h17M12 3c2.5 2.4 3.75 5.4 3.75 9S14.5 18.6 12 21c-2.5-2.4-3.75-5.4-3.75-9S9.5 5.4 12 3Z" />
+              </svg>
+              Website
+            </Link>
+          )}
         </nav>
 
         {/* DESKTOP ACCOUNT AREA */}
@@ -266,6 +290,27 @@ export default function Navbar() {
                     {item.label}
                   </Link>
                 ))}
+
+                {user && (
+                  <Link
+                    to="/"
+                    onClick={() => setMobileOpen(false)}
+                    className="mt-2 flex items-center gap-2 rounded-lg border border-line px-4 py-3 text-sm font-medium text-mist transition-colors hover:bg-raised hover:text-cream"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      className="h-4 w-4"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M3.5 9h17M3.5 15h17M12 3c2.5 2.4 3.75 5.4 3.75 9S14.5 18.6 12 21c-2.5-2.4-3.75-5.4-3.75-9S9.5 5.4 12 3Z" />
+                    </svg>
+                    Website home
+                  </Link>
+                )}
               </nav>
 
               {!user ? (
@@ -298,6 +343,12 @@ export default function Navbar() {
           </motion.div>
         )}
       </AnimatePresence>
+
     </header>
+
+    {/* Phone bottom navigation. Kept outside the header: the header's
+        backdrop-blur would otherwise pin this fixed bar to the header. */}
+    <MobileNav />
+    </>
   );
 }

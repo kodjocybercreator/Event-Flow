@@ -1,230 +1,177 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { Card } from '../components/ui/Card';
-import { Button } from '../components/ui/Button';
-import { Badge } from '../components/ui/Badge';
 import { StatCard } from '../components/ui/StatCard';
-import { Skeleton } from '../components/ui/Skeleton';
+import { Icon } from '../components/ui/Icon';
 
 const BOOKINGS_KEY = 'eventflowBookings';
 
+const CONFIRMED = ['accepted', 'confirmed', 'completed'];
+const CLOSED = ['rejected', 'declined', 'cancelled', 'canceled', 'expired'];
+
 function getJson(key, fallback = []) {
   try {
-    const value = localStorage.getItem(key);
-    return value ? JSON.parse(value) : fallback;
+    const value = JSON.parse(localStorage.getItem(key) || 'null');
+    return Array.isArray(value) ? value : fallback;
   } catch {
     return fallback;
   }
 }
+
 function formatMoney(value) {
   const amount = Number(value || 0);
-  return `GH₵${amount.toLocaleString('en-GH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return `GH₵${amount.toLocaleString('en-GH', { maximumFractionDigits: 0 })}`;
 }
+
 function formatDate(value) {
-  if (!value) return '—';
+  if (!value) return 'Date not set';
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleDateString('en-GH', {
-    day: '2-digit', month: 'short', year: 'numeric',
-  });
+  if (Number.isNaN(date.getTime())) return 'Date not set';
+  return date.toLocaleDateString('en-GH', { day: 'numeric', month: 'short', year: 'numeric' });
 }
+
 function getProviderName(booking) {
   return booking?.vendorName || booking?.venueName || booking?.providerName || 'Provider';
 }
 
-function getBookingAmount(booking) {
-  return Number(
-    booking?.agreedPrice ??
-      booking?.finalPrice ??
-      booking?.quotedPrice ??
-      booking?.price ??
-      0,
-  );
+function getStatus(booking) {
+  return String(booking?.status || 'pending').toLowerCase();
 }
-function getAmountPaid(booking) {
-  if (booking?.amountPaid !== undefined) return Number(booking.amountPaid || 0);
-  const status = String(booking?.paymentStatus || '').toLowerCase();
-  if (status === 'paid') return getBookingAmount(booking);
-  if (status === 'deposit_paid') return Number(booking?.depositAmount || getBookingAmount(booking) * 0.5);
-  return 0;
+
+function getAgreedAmount(booking) {
+  return Number(booking?.agreedPrice ?? booking?.finalPrice ?? booking?.price ?? 0) || 0;
+}
+
+function percent(part, total) {
+  return total ? Math.round((part / total) * 100) : 0;
+}
+
+function Bar({ label, value, total, tone }) {
+  const width = percent(value, total);
+  return (
+    <div>
+      <div className="mb-1.5 flex justify-between text-sm">
+        <span className="text-mist">{label}</span>
+        <span className="font-semibold tabular-nums text-cream">{value}</span>
+      </div>
+      <div className="h-2 w-full rounded-full bg-elevated">
+        <div className={`h-2 rounded-full ${tone}`} style={{ width: `${width}%` }} />
+      </div>
+    </div>
+  );
 }
 
 export default function AdminAnalytics() {
-  const [admin, setAdmin] = useState(null);
-  const [bookings, setBookings] = useState([]);
+  const [bookings, setBookings] = useState(() => getJson(BOOKINGS_KEY));
 
-  const loadData = useCallback(() => {
-    try {
-      const storedAdmin = JSON.parse(localStorage.getItem('eventflowAdmin') || 'null');
-      if (!storedAdmin || storedAdmin.role !== 'admin') return;
-      setAdmin(storedAdmin);
-      setBookings(getJson(BOOKINGS_KEY, []));
-    } catch {}
-  }, []);
+  const loadData = useCallback(() => setBookings(getJson(BOOKINGS_KEY)), []);
 
   useEffect(() => {
-    loadData();
     window.addEventListener('eventflow-bookings-updated', loadData);
-    window.addEventListener('eventflow-payment-updated', loadData);
     window.addEventListener('storage', loadData);
     return () => {
       window.removeEventListener('eventflow-bookings-updated', loadData);
-      window.removeEventListener('eventflow-payment-updated', loadData);
       window.removeEventListener('storage', loadData);
     };
   }, [loadData]);
 
-  const platformValue = useMemo(() =>
-    bookings.reduce((t, b) => t + getBookingAmount(b), 0),
-  [bookings]);
-  const collectedAmount = useMemo(() =>
-    bookings.reduce((t, b) => t + getAmountPaid(b), 0),
-  [bookings]);
-  const outstandingAmount = useMemo(() =>
-    bookings.reduce((t, b) => t + Math.max(getBookingAmount(b) - getAmountPaid(b), 0), 0),
-  [bookings]);
-  const completedPayments = useMemo(() =>
-    bookings.filter((b) => String(b.paymentStatus || '').toLowerCase() === 'paid').length,
-  [bookings]);
-  const pendingPayments = useMemo(() =>
-    bookings.filter((b) => String(b.paymentStatus || '').toLowerCase() === 'unpaid').length,
-  [bookings]);
+  const summary = useMemo(() => {
+    const confirmed = bookings.filter((b) => CONFIRMED.includes(getStatus(b)));
+    const closed = bookings.filter((b) => CLOSED.includes(getStatus(b)));
+    const open = bookings.length - confirmed.length - closed.length;
+    return {
+      confirmed: confirmed.length,
+      closed: closed.length,
+      open,
+      agreedValue: confirmed.reduce((t, b) => t + getAgreedAmount(b), 0),
+    };
+  }, [bookings]);
 
-  const recentTransactions = useMemo(() =>
-    [...bookings]
-      .filter((b) => getBookingAmount(b) > 0 || Number(b.amountPaid || 0) > 0 || b.paymentStatus)
-      .sort((a, b) =>
-        new Date(b.paymentCompletedAt || b.updatedAt || b.createdAt || 0).getTime() -
-        new Date(a.paymentCompletedAt || a.updatedAt || a.createdAt || 0).getTime()
-      )
-      .slice(0, 10),
-  [bookings]);
+  const recent = useMemo(
+    () =>
+      [...bookings]
+        .sort(
+          (a, b) =>
+            new Date(b.updatedAt || b.createdAt || 0).getTime() -
+            new Date(a.updatedAt || a.createdAt || 0).getTime()
+        )
+        .slice(0, 8),
+    [bookings]
+  );
 
   return (
     <div className="min-h-screen bg-surface text-cream">
       <Navbar />
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
-        <div className="mb-8">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber">
-            Platform analytics
-          </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-cream sm:text-4xl">
-            Analytics
-          </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-mist sm:text-base">
-            Overview of platform activity, bookings and payments.
-          </p>
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">Platform analytics</p>
+            <h1 className="mt-2 text-3xl font-bold tracking-tight text-cream sm:text-4xl">Bookings at a glance</h1>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-mist sm:text-base">
+              How requests move from first message to an agreed price.
+            </p>
+          </div>
+          <Link to="/admin" className="inline-flex items-center gap-2 text-sm font-semibold text-gold hover:text-gold-dim">
+            <Icon name="arrow-left" /> Back to admin
+          </Link>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-          <StatCard value={formatMoney(platformValue)} label="Booking value" icon="₵" detail="Total value of all bookings" />
-          <StatCard value={formatMoney(collectedAmount)} label="Collected" icon="✓" detail="Amount paid by customers" />
-          <StatCard value={formatMoney(outstandingAmount)} label="Outstanding" icon="○" detail="Remaining balance to collect" />
-          <StatCard value={bookings.length} label="Total bookings" icon="▣" detail={`${completedPayments} paid · ${pendingPayments} pending`} />
+        <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard value={bookings.length} label="All requests" icon="clipboard" detail="Every booking request sent" />
+          <StatCard value={summary.open} label="In negotiation" icon="swap" detail="Quotes and counter offers" />
+          <StatCard value={summary.confirmed} label="Confirmed" icon="check" detail="Price agreed by both sides" />
+          <StatCard value={formatMoney(summary.agreedValue)} label="Agreed value" icon="tag" detail="Sum of confirmed prices" />
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-3 mb-8">
-          <Card className="lg:col-span-2 p-6 sm:p-8">
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h2 className="text-lg font-bold text-cream">Recent transactions</h2>
-                <p className="text-sm text-mist">Latest payment activity on the platform.</p>
-              </div>
-              <Button to="/admin" variant="outline" size="sm" asChild className="px-4">
-                View all
-              </Button>
-            </div>
-            {recentTransactions.length === 0 ? (
-              <div className="h-64 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-line bg-surface">
-                <Skeleton.circle className="mb-3" />
-                <p className="text-sm text-mist">No transactions yet</p>
+        <div className="mb-8 grid gap-6 lg:grid-cols-3">
+          <Card hover={false} className="lg:col-span-2">
+            <h2 className="text-lg font-bold text-cream">Latest booking activity</h2>
+            <p className="mb-6 text-sm text-mist">Most recently updated requests.</p>
+            {recent.length === 0 ? (
+              <div className="flex h-56 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-line bg-surface text-center">
+                <Icon name="inbox" className="mb-3 text-3xl text-fog" />
+                <p className="text-sm font-semibold text-cream">No bookings yet</p>
+                <p className="mt-1 text-xs text-mist">Requests will show here as organizers send them.</p>
               </div>
             ) : (
-              <div className="divide-y divide-slate-100">
-                {recentTransactions.map((tx) => (
-                  <div key={tx.id || tx.bookingId || Math.random()} className="flex items-center justify-between gap-4 px-4 py-4">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold/10 text-gold">
-                        ▣
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold text-cream truncate">
-                          {getProviderName(tx)}
-                        </p>
-                        <p className="mt-0.5 text-xs text-mist truncate">
-                          {tx.eventName || tx.serviceName || 'Event booking'}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm font-bold text-cream">
-                        {formatMoney(getAmountPaid(tx))}
+              <ul className="divide-y divide-line">
+                {recent.map((booking, index) => (
+                  <li key={booking.id || booking.bookingId || `recent-${index}`} className="flex items-center justify-between gap-4 py-4">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-cream">{booking.eventName || 'Event booking'}</p>
+                      <p className="mt-0.5 truncate text-xs text-mist">
+                        {getProviderName(booking)}, {formatDate(booking.eventDate || booking.date)}
                       </p>
-                      <p className="mt-0.5 text-xs text-fog">
-                        {formatDate(tx.paymentCompletedAt || tx.updatedAt || tx.createdAt)}
-                      </p>
-                      <Badge
-                        variant={String(tx.paymentStatus || '').toLowerCase() === 'paid' ? 'emerald' : 'amber'}
-                        size="sm"
-                      >
-                        {tx.paymentStatus || 'Pending'}
-                      </Badge>
                     </div>
-                  </div>
+                    <span className="shrink-0 rounded-full bg-surface px-2.5 py-1 text-[11px] font-semibold capitalize text-mist">
+                      {getStatus(booking).replaceAll('_', ' ')}
+                    </span>
+                  </li>
                 ))}
-              </div>
+              </ul>
             )}
           </Card>
 
-          <Card p="p-6 sm:p-8">
-            <h2 className="text-lg font-bold text-cream mb-6">Platform status</h2>
+          <Card hover={false}>
+            <h2 className="mb-6 text-lg font-bold text-cream">Where requests end up</h2>
             <div className="space-y-5">
-              <div>
-                <div className="flex justify-between mb-1">
-                  <span className="text-sm text-mist">Paid bookings</span>
-                  <span className="text-sm font-bold text-cream">{completedPayments}</span>
-                </div>
-                <div className="w-full bg-elevated rounded-full h-2">
-                  <div className="bg-emerald-500 h-2 rounded-full" style={{ width: bookings.length ? Math.round((completedPayments / bookings.length) * 100) : 0 }} />
-                </div>
-              </div>
-              <div>
-                <div className="flex justify-between mb-1">
-                  <span className="text-sm text-mist">Pending payments</span>
-                  <span className="text-sm font-bold text-cream">{pendingPayments}</span>
-                </div>
-                <div className="w-full bg-elevated rounded-full h-2">
-                  <div className="bg-amber/100 h-2 rounded-full" style={{ width: bookings.length ? Math.round((pendingPayments / bookings.length) * 100) : 0 }} />
-                </div>
-              </div>
-              <div className="pt-4 border-t border-line">
-                <div className="flex justify-between mb-1">
-                  <span className="text-sm font-semibold text-cream">Collection rate</span>
-                  <span className="text-sm font-bold text-cream">
-                    {bookings.length ? Math.round((completedPayments / bookings.length) * 100) : 0}%
+              <Bar label="Confirmed" value={summary.confirmed} total={bookings.length} tone="bg-emerald" />
+              <Bar label="Still negotiating" value={summary.open} total={bookings.length} tone="bg-gold" />
+              <Bar label="Declined or cancelled" value={summary.closed} total={bookings.length} tone="bg-rose" />
+              <div className="border-t border-line pt-4">
+                <div className="flex justify-between">
+                  <span className="text-sm font-semibold text-cream">Agreement rate</span>
+                  <span className="text-sm font-bold tabular-nums text-cream">
+                    {percent(summary.confirmed, bookings.length)}%
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-fog">
-                  Share of bookings fully paid.
-                </p>
+                <p className="mt-1 text-xs text-fog">Share of requests that reached an agreed price.</p>
               </div>
             </div>
           </Card>
-        </div>
-
-        <div className="rounded-2xl border border-line bg-raised p-6 shadow-sm">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-fog mb-4">
-            About this data
-          </h3>
-          <p className="text-sm text-mist leading-6">
-            This is a demo mockup. All data is stored in your browser's
-            localStorage and resets when cleared. Payment processing is
-            simulated — no real money is transferred. Connect a real backend
-            and Paystack integration for production use.
-          </p>
         </div>
       </main>
     </div>
   );
 }
-

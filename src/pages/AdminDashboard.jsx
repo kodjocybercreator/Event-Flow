@@ -1,13 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { withDelivery } from "../lib/notifications";
+import { Icon } from "../components/ui/Icon";
+import LiveActivity from "../components/admin/LiveActivity";
+import { getLiveSnapshot } from "../lib/liveActivity";
 
 const ADMIN_SESSION_KEY = "eventflowAdmin";
 const ACCOUNTS_KEY = "eventflowAccounts";
 const VENUES_KEY = "eventflowVenues";
 const BOOKINGS_KEY = "eventflowBookings";
-const QUOTATIONS_KEY = "eventflowQuotations";
 const NOTIFICATIONS_KEY = "eventflowAdminNotifications";
 const SECURITY_LOGS_KEY = "eventflowSecurityLogs";
+const EVENTS_KEY = "eventflowEvents";
 
 function getJson(key, fallback = []) {
   try {
@@ -35,11 +39,11 @@ function createId(prefix = "EF") {
 }
 
 function formatDate(value) {
-  if (!value) return "—";
+  if (!value) return "Not set";
 
   const date = new Date(value);
 
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return "Not set";
 
   return date.toLocaleDateString("en-GH", {
     day: "2-digit",
@@ -49,11 +53,11 @@ function formatDate(value) {
 }
 
 function formatDateTime(value) {
-  if (!value) return "—";
+  if (!value) return "Not set";
 
   const date = new Date(value);
 
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return "Not set";
 
   return date.toLocaleString("en-GH", {
     day: "2-digit",
@@ -80,9 +84,7 @@ function getStatusClasses(status) {
     [
       "approved",
       "accepted",
-      "paid",
       "completed",
-      "deposit_paid",
       "active",
     ].includes(normalized)
   ) {
@@ -126,30 +128,6 @@ function getBookingAmount(booking) {
       booking?.price ??
       0
   );
-}
-
-function getAmountPaid(booking) {
-  if (booking?.amountPaid !== undefined) {
-    return Number(booking.amountPaid || 0);
-  }
-
-  const amount = getBookingAmount(booking);
-  const status = String(booking?.paymentStatus || "").toLowerCase();
-
-  if (status === "paid") return amount;
-
-  if (status === "deposit_paid") {
-    return Number(booking?.depositAmount || amount * 0.5);
-  }
-
-  return 0;
-}
-
-function getRemainingBalance(booking) {
-  const total = getBookingAmount(booking);
-  const paid = getAmountPaid(booking);
-
-  return Math.max(total - paid, 0);
 }
 
 function getAccountName(account) {
@@ -248,14 +226,14 @@ export default function AdminDashboard() {
   const [accounts, setAccounts] = useState([]);
   const [venues, setVenues] = useState([]);
   const [bookings, setBookings] = useState([]);
-  const [quotations, setQuotations] = useState([]);
   const [notifications, setNotifications] = useState([]);
   const [securityLogs, setSecurityLogs] = useState([]);
+  const [events, setEvents] = useState([]);
+  const [lastUpdated, setLastUpdated] = useState(null);
 
   const [activeSection, setActiveSection] = useState("overview");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
-  const [searchTerm, setSearchTerm] = useState("");
 
   /*
    * Vendor image viewer
@@ -305,9 +283,10 @@ export default function AdminDashboard() {
       setAccounts(getJson(ACCOUNTS_KEY, []));
       setVenues(getJson(VENUES_KEY, []));
       setBookings(getJson(BOOKINGS_KEY, []));
-      setQuotations(getJson(QUOTATIONS_KEY, []));
       setNotifications(getJson(NOTIFICATIONS_KEY, []));
       setSecurityLogs(getJson(SECURITY_LOGS_KEY, []));
+      setEvents(getJson(EVENTS_KEY, []));
+      setLastUpdated(Date.now());
     } catch {
       navigate("/admin/login", { replace: true });
     }
@@ -324,12 +303,13 @@ export default function AdminDashboard() {
     window.addEventListener("eventflow-bookings-updated", handleUpdate);
     window.addEventListener("eventflow-auth-changed", handleUpdate);
     window.addEventListener("eventflow-admin-auth-changed", handleUpdate);
-    window.addEventListener("eventflow-payment-updated", handleUpdate);
+    window.addEventListener("eventflow-events-updated", handleUpdate);
     window.addEventListener("eventflow-quotations-updated", handleUpdate);
     window.addEventListener("eventflow-accounts-updated", handleUpdate);
     window.addEventListener("storage", handleUpdate);
 
-    const interval = setInterval(loadData, 30000);
+    // Poll so bookings made in other browsers/tabs show up live.
+    const interval = setInterval(loadData, 10000);
 
     return () => {
       window.removeEventListener(
@@ -349,7 +329,7 @@ export default function AdminDashboard() {
         handleUpdate
       );
       window.removeEventListener(
-        "eventflow-payment-updated",
+        "eventflow-events-updated",
         handleUpdate
       );
       window.removeEventListener(
@@ -407,7 +387,7 @@ export default function AdminDashboard() {
         return;
       }
 
-      const notification = {
+      const notification = withDelivery({
         id: createId("NOT"),
         sourceId: sourceId || null,
         type,
@@ -417,7 +397,7 @@ export default function AdminDashboard() {
         linkSection,
         read: false,
         createdAt: createdAt || new Date().toISOString(),
-      };
+      });
 
       const updated = [notification, ...existing].slice(0, 300);
 
@@ -499,34 +479,6 @@ export default function AdminDashboard() {
       });
     });
 
-    currentBookings
-      .filter(
-        (booking) =>
-          booking.paymentStatus === "paid" ||
-          booking.paymentStatus === "deposit_paid" ||
-          Number(booking.amountPaid || 0) > 0
-      )
-      .forEach((booking) => {
-        const bookingId =
-          booking.id || booking.bookingId || createId("BOOK");
-
-        addAdminNotification({
-          sourceId: `payment-${bookingId}-${booking.paymentStatus}-${
-            booking.amountPaid || 0
-          }`,
-          type: "payment",
-          title: "Payment activity",
-          message: `${getProviderName(
-            booking
-          )} booking received ${formatMoney(getAmountPaid(booking))}.`,
-          severity: "success",
-          linkSection: "transactions",
-          createdAt:
-            booking.paymentCompletedAt ||
-            booking.updatedAt ||
-            booking.createdAt,
-        });
-      });
   }, [admin, addAdminNotification]);
 
   const organizers = useMemo(
@@ -576,16 +528,6 @@ export default function AdminDashboard() {
     [venues]
   );
 
-  const rejectedVenues = useMemo(
-    () =>
-      venues.filter(
-        (venue) =>
-          String(venue.status || "").toLowerCase() ===
-          "rejected"
-      ),
-    [venues]
-  );
-
   const pendingVendors = useMemo(
     () =>
       vendors.filter(
@@ -614,82 +556,6 @@ export default function AdminDashboard() {
             ).getTime()
         )
         .slice(0, 10),
-    [bookings]
-  );
-
-  const transactionRecords = useMemo(
-    () =>
-      bookings
-        .filter(
-          (booking) =>
-            getBookingAmount(booking) > 0 ||
-            Number(booking.amountPaid || 0) > 0 ||
-            booking.paymentStatus
-        )
-        .map((booking) => ({
-          ...booking,
-          transactionId:
-            booking.transactionId ||
-            booking.paymentTransactionId ||
-            booking.paymentId ||
-            `TX-${booking.id || "BOOKING"}`,
-          totalAmount: getBookingAmount(booking),
-          paidAmount: getAmountPaid(booking),
-          remainingAmount: getRemainingBalance(booking),
-        }))
-        .sort(
-          (a, b) =>
-            new Date(
-              b.paymentCompletedAt ||
-                b.updatedAt ||
-                b.createdAt ||
-                0
-            ).getTime() -
-            new Date(
-              a.paymentCompletedAt ||
-                a.updatedAt ||
-                a.createdAt ||
-                0
-            ).getTime()
-        ),
-    [bookings]
-  );
-
-  const platformValue = useMemo(
-    () =>
-      bookings.reduce(
-        (total, booking) => total + getBookingAmount(booking),
-        0
-      ),
-    [bookings]
-  );
-
-  const collectedAmount = useMemo(
-    () =>
-      bookings.reduce(
-        (total, booking) => total + getAmountPaid(booking),
-        0
-      ),
-    [bookings]
-  );
-
-  const outstandingAmount = useMemo(
-    () =>
-      bookings.reduce(
-        (total, booking) =>
-          total + getRemainingBalance(booking),
-        0
-      ),
-    [bookings]
-  );
-
-  const completedPayments = useMemo(
-    () =>
-      bookings.filter(
-        (booking) =>
-          String(booking.paymentStatus || "").toLowerCase() ===
-          "paid"
-      ).length,
     [bookings]
   );
 
@@ -1027,72 +893,52 @@ export default function AdminDashboard() {
     };
   }, [selectedVendor, selectedVenue]);
 
-  const filteredTransactions = useMemo(() => {
-    const query = searchTerm.trim().toLowerCase();
-
-    if (!query) return transactionRecords;
-
-    return transactionRecords.filter((transaction) => {
-      const searchable = [
-        transaction.transactionId,
-        transaction.id,
-        transaction.bookingId,
-        transaction.eventName,
-        transaction.organizerName,
-        transaction.organizerEmail,
-        getProviderName(transaction),
-        transaction.paymentStatus,
-        transaction.paymentOption,
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
-
-      return searchable.includes(query);
-    });
-  }, [searchTerm, transactionRecords]);
+  const liveCount = useMemo(() => {
+    const live = getLiveSnapshot(bookings, events);
+    return live.negotiating.length + live.upcoming.length;
+  }, [bookings, events]);
 
   const navItems = [
     {
       id: "overview",
       label: "Overview",
-      icon: "⌂",
+      icon: "building",
     },
     {
       id: "approvals",
       label: "Approvals",
-      icon: "✓",
+      icon: "check",
       count: pendingVenues.length + pendingVendors.length,
       href: "/admin/approvals",
     },
     {
       id: "analytics",
       label: "Analytics",
-      icon: "₵",
+      icon: "grid",
       href: "/admin/analytics",
     },
     {
-      id: "transactions",
-      label: "Transactions",
-      icon: "₵",
-      count: transactionRecords.length,
+      id: "live",
+      label: "Live now",
+      icon: "clock",
+      count: liveCount,
     },
     {
       id: "bookings",
       label: "Bookings",
-      icon: "▣",
+      icon: "clipboard",
       count: bookings.length,
     },
     {
       id: "users",
       label: "Users",
-      icon: "◎",
+      icon: "users",
       count: accounts.length,
     },
     {
       id: "security",
       label: "Security & Audit",
-      icon: "⌘",
+      icon: "settings",
       count: securityAlerts.length,
     },
   ];
@@ -1100,7 +946,7 @@ export default function AdminDashboard() {
   const sectionTitles = {
     overview: "Overview",
     approvals: "Provider Approvals",
-    transactions: "Transactions",
+    live: "Live bookings & events",
     bookings: "Bookings",
     users: "Users",
     security: "Security & Audit",
@@ -1212,7 +1058,7 @@ export default function AdminDashboard() {
                 }`}
               >
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-paper/10 text-base">
-                  {item.icon}
+                  <Icon name={item.icon} />
                 </span>
 
                 <span className="flex-1">
@@ -1249,7 +1095,7 @@ export default function AdminDashboard() {
             </p>
 
             <p className="mt-1 text-[11px] text-emerald-400">
-              ● Admin session active
+              <Icon name="dot" /> Admin session active
             </p>
           </div>
 
@@ -1258,7 +1104,7 @@ export default function AdminDashboard() {
             onClick={logout}
             className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-fog transition hover:bg-rose/100/10 hover:text-rose"
           >
-            <span>↪</span>
+            <span><Icon name="logout" /></span>
             Sign out
           </button>
         </div>
@@ -1275,7 +1121,7 @@ export default function AdminDashboard() {
                 }
                 className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-raised text-mist lg:hidden"
               >
-                ☰
+                <Icon name="menu" />
               </button>
 
               <div>
@@ -1297,8 +1143,7 @@ export default function AdminDashboard() {
                 }
                 className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-raised text-lg shadow-sm transition hover:bg-surface"
               >
-                🔔
-
+                <Icon name="bell" />
                 {unreadNotifications.length > 0 && (
                   <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-bold text-cream">
                     {unreadNotifications.length > 9
@@ -1335,7 +1180,7 @@ export default function AdminDashboard() {
                   <div className="max-h-[420px] overflow-y-auto">
                     {notifications.length === 0 ? (
                       <div className="px-5 py-10 text-center">
-                        <div className="text-3xl">🔔</div>
+                        <div className="text-3xl"><Icon name="bell" /></div>
 
                         <p className="mt-3 text-sm font-semibold text-mist">
                           No notifications
@@ -1379,7 +1224,7 @@ export default function AdminDashboard() {
                                 ? "!"
                                 : item.severity ===
                                   "success"
-                                ? "✓"
+                                ? <Icon name="check" />
                                 : "i"}
                             </div>
 
@@ -1421,10 +1266,10 @@ export default function AdminDashboard() {
           ========================== */}
           {activeSection === "overview" && (
             <div className="space-y-6">
-              <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-purple-800 p-6 text-cream shadow-xl sm:p-8">
+              <section className="overflow-hidden rounded-3xl bg-ink p-6 text-raised shadow-xl sm:p-8">
                 <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                   <div>
-                    <p className="text-sm font-medium text-mist">
+                    <p className="text-sm font-medium text-raised/70">
                       EventFlow Platform
                     </p>
 
@@ -1432,10 +1277,9 @@ export default function AdminDashboard() {
                       Good day, Administrator.
                     </h2>
 
-                    <p className="mt-3 max-w-2xl text-sm leading-6 text-cream sm:text-base">
-                      Manage providers, bookings, users,
-                      transactions and platform activity from
-                      one central console.
+                    <p className="mt-3 max-w-2xl text-sm leading-6 text-raised/80 sm:text-base">
+                      Manage providers, bookings, users and
+                      live platform activity from one place.
                     </p>
                   </div>
 
@@ -1466,21 +1310,21 @@ export default function AdminDashboard() {
                   label="Total Users"
                   value={accounts.length}
                   detail={`${organizers.length} organizers`}
-                  icon="◎"
+                  icon="users"
                 />
 
                 <StatCard
                   label="Approved Venues"
                   value={approvedVenues.length}
                   detail={`${pendingVenues.length} awaiting review`}
-                  icon="⌂"
+                  icon="building"
                 />
 
                 <StatCard
                   label="Bookings"
                   value={bookings.length}
-                  detail={`${completedPayments} fully paid`}
-                  icon="▣"
+                  detail={`${liveCount} in progress now`}
+                  icon="clipboard"
                 />
 
                 <StatCard
@@ -1490,50 +1334,27 @@ export default function AdminDashboard() {
                     pendingVendors.length
                   }
                   detail={`${pendingVendors.length} vendors`}
-                  icon="✓"
+                  icon="check"
                 />
               </section>
 
               <section className="grid gap-6 xl:grid-cols-3">
-                <div className="rounded-3xl border border-line bg-raised p-6 shadow-sm xl:col-span-2">
-                  <div className="flex items-center justify-between gap-4">
-                    <div>
-                      <p className="text-xs font-semibold uppercase tracking-[0.15em] text-fog">
-                        Financial overview
-                      </p>
-
-                      <h3 className="mt-1 text-xl font-bold text-cream">
-                        Platform activity
-                      </h3>
-                    </div>
+                <div className="rounded-3xl border border-line bg-surface p-6 xl:col-span-2">
+                  <div className="mb-5 flex items-center justify-between gap-4">
+                    <h3 className="text-xl font-bold text-cream">
+                      Live right now
+                    </h3>
 
                     <button
                       type="button"
-                      onClick={() =>
-                        navigateToSection("transactions")
-                      }
-                      className="text-sm font-semibold text-gold hover:text-gold-dim"
+                      onClick={() => navigateToSection("live")}
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold hover:text-gold-dim"
                     >
-                      View transactions →
+                      Open live board <Icon name="arrow-right" />
                     </button>
                   </div>
 
-                  <div className="mt-6 grid gap-4 sm:grid-cols-3">
-                    <FinancialCard
-                      label="Booking Value"
-                      value={formatMoney(platformValue)}
-                    />
-
-                    <FinancialCard
-                      label="Collected"
-                      value={formatMoney(collectedAmount)}
-                    />
-
-                    <FinancialCard
-                      label="Outstanding"
-                      value={formatMoney(outstandingAmount)}
-                    />
-                  </div>
+                  <LiveActivity bookings={bookings} events={events} lastUpdated={lastUpdated} limit={3} />
                 </div>
 
                 <div className="rounded-3xl border border-line bg-raised p-6 shadow-sm">
@@ -1588,30 +1409,26 @@ export default function AdminDashboard() {
                     }
                     className="text-sm font-semibold text-gold"
                   >
-                    View all →
+                    View all <Icon name="arrow-right" />
                   </button>
                 </div>
 
                 {recentBookings.length === 0 ? (
                   <EmptyState
-                    icon="▣"
+                    icon="clipboard"
                     title="No bookings yet"
                     text="Booking activity will appear here once organizers start making requests."
                   />
                 ) : (
                   <div className="divide-y divide-slate-100">
-                    {recentBookings.map((booking) => (
+                    {recentBookings.map((booking, index) => (
                       <div
-                        key={
-                          booking.id ||
-                          booking.bookingId ||
-                          Math.random()
-                        }
+                        key={booking.id || booking.bookingId || `recent-${index}`}
                         className="flex flex-col gap-4 px-6 py-5 sm:flex-row sm:items-center sm:justify-between"
                       >
                         <div className="flex min-w-0 items-center gap-4">
                           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold/10 text-gold">
-                            ▣
+                            <Icon name="clipboard" />
                           </div>
 
                           <div className="min-w-0">
@@ -1621,7 +1438,7 @@ export default function AdminDashboard() {
                             </p>
 
                             <p className="mt-1 truncate text-xs text-mist">
-                              {getProviderName(booking)} ·{" "}
+                              {getProviderName(booking)},{" "}
                               {formatDate(
                                 booking.eventDate ||
                                   booking.date
@@ -1695,7 +1512,7 @@ export default function AdminDashboard() {
 
                 {venues.length === 0 ? (
                   <EmptyState
-                    icon="⌂"
+                    icon="building"
                     title="No venue registrations"
                     text="Venue owners will appear here after submitting their registration."
                   />
@@ -1754,14 +1571,14 @@ export default function AdminDashboard() {
                                     {images.length >
                                       0 && (
                                       <span className="absolute inset-x-2 bottom-2 rounded-lg bg-paper/70 px-2 py-1 text-center text-[10px] font-bold text-cream backdrop-blur">
-                                        View gallery ·{" "}
+                                        View gallery,{" "}
                                         {images.length}
                                       </span>
                                     )}
                                   </>
                                 ) : (
                                   <div className="flex h-full w-full items-center justify-center text-2xl text-fog">
-                                    ⌂
+                                    <Icon name="building" />
                                   </div>
                                 )}
                               </button>
@@ -1787,7 +1604,7 @@ export default function AdminDashboard() {
                                 <p className="mt-1 text-sm text-mist">
                                   {venue.venueType ||
                                     "Event venue"}{" "}
-                                  ·{" "}
+                                 ,{" "}
                                   {venue.location ||
                                     "Location not provided"}
                                 </p>
@@ -1814,7 +1631,7 @@ export default function AdminDashboard() {
                                     ? `${Number(
                                         venue.capacity
                                       ).toLocaleString()} guests`
-                                    : "—"
+                                    : "Not set"
                                 }
                               />
 
@@ -1825,7 +1642,7 @@ export default function AdminDashboard() {
                                     ? formatMoney(
                                         venue.price
                                       )
-                                    : "—"
+                                    : "Not set"
                                 }
                               />
 
@@ -1851,7 +1668,7 @@ export default function AdminDashboard() {
                                   venue.ownerEmail ||
                                   "No email"}
                                 {venue.phone
-                                  ? ` · ${venue.phone}`
+                                  ? `, ${venue.phone}`
                                   : ""}
                               </p>
                             </div>
@@ -1935,7 +1752,7 @@ export default function AdminDashboard() {
 
                 {vendors.length === 0 ? (
                   <EmptyState
-                    icon="◎"
+                    icon="users"
                     title="No vendor registrations"
                     text="Vendor accounts will appear here after registration."
                   />
@@ -2065,7 +1882,7 @@ export default function AdminDashboard() {
                                 <div className="flex min-h-[110px] items-center justify-center rounded-2xl border border-dashed border-line bg-surface px-5 text-center">
                                   <div>
                                     <div className="text-2xl text-fog">
-                                      ▧
+                                      <Icon name="image" />
                                     </div>
 
                                     <p className="mt-2 text-xs font-semibold text-mist">
@@ -2251,199 +2068,17 @@ export default function AdminDashboard() {
           )}
 
           {/* =========================
-              TRANSACTIONS
+              LIVE BOOKINGS & EVENTS
           ========================== */}
-          {activeSection === "transactions" && (
+          {activeSection === "live" && (
             <div className="space-y-6">
               <PageHeader
-                eyebrow="Financial activity"
-                title="Transactions"
-                description="Monitor agreed booking values, payments received and outstanding balances."
+                eyebrow="Live"
+                title="Live bookings & events"
+                description="Every booking still in progress and every organizer event from today onwards. Refreshes automatically every few seconds."
               />
 
-              <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <StatCard
-                  label="Booking Value"
-                  value={formatMoney(platformValue)}
-                  detail={`${bookings.length} bookings`}
-                  icon="₵"
-                />
-
-                <StatCard
-                  label="Collected"
-                  value={formatMoney(collectedAmount)}
-                  detail="Payments received"
-                  icon="✓"
-                />
-
-                <StatCard
-                  label="Outstanding"
-                  value={formatMoney(outstandingAmount)}
-                  detail="Remaining balances"
-                  icon="◷"
-                />
-
-                <StatCard
-                  label="Fully Paid"
-                  value={completedPayments}
-                  detail="Completed payments"
-                  icon="◆"
-                />
-              </section>
-
-              <section className="overflow-hidden rounded-3xl border border-line bg-raised shadow-sm">
-                <div className="flex flex-col gap-4 border-b border-line p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
-                  <div>
-                    <h3 className="text-lg font-bold text-cream">
-                      Transaction records
-                    </h3>
-
-                    <p className="mt-1 text-sm text-mist">
-                      Payment activity linked to EventFlow
-                      bookings.
-                    </p>
-                  </div>
-
-                  <div className="relative w-full lg:w-80">
-                    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fog">
-                      ⌕
-                    </span>
-
-                    <input
-                      value={searchTerm}
-                      onChange={(event) =>
-                        setSearchTerm(event.target.value)
-                      }
-                      placeholder="Search transactions..."
-                      className="w-full rounded-xl border border-line bg-surface py-3 pl-9 pr-4 text-sm outline-none transition focus:border-gold focus:bg-raised focus:ring-4 focus:ring-gold/200/10"
-                    />
-                  </div>
-                </div>
-
-                {filteredTransactions.length === 0 ? (
-                  <EmptyState
-                    icon="₵"
-                    title="No transactions found"
-                    text={
-                      searchTerm
-                        ? "Try another search term."
-                        : "Payment records will appear here when bookings receive payments."
-                    }
-                  />
-                ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[900px]">
-                      <thead>
-                        <tr className="border-b border-line bg-surface/70 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-fog">
-                          <th className="px-6 py-4">
-                            Transaction
-                          </th>
-
-                          <th className="px-6 py-4">
-                            Booking
-                          </th>
-
-                          <th className="px-6 py-4">
-                            Provider
-                          </th>
-
-                          <th className="px-6 py-4">
-                            Agreed
-                          </th>
-
-                          <th className="px-6 py-4">
-                            Paid
-                          </th>
-
-                          <th className="px-6 py-4">
-                            Balance
-                          </th>
-
-                          <th className="px-6 py-4">
-                            Status
-                          </th>
-                        </tr>
-                      </thead>
-
-                      <tbody className="divide-y divide-slate-100">
-                        {filteredTransactions.map(
-                          (transaction) => (
-                            <tr
-                              key={`${transaction.transactionId}-${transaction.id}`}
-                              className="transition hover:bg-surface"
-                            >
-                              <td className="px-6 py-4">
-                                <p className="font-mono text-xs font-semibold text-mist">
-                                  {
-                                    transaction.transactionId
-                                  }
-                                </p>
-
-                                <p className="mt-1 text-[10px] text-fog">
-                                  {formatDateTime(
-                                    transaction.paymentCompletedAt ||
-                                      transaction.updatedAt ||
-                                      transaction.createdAt
-                                  )}
-                                </p>
-                              </td>
-
-                              <td className="px-6 py-4">
-                                <p className="font-semibold text-cream">
-                                  {transaction.eventName ||
-                                    "Event booking"}
-                                </p>
-
-                                <p className="mt-1 text-xs text-fog">
-                                  {transaction.id ||
-                                    transaction.bookingId ||
-                                    "—"}
-                                </p>
-                              </td>
-
-                              <td className="px-6 py-4 text-sm text-mist">
-                                {getProviderName(
-                                  transaction
-                                )}
-                              </td>
-
-                              <td className="px-6 py-4 text-sm font-semibold text-cream">
-                                {formatMoney(
-                                  transaction.totalAmount
-                                )}
-                              </td>
-
-                              <td className="px-6 py-4 text-sm font-semibold text-emerald-700">
-                                {formatMoney(
-                                  transaction.paidAmount
-                                )}
-                              </td>
-
-                              <td className="px-6 py-4 text-sm font-semibold text-mist">
-                                {formatMoney(
-                                  transaction.remainingAmount
-                                )}
-                              </td>
-
-                              <td className="px-6 py-4">
-                                <span
-                                  className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${getStatusClasses(
-                                    transaction.paymentStatus ||
-                                      "unpaid"
-                                  )}`}
-                                >
-                                  {transaction.paymentStatus ||
-                                    "unpaid"}
-                                </span>
-                              </td>
-                            </tr>
-                          )
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </section>
+              <LiveActivity bookings={bookings} events={events} lastUpdated={lastUpdated} />
             </div>
           )}
 
@@ -2461,7 +2096,7 @@ export default function AdminDashboard() {
               <section className="overflow-hidden rounded-3xl border border-line bg-raised shadow-sm">
                 {bookings.length === 0 ? (
                   <EmptyState
-                    icon="▣"
+                    icon="clipboard"
                     title="No bookings"
                     text="Booking requests will appear here as organizers use the marketplace."
                   />
@@ -2497,13 +2132,9 @@ export default function AdminDashboard() {
                       </thead>
 
                       <tbody className="divide-y divide-slate-100">
-                        {bookings.map((booking) => (
+                        {bookings.map((booking, index) => (
                           <tr
-                            key={
-                              booking.id ||
-                              booking.bookingId ||
-                              Math.random()
-                            }
+                            key={booking.id || booking.bookingId || `row-${index}`}
                             className="transition hover:bg-surface"
                           >
                             <td className="px-6 py-5">
@@ -2554,14 +2185,6 @@ export default function AdminDashboard() {
                                 )}
                               </p>
 
-                              <p className="mt-1 text-xs text-fog">
-                                Paid{" "}
-                                {formatMoney(
-                                  getAmountPaid(
-                                    booking
-                                  )
-                                )}
-                              </p>
                             </td>
 
                             <td className="px-6 py-5">
@@ -2600,35 +2223,35 @@ export default function AdminDashboard() {
                   label="All users"
                   value={accounts.length}
                   detail="Registered accounts"
-                  icon="◎"
+                  icon="users"
                 />
 
                 <StatCard
                   label="Organizers"
                   value={organizers.length}
                   detail="Event organizers"
-                  icon="◉"
+                  icon="camera"
                 />
 
                 <StatCard
                   label="Vendors"
                   value={vendors.length}
                   detail={`${pendingVendors.length} awaiting approval`}
-                  icon="◆"
+                  icon="tag"
                 />
 
                 <StatCard
                   label="Venue owners"
                   value={venueOwners.length}
                   detail="Venue providers"
-                  icon="⌂"
+                  icon="building"
                 />
               </section>
 
               <section className="overflow-hidden rounded-3xl border border-line bg-raised shadow-sm">
                 {accounts.length === 0 ? (
                   <EmptyState
-                    icon="◎"
+                    icon="users"
                     title="No users registered"
                     text="New EventFlow accounts will appear here."
                   />
@@ -2686,7 +2309,7 @@ export default function AdminDashboard() {
                             </td>
 
                             <td className="px-6 py-5 text-sm text-mist">
-                              {account.email || "—"}
+                              {account.email || "Not set"}
                             </td>
 
                             <td className="px-6 py-5">
@@ -2739,21 +2362,21 @@ export default function AdminDashboard() {
                   label="Admin session"
                   value="Active"
                   detail={admin.email}
-                  icon="●"
+                  icon="dot"
                 />
 
                 <StatCard
                   label="Audit records"
                   value={securityLogs.length}
                   detail="Recorded events"
-                  icon="⌘"
+                  icon="settings"
                 />
 
                 <StatCard
                   label="High priority"
                   value={securityAlerts.length}
                   detail="Requires attention"
-                  icon="!"
+                  icon="alert"
                 />
 
                 <StatCard
@@ -2766,7 +2389,7 @@ export default function AdminDashboard() {
                       : "Not set"
                   }
                   detail="Current admin session"
-                  icon="◷"
+                  icon="clock"
                 />
               </section>
 
@@ -2784,7 +2407,7 @@ export default function AdminDashboard() {
 
                 {securityLogs.length === 0 ? (
                   <EmptyState
-                    icon="⌘"
+                    icon="settings"
                     title="No audit records"
                     text="Security and administrative activity will appear here."
                   />
@@ -2809,7 +2432,7 @@ export default function AdminDashboard() {
                               "critical" ||
                             log.severity === "high"
                               ? "!"
-                              : "✓"}
+                              : <Icon name="check" />}
                           </div>
 
                           <div>
@@ -2834,7 +2457,7 @@ export default function AdminDashboard() {
                             </p>
 
                             <p className="mt-2 text-[10px] text-fog">
-                              {log.adminEmail || "System"} ·{" "}
+                              {log.adminEmail || "System"},{" "}
                               {formatDateTime(
                                 log.createdAt
                               )}
@@ -2917,7 +2540,7 @@ function VendorGalleryModal({
             onClick={onClose}
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-raised/5 text-lg text-cream transition hover:bg-raised/10"
           >
-            ×
+            <Icon name="x" />
           </button>
         </div>
 
@@ -2942,7 +2565,7 @@ function VendorGalleryModal({
                 aria-label="Previous photo"
                 className="absolute left-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-paper/70 text-xl text-cream shadow-lg backdrop-blur transition hover:bg-raised"
               >
-                ‹
+                <Icon name="chevron-left" />
               </button>
 
               <button
@@ -2951,7 +2574,7 @@ function VendorGalleryModal({
                 aria-label="Next photo"
                 className="absolute right-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-paper/70 text-xl text-cream shadow-lg backdrop-blur transition hover:bg-raised"
               >
-                ›
+                <Icon name="chevron-right" />
               </button>
             </>
           )}
@@ -3032,7 +2655,7 @@ function VenueGalleryModal({
             onClick={onClose}
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-raised/5 text-lg text-cream transition hover:bg-raised/10"
           >
-            ×
+            <Icon name="x" />
           </button>
         </div>
 
@@ -3057,7 +2680,7 @@ function VenueGalleryModal({
                 aria-label="Previous photo"
                 className="absolute left-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-paper/70 text-xl text-cream shadow-lg backdrop-blur transition hover:bg-raised"
               >
-                ‹
+                <Icon name="chevron-left" />
               </button>
 
               <button
@@ -3066,7 +2689,7 @@ function VenueGalleryModal({
                 aria-label="Next photo"
                 className="absolute right-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-paper/70 text-xl text-cream shadow-lg backdrop-blur transition hover:bg-raised"
               >
-                ›
+                <Icon name="chevron-right" />
               </button>
             </>
           )}
@@ -3146,23 +2769,9 @@ function StatCard({ label, value, detail, icon }) {
         </div>
 
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold/10 font-bold text-gold">
-          {icon}
+          <Icon name={icon} />
         </div>
       </div>
-    </div>
-  );
-}
-
-function FinancialCard({ label, value }) {
-  return (
-    <div className="rounded-2xl border border-line bg-surface p-5">
-      <p className="text-xs font-medium text-fog">
-        {label}
-      </p>
-
-      <p className="mt-2 text-xl font-bold text-cream">
-        {value}
-      </p>
     </div>
   );
 }
@@ -3182,7 +2791,7 @@ function AttentionCard({ label, count, onClick }) {
         {label}
       </span>
 
-      <span className="text-fog">→</span>
+      <span className="text-fog"><Icon name="arrow-right" /></span>
     </button>
   );
 }
@@ -3205,7 +2814,7 @@ function EmptyState({ icon, title, text }) {
   return (
     <div className="px-6 py-14 text-center">
       <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-surface text-xl text-fog">
-        {icon}
+        <Icon name={icon} />
       </div>
 
       <h3 className="mt-4 font-bold text-cream">

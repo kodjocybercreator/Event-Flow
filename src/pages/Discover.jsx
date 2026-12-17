@@ -1,12 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { Card } from "../components/ui/Card";
-import { Button } from "../components/ui/Button";
-import { Badge } from "../components/ui/Badge";
-import { FadeIn } from "../components/ui/FadeIn";
+import { Icon } from "../components/ui/Icon";
 
 const categories = [
   "All",
@@ -20,23 +18,25 @@ const categories = [
 ];
 
 const categoryIcons = {
-  Venues: "🏛️",
-  Photography: "📸",
-  Videography: "🎥",
-  Decoration: "🎨",
-  "DJ & Music": "🎧",
-  Catering: "🍽️",
-  Transportation: "🚐",
+  Venues: "building",
+  Photography: "camera",
+  Videography: "video",
+  Decoration: "sparkle",
+  "DJ & Music": "music",
+  Catering: "food",
+  Transportation: "car",
 };
 
 export default function Discover() {
   const [activeCategory, setActiveCategory] = useState("All");
-  const [search, setSearch] = useState("");
-  const [location, setLocation] = useState("");
+  // Pre-fill from the home page search (?q=...&location=...)
+  const [searchParams] = useSearchParams();
+  const [search, setSearch] = useState(() => (searchParams.get("q") || "").slice(0, 80));
+  const [location, setLocation] = useState(() => (searchParams.get("location") || "").slice(0, 60));
   const [sortBy, setSortBy] = useState("recommended");
 
   const [venues, setVenues] = useState([]);
-  const [accounts, setAccounts] = useState([]);
+  const [, setAccounts] = useState([]);
   const [services, setServices] = useState([]);
   const [currentUser, setCurrentUser] = useState(null);
   const [savedItems, setSavedItems] = useState([]);
@@ -77,7 +77,7 @@ export default function Discover() {
           const vendorEmail = vendor.email?.toLowerCase();
           if (!vendorEmail) return;
 
-          let vendorServices = [];
+          let vendorServices;
           try {
             vendorServices = JSON.parse(
               localStorage.getItem(`eventflowServices_${vendorEmail}`) ||
@@ -156,7 +156,7 @@ export default function Discover() {
       .map((venue) => ({
         id: venue.id,
         type: "Venues",
-        icon: "🏛️",
+        icon: "building",
         name: venue.name || venue.businessName || "Unnamed Venue",
         location: venue.location || venue.city || "Location not provided",
         rating: Number(venue.rating || 0),
@@ -188,7 +188,7 @@ export default function Discover() {
         id: service.vendorId,
         serviceId: service.id,
         type: serviceCategory,
-        icon: categoryIcons[serviceCategory] || "🎉",
+        icon: categoryIcons[serviceCategory] || "gift",
         name: service.vendorName,
         location:
           service.location ||
@@ -561,7 +561,7 @@ export default function Discover() {
                           : "bg-gold/10 group-hover:bg-gold/10"
                       }`}
                     >
-                      {category === "All" ? "✦" : categoryIcons[category]}
+                      <Icon name={category === "All" ? "grid" : categoryIcons[category]} />
                     </div>
                     <p className="mt-3 text-xs font-bold uppercase tracking-[0.1em] leading-4">
                       {category}
@@ -634,7 +634,7 @@ export default function Discover() {
                     Highest Price
                   </option>
                   <option value="name">
-                    Name A–Z
+                    Name A to Z
                   </option>
                 </select>
               </div>
@@ -722,7 +722,7 @@ export default function Discover() {
                 className="font-bold text-gold hover:text-cream"
                 aria-label="Dismiss message"
               >
-                ×
+                <Icon name="x" />
               </button>
             </motion.div>
           )}
@@ -765,7 +765,7 @@ export default function Discover() {
               animate={{ opacity: 1 }}
               className="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-3"
             >
-              {filteredListings.map((listing) => {
+              {filteredListings.map((listing, index) => {
                 const saved = isSaved(listing);
                 const profileLink =
                   listing.profileType === "venue"
@@ -777,7 +777,7 @@ export default function Discover() {
                     key={`${listing.profileType}-${listing.id}-${listing.serviceId || ""}`}
                     initial={{ opacity: 0, y: 40 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4, delay: Math.random() * 0.2 }}
+                    transition={{ duration: 0.4, delay: Math.min(index, 8) * 0.03 }}
                     whileHover={{ y: -8 }}
                     className="group overflow-hidden border border-line bg-paper shadow-sm transition-colors duration-300 hover:border-line hover:shadow-lg"
                   >
@@ -794,7 +794,7 @@ export default function Discover() {
                       ) : (
                         <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-surface via-raised to-gold/10">
                           <div className="flex h-20 w-20 items-center justify-center rounded-lg bg-paper text-4xl shadow-sm">
-                            {listing.icon}
+                            <Icon name={listing.icon} />
                           </div>
                         </div>
                       )}
@@ -839,7 +839,7 @@ export default function Discover() {
                       {listing.verified && (
                         <div className="absolute bottom-4 left-4 flex items-center gap-1.5 rounded-xl bg-paper text-cream px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em]">
                           <span className="flex h-4 w-4 items-center justify-center rounded-lg bg-gold text-[9px]">
-                            ✓
+                            <Icon name="check" />
                           </span>
                           EventFlow approved
                         </div>
@@ -861,7 +861,7 @@ export default function Discover() {
                         </div>
                         {listing.rating > 0 && (
                           <div className="flex shrink-0 items-center gap-1 rounded-xl bg-gold/10 px-2 py-1 text-xs font-bold text-gold">
-                            <span>★</span>
+                            <span><Icon name="star" /></span>
                             {listing.rating.toFixed(1)}
                           </div>
                         )}
@@ -937,7 +937,7 @@ export default function Discover() {
           <div className="mt-16 grid gap-4 sm:grid-cols-3">
             <Card padding="p-6">
               <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-gold/10 text-lg font-bold text-gold mb-4">
-                ✓
+                <Icon name="check" />
               </div>
               <h3 className="font-bold text-cream">Approved businesses</h3>
               <p className="mt-2 text-sm leading-6 text-mist">
@@ -947,7 +947,7 @@ export default function Discover() {
             </Card>
             <Card padding="p-6">
               <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-surface text-cream-600 mb-4">
-                ↔
+                <Icon name="swap" />
               </div>
               <h3 className="font-bold text-cream">Compare your options</h3>
               <p className="mt-2 text-sm leading-6 text-mist">
@@ -957,7 +957,7 @@ export default function Discover() {
             </Card>
             <Card padding="p-6">
               <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-gold/10 text-gold mb-4">
-                ♡
+                <Icon name="heart" />
               </div>
               <h3 className="font-bold text-cream">Save what you like</h3>
               <p className="mt-2 text-sm leading-6 text-mist">
@@ -1017,10 +1017,10 @@ export default function Discover() {
                   </svg>
                 </div>
                 <div className="absolute right-[24%] top-[48%] flex h-11 w-11 items-center justify-center rounded-lg bg-paper text-cream shadow-lg">
-                  <span className="text-lg">🏛️</span>
+                  <span className="text-lg"><Icon name="building" /></span>
                 </div>
                 <div className="absolute bottom-[23%] left-[45%] flex h-11 w-11 items-center justify-center rounded-lg bg-paper text-xl shadow-lg">
-                  📸
+                  <Icon name="camera" />
                 </div>
                 <div className="absolute bottom-6 left-6 rounded-xl border border-line-bright/70 bg-raised/90 px-4 py-3 shadow-lg backdrop-blur">
                   <p className="text-xs font-bold uppercase tracking-[0.2em] text-fog">

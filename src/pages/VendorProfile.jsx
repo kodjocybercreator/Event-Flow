@@ -1,7 +1,8 @@
 
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Navbar from "../components/Navbar";
+import { Icon } from "../components/ui/Icon";
 
 function getStoredUser() {
   try {
@@ -66,16 +67,16 @@ function getVendorIcon(account) {
 
   const type = String(account?.vendorType || "").toLowerCase();
 
-  if (type.includes("photo")) return "📸";
-  if (type.includes("video")) return "🎥";
-  if (type.includes("decor")) return "🎨";
-  if (type.includes("dj") || type.includes("music")) return "🎧";
-  if (type.includes("cater")) return "🍽️";
-  if (type.includes("transport")) return "🚗";
-  if (type.includes("makeup") || type.includes("beauty")) return "💄";
-  if (type.includes("planning")) return "📋";
+  if (type.includes("photo")) return "camera";
+  if (type.includes("video")) return "video";
+  if (type.includes("decor")) return "sparkle";
+  if (type.includes("dj") || type.includes("music")) return "music";
+  if (type.includes("cater")) return "food";
+  if (type.includes("transport")) return "car";
+  if (type.includes("makeup") || type.includes("beauty")) return "brush";
+  if (type.includes("planning")) return "clipboard";
 
-  return "🎉";
+  return "gift";
 }
 
 function formatPrice(value) {
@@ -122,7 +123,6 @@ function isPublicService(service) {
 export default function VendorProfile() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
 
   const [vendor, setVendor] = useState(null);
   const [services, setServices] = useState([]);
@@ -320,7 +320,7 @@ export default function VendorProfile() {
         <main className="mx-auto flex min-h-[70vh] max-w-4xl items-center justify-center px-5 py-16">
           <div className="w-full rounded-3xl border border-line bg-raised p-8 text-center shadow-sm sm:p-12">
             <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-gold/10 text-3xl">
-              🔍
+              <Icon name="search" />
             </div>
             <p className="mt-6 text-sm font-bold uppercase tracking-[0.18em] text-gold">
               EventFlow Marketplace
@@ -336,7 +336,7 @@ export default function VendorProfile() {
               to="/discover"
               className="mt-7 inline-flex items-center justify-center rounded-xl bg-gold px-6 py-3 text-sm font-bold text-cream hover:bg-gold-dim"
             >
-              ← Back to Discover
+              <Icon name="arrow-left" /> Back to Discover
             </Link>
           </div>
         </main>
@@ -352,7 +352,7 @@ export default function VendorProfile() {
         <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="rounded-[2rem] border border-amber/20 bg-amber/10 p-8 sm:p-12 shadow-sm text-center">
             <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-amber/15 mb-6">
-              <span className="text-4xl">🔒</span>
+              <span className="text-4xl"><Icon name="lock" /></span>
             </div>
             <p className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-amber">
               Profile pending approval
@@ -375,7 +375,7 @@ export default function VendorProfile() {
                   Profile picture
                 </p>
                 <div className="flex h-24 w-24 items-center justify-center rounded-xl bg-amber-200 text-4xl mx-auto">
-                  {vendor.icon}
+                  <Icon name={vendor.icon} />
                 </div>
                 <p className="mt-2 text-xs text-amber">
                   Hidden until approved
@@ -386,7 +386,7 @@ export default function VendorProfile() {
                   Portfolio gallery
                 </p>
                 <div className="flex h-24 w-full items-center justify-center rounded-xl bg-amber-200 text-3xl">
-                  📷
+                  <Icon name="camera" />
                 </div>
                 <p className="mt-2 text-xs text-amber">
                   Hidden until approved
@@ -405,7 +405,7 @@ export default function VendorProfile() {
               to="/discover"
               className="mt-8 inline-flex items-center justify-center rounded-xl bg-gold px-7 py-3.5 text-sm font-bold text-cream transition hover:bg-gold-dim"
             >
-              ← Explore other vendors
+              <Icon name="arrow-left" /> Explore other vendors
             </Link>
           </div>
         </main>
@@ -442,7 +442,7 @@ export default function VendorProfile() {
                 to="/discover"
                 className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-raised/10 px-4 py-2.5 text-sm font-semibold text-cream backdrop-blur-xl hover:bg-raised/15"
               >
-                ← Discover
+                <Icon name="arrow-left" /> Discover
               </Link>
             </div>
 
@@ -458,7 +458,7 @@ export default function VendorProfile() {
             <div className="-mt-14 flex flex-col gap-6 sm:-mt-16 lg:-mt-20 lg:flex-row lg:items-end lg:justify-between">
               <div className="flex flex-col gap-5 sm:flex-row sm:items-end">
                 <div className="relative z-10 flex h-28 w-28 shrink-0 items-center justify-center rounded-[1.75rem] border-[5px] border-white bg-gradient-to-br from-indigo-600 to-violet-700 text-5xl shadow-xl sm:h-36 sm:w-36 sm:text-6xl">
-                  {vendor.icon}
+                  <Icon name={vendor.icon} />
                 </div>
 
                 <div className="pb-1">
@@ -467,7 +467,7 @@ export default function VendorProfile() {
                       {vendor.name}
                     </h1>
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
-                      ✓ Verified
+                      <Icon name="check" /> Verified
                     </span>
                   </div>
 
@@ -476,8 +476,8 @@ export default function VendorProfile() {
                   </p>
 
                   <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-mist">
-                    <span>📍 {vendor.location}</span>
-                    <span>📋 {availableServices.length} available services</span>
+                    <span><Icon name="pin" /> {vendor.location}</span>
+                    <span><Icon name="clipboard" /> {availableServices.length} available services</span>
                   </div>
                 </div>
               </div>
@@ -492,7 +492,7 @@ export default function VendorProfile() {
                       : "border-line-bright bg-raised text-cream hover:border-gold/40 hover:bg-gold/10"
                   }`}
                 >
-                  <span className="text-base">{saved ? "♥" : "♡"}</span>
+                  <span className="text-base"><Icon name={saved ? "heart-solid" : "heart"} /></span>
                   {saved ? "Saved" : "Save profile"}
                 </button>
 
@@ -501,16 +501,16 @@ export default function VendorProfile() {
                   onClick={() => handleBookingRequest()}
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-gold px-6 py-3 text-sm font-bold text-cream shadow-sm hover:bg-gold-dim"
                 >
-                  Request booking →
+                  Request booking <Icon name="arrow-right" />
                 </button>
               </div>
             </div>
 
             <div className="mt-8 grid grid-cols-2 divide-x divide-y divide-slate-100 border-t border-line pt-6 sm:grid-cols-4 sm:divide-y-0">
-              <ProfileStat value="New" label="Rating" icon="★" />
-              <ProfileStat value="0" label="Events completed" icon="✓" />
-              <ProfileStat value={availableServices.length} label="Services" icon="◈" />
-              <ProfileStat value="New" label="Response rate" icon="↗" />
+              <ProfileStat value="New" label="Rating" icon="star" />
+              <ProfileStat value="0" label="Events completed" icon="check" />
+              <ProfileStat value={availableServices.length} label="Services" icon="layers" />
+              <ProfileStat value="New" label="Response rate" icon="arrow-up-right" />
             </div>
           </div>
         </section>
@@ -520,7 +520,7 @@ export default function VendorProfile() {
             <section className="rounded-3xl border border-line bg-raised p-6 shadow-sm sm:p-8">
               <div className="flex items-start gap-4">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold/10 text-lg text-gold">
-                  ✦
+                  <Icon name="sparkle" />
                 </div>
                 <div>
                   <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
@@ -558,7 +558,7 @@ export default function VendorProfile() {
                 {availableServices.length === 0 && (
                   <div className="rounded-3xl border border-dashed border-line-bright bg-raised p-10 text-center">
                     <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-surface text-2xl">
-                      📦
+                      <Icon name="box" />
                     </div>
                     <h3 className="mt-4 font-bold text-cream">
                       Services coming soon
@@ -592,7 +592,7 @@ export default function VendorProfile() {
                             </div>
                           ) : (
                             <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-gold/10 text-3xl sm:h-24 sm:w-24">
-                              {service.icon || "📦"}
+                              <Icon name={service.icon || "box"} />
                             </div>
                           )}
 
@@ -625,7 +625,7 @@ export default function VendorProfile() {
                             <div className="mt-5 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
                               <div className="flex items-center gap-2">
                                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-50 text-xs text-emerald-600">
-                                  ✓
+                                  <Icon name="check" />
                                 </span>
                                 <span className="text-xs font-semibold text-mist">
                                   Available for booking
@@ -637,7 +637,7 @@ export default function VendorProfile() {
                                 onClick={() => handleBookingRequest(service.id)}
                                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gold px-4 py-2.5 text-sm font-bold text-cream hover:bg-gold-dim sm:w-auto"
                               >
-                                Request this service →
+                                Request this service <Icon name="arrow-right" />
                               </button>
                             </div>
                           </div>
@@ -661,7 +661,7 @@ export default function VendorProfile() {
                     </h3>
                     <p className="mt-1 text-sm leading-6 text-mist">
                       Listed prices are guides, not final quotations. The final price
-                      is agreed with the vendor through EventFlow before payment.
+                      is agreed with the vendor through EventFlow.
                     </p>
                   </div>
                 </div>
@@ -672,7 +672,7 @@ export default function VendorProfile() {
               <div className="p-6 sm:p-8">
                 <div className="flex items-start gap-4">
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-raised text-xl shadow-sm">
-                    ✓
+                    <Icon name="check" />
                   </div>
                   <div>
                     <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
@@ -683,7 +683,7 @@ export default function VendorProfile() {
                     </h2>
                     <p className="mt-2 text-sm leading-6 text-mist">
                       Send your requirements, review the quotation, and agree on
-                      the final price before moving to payment.
+                      the final price before the booking is confirmed.
                     </p>
                   </div>
                 </div>
@@ -716,7 +716,7 @@ export default function VendorProfile() {
                   onClick={() => handleBookingRequest()}
                   className="w-full rounded-xl bg-gold px-5 py-3.5 text-sm font-bold text-cream hover:bg-gold-dim"
                 >
-                  Request a booking →
+                  Request a booking <Icon name="arrow-right" />
                 </button>
                 <p className="mt-3 text-center text-xs leading-5 text-fog">
                   No final price is locked until both sides agree.
@@ -727,15 +727,15 @@ export default function VendorProfile() {
             <section className="rounded-3xl border border-line bg-raised p-6 shadow-sm">
               <h2 className="text-lg font-bold text-cream">Vendor information</h2>
               <div className="mt-5 space-y-4">
-                <ContactRow icon="📍" label="Location" value={vendor.location} />
-                <ContactRow icon="✉" label="Email" value={vendor.email} />
-                <ContactRow icon="☎" label="Phone" value={vendor.phone} />
+                <ContactRow icon="pin" label="Location" value={vendor.location} />
+                <ContactRow icon="mail" label="Email" value={vendor.email} />
+                <ContactRow icon="phone" label="Phone" value={vendor.phone} />
               </div>
             </section>
 
             <section className="rounded-3xl border border-emerald-100 bg-emerald-50 p-6">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-raised text-emerald-600 shadow-sm">
-                ✓
+                <Icon name="check" />
               </div>
               <h3 className="mt-4 font-bold text-cream">Verified by EventFlow</h3>
               <p className="mt-2 text-sm leading-6 text-mist">
@@ -746,10 +746,10 @@ export default function VendorProfile() {
             <section className="rounded-3xl border border-line bg-raised p-6 shadow-sm">
               <h2 className="font-bold text-cream">Business information</h2>
               <div className="mt-5 space-y-4">
-                <InfoRow label="Location" value={vendor.location} icon="📍" />
-                <InfoRow label="Specialization" value={vendor.specialization} icon={vendor.icon} />
-                <InfoRow label="Business type" value={vendor.type} icon="🏢" />
-                <InfoRow label="Available services" value={String(availableServices.length)} icon="▦" />
+                <InfoRow label="Location" value={vendor.location} icon="pin" />
+                <InfoRow label="Specialization" value={vendor.specialization} icon=<Icon name={vendor.icon} /> />
+                <InfoRow label="Business type" value={vendor.type} icon="briefcase" />
+                <InfoRow label="Available services" value={String(availableServices.length)} icon="grid" />
               </div>
             </section>
 
@@ -765,7 +765,7 @@ export default function VendorProfile() {
                 to="/dashboard/vendor"
                 className="mt-5 inline-flex w-full items-center justify-center rounded-xl bg-raised px-5 py-3 text-sm font-bold text-cream hover:bg-surface"
               >
-                Open vendor dashboard →
+                Open vendor dashboard <Icon name="arrow-right" />
               </Link>
             </section>
           </aside>
@@ -778,7 +778,7 @@ export default function VendorProfile() {
 function ProfileStat({ value, label, icon }) {
   return (
     <div className="px-3 py-4 text-center">
-      <div className="text-sm font-bold text-gold">{icon}</div>
+      <div className="text-sm font-bold text-gold"><Icon name={icon} /></div>
       <p className="mt-1.5 text-lg font-bold text-cream">{value}</p>
       <p className="mt-1 text-xs font-medium text-mist">{label}</p>
     </div>
@@ -803,7 +803,7 @@ function ContactRow({ icon, label, value }) {
   return (
     <div className="flex items-start gap-3">
       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface text-sm">
-        {icon}
+        <Icon name={icon} />
       </div>
       <div className="min-w-0">
         <p className="text-xs font-medium text-fog">{label}</p>
@@ -819,7 +819,7 @@ function InfoRow({ icon, label, value }) {
   return (
     <div className="flex items-center gap-3">
       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface text-sm">
-        {icon}
+        <Icon name={icon} />
       </div>
       <div className="min-w-0">
         <p className="text-xs font-medium text-fog">{label}</p>

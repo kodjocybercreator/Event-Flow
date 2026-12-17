@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Icon } from "../components/ui/Icon";
 
 const ADMIN_EMAIL = "admin@eventflow.com";
 const ADMIN_PASSWORD = "Admin@123";
@@ -277,9 +278,8 @@ function AdminLogin() {
                 </h1>
 
                 <p className="mt-6 max-w-lg text-lg leading-8 text-cream/75">
-                  Review providers, monitor bookings, track transactions,
-                  respond to platform activity and maintain operational
-                  oversight from one secure workspace.
+                  Approve providers, follow live bookings and events, and keep
+                  an eye on platform activity from one secure workspace.
                 </p>
               </div>
             </div>
@@ -287,7 +287,7 @@ function AdminLogin() {
             <div className="grid grid-cols-3 gap-4">
               {[
                 ["01", "Approvals"],
-                ["02", "Transactions"],
+                ["02", "Live bookings"],
                 ["03", "Security"],
               ].map(([number, label]) => (
                 <div
@@ -330,7 +330,7 @@ function AdminLogin() {
             <div className="rounded-[2rem] border border-line bg-raised p-7 shadow-xl shadow-slate-200/60 sm:p-9">
               <div className="mb-8">
                 <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gold/10 text-2xl">
-                  🔐
+                  <Icon name="lock" />
                 </div>
 
                 <p className="text-sm font-semibold text-[#4f39f6]">
@@ -425,7 +425,7 @@ function AdminLogin() {
               </form>
 
               <div className="mt-7 flex items-start gap-3 rounded-2xl bg-surface p-4">
-                <span className="text-lg">🛡️</span>
+                <span className="text-lg"><Icon name="shield" /></span>
 
                 <div>
                   <p className="text-xs font-bold text-mist">
@@ -441,7 +441,7 @@ function AdminLogin() {
 
               <div className="mt-5 border-t border-line pt-5 text-center">
                 <p className="text-xs text-fog">
-                  EventFlow Administration · Authorized personnel only
+                  EventFlow Administration, Authorized personnel only
                 </p>
               </div>
             </div>

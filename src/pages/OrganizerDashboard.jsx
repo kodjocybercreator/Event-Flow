@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import { sendExternalNotification, withDelivery } from "../lib/notifications";
+import { Icon } from "../components/ui/Icon";
 
 const BOOKINGS_KEY = "eventflowBookings";
 const QUOTATIONS_KEY = "eventflowQuotations";
@@ -71,7 +73,11 @@ function saveOrganizerNotifications(email, notifications) {
   if (!email) return;
   localStorage.setItem(
     `eventflowOrganizerNotifications_${String(email).toLowerCase()}`,
-    JSON.stringify(notifications)
+    JSON.stringify(
+      notifications.map((item) =>
+        item && !Array.isArray(item.channels) ? withDelivery(item) : item
+      )
+    )
   );
   window.dispatchEvent(new Event("eventflow-notifications-updated"));
 }
@@ -412,69 +418,6 @@ function getCurrentNegotiationPrice(booking) {
 }
 
 /* =====================================================
-   PAYMENT
-===================================================== */
-
-function getPaymentStatus(booking) {
-  return String(
-    booking?.paymentStatus || "unpaid"
-  ).toLowerCase();
-}
-
-function getAmountPaid(booking) {
-  return Number(booking?.amountPaid) || 0;
-}
-
-function getRemainingBalance(booking) {
-  const agreedPrice = getAgreedPrice(booking);
-
-  const storedRemaining = Number(
-    booking?.remainingBalance
-  );
-
-  if (
-    Number.isFinite(storedRemaining) &&
-    storedRemaining >= 0
-  ) {
-    return storedRemaining;
-  }
-
-  return Math.max(
-    agreedPrice - getAmountPaid(booking),
-    0
-  );
-}
-
-function getPaymentStatusText(status) {
-  const labels = {
-    unpaid: "Payment pending",
-    deposit_paid: "50% deposit paid",
-    paid: "Fully paid",
-    partially_paid: "Partially paid",
-  };
-
-  return labels[status] || "Payment pending";
-}
-
-function getPaymentStatusClasses(status) {
-  const styles = {
-    unpaid:
-      "border-amber/20 bg-amber/10 text-amber",
-    deposit_paid:
-      "border-blue-200 bg-gold/10 text-gold",
-    partially_paid:
-      "border-blue-200 bg-gold/10 text-gold",
-    paid:
-      "border-emerald-200 bg-emerald-50 text-emerald-700",
-  };
-
-  return (
-    styles[status] ||
-    "border-line bg-surface text-mist"
-  );
-}
-
-/* =====================================================
    STATUS
 ===================================================== */
 
@@ -620,12 +563,6 @@ export default function OrganizerDashboard() {
   const [loading, setLoading] =
     useState(true);
 
-  const [paymentBooking, setPaymentBooking] =
-    useState(null);
-
-  const [paymentProcessing, setPaymentProcessing] =
-    useState(false);
-
   /* ===================================================
      AUTH
   =================================================== */
@@ -702,7 +639,6 @@ export default function OrganizerDashboard() {
       "eventflow-quotations-updated",
       "eventflow-events-updated",
       "eventflow-saved-items-updated",
-      "eventflow-payment-updated",
       "eventflow-notifications-updated",
       "storage",
     ];
@@ -820,21 +756,6 @@ export default function OrganizerDashboard() {
         )
     );
 
-  const providerCounterBookings =
-    organizerBookings.filter(
-      (booking) =>
-        [
-          "vendor_counter",
-          "vendor_countered",
-          "venue_counter",
-          "venue_countered",
-        ].includes(
-          getBookingStatus(
-            booking
-          )
-        )
-    );
-
   const organizerCounterBookings =
     organizerBookings.filter(
       (booking) =>
@@ -870,52 +791,6 @@ export default function OrganizerDashboard() {
             booking
           )
         )
-    );
-
-  const confirmedBookings =
-    organizerBookings.filter(
-      (booking) =>
-        [
-          "accepted",
-          "confirmed",
-          "approved",
-        ].includes(
-          getBookingStatus(
-            booking
-          )
-        )
-    );
-
-  const venueBookings =
-    organizerBookings.filter(
-      (booking) =>
-        getProviderType(
-          booking
-        ) === "venue"
-    );
-
-  const vendorBookings =
-    organizerBookings.filter(
-      (booking) =>
-        getProviderType(
-          booking
-        ) === "vendor"
-    );
-
-  const unpaidAcceptedBookings =
-    acceptedBookings.filter(
-      (booking) =>
-        getPaymentStatus(
-          booking
-        ) !== "paid"
-    );
-
-  const paidBookings =
-    acceptedBookings.filter(
-      (booking) =>
-        getPaymentStatus(
-          booking
-        ) === "paid"
     );
 
   /* ===================================================
@@ -1041,18 +916,18 @@ export default function OrganizerDashboard() {
     const notifications =
       getArray(key);
 
-    notifications.unshift({
-      id: `${type}-${itemId(
-        booking
-      )}-${Date.now()}`,
-      bookingId:
-        itemId(booking),
+    const item = withDelivery({
+      id: `${type}-${itemId(booking)}-${Date.now()}`,
+      bookingId: itemId(booking),
       type,
+      title: "Update from the organizer",
       message,
-      createdAt:
-        new Date().toISOString(),
+      createdAt: new Date().toISOString(),
       read: false,
     });
+
+    notifications.unshift(item);
+    sendExternalNotification(item, email);
 
     localStorage.setItem(
       key,
@@ -1655,316 +1530,8 @@ export default function OrganizerDashboard() {
   };
 
   /* ===================================================
-     PAYMENT
-  =================================================== */
-
-  const openPaymentOptions = (
-    booking
-  ) => {
-    if (
-      getBookingStatus(
-        booking
-      ) !== "accepted"
-    ) {
-      alert(
-        "Payment is only available after the price has been agreed."
-      );
-      return;
-    }
-
-    const agreedPrice =
-      getAgreedPrice(
-        booking
-      );
-
-    if (
-      !agreedPrice ||
-      agreedPrice <= 0
-    ) {
-      alert(
-        "This booking does not have a valid agreed price."
-      );
-      return;
-    }
-
-    setPaymentBooking(
-      booking
-    );
-  };
-
-  const processPayment = (
-    paymentOption
-  ) => {
-    if (!paymentBooking) {
-      return;
-    }
-
-    const bookingId =
-      itemId(
-        paymentBooking
-      );
-
-    const currentBooking =
-      getBookings().find(
-        (booking) =>
-          itemId(
-            booking
-          ) === bookingId
-      );
-
-    if (!currentBooking) {
-      alert(
-        "Booking could not be found."
-      );
-
-      setPaymentBooking(null);
-      return;
-    }
-
-    if (
-      getBookingStatus(
-        currentBooking
-      ) !== "accepted"
-    ) {
-      alert(
-        "This booking is no longer available for payment."
-      );
-
-      setPaymentBooking(null);
-      return;
-    }
-
-    const agreedPrice =
-      getAgreedPrice(
-        currentBooking
-      );
-
-    const existingPaid =
-      getAmountPaid(
-        currentBooking
-      );
-
-    const remaining =
-      Math.max(
-        agreedPrice -
-          existingPaid,
-        0
-      );
-
-    if (
-      remaining <= 0
-    ) {
-      alert(
-        "This booking has already been fully paid."
-      );
-
-      setPaymentBooking(null);
-      return;
-    }
-
-    let amountToPay = 0;
-
-    if (
-      paymentOption ===
-      "deposit"
-    ) {
-      amountToPay =
-        Math.min(
-          agreedPrice * 0.5,
-          remaining
-        );
-    }
-
-    if (
-      paymentOption ===
-      "full"
-    ) {
-      amountToPay =
-        remaining;
-    }
-
-    if (
-      amountToPay <= 0
-    ) {
-      alert(
-        "There is no payment amount remaining."
-      );
-      return;
-    }
-
-    const confirmed =
-      window.confirm(
-        `Confirm payment of GH₵${money(
-          amountToPay
-        )}?`
-      );
-
-    if (!confirmed) {
-      return;
-    }
-
-    setPaymentProcessing(
-      true
-    );
-
-    window.setTimeout(() => {
-      const now =
-        new Date().toISOString();
-
-      const newAmountPaid =
-        Math.min(
-          existingPaid +
-            amountToPay,
-          agreedPrice
-        );
-
-      const newRemaining =
-        Math.max(
-          agreedPrice -
-            newAmountPaid,
-          0
-        );
-
-      let newPaymentStatus =
-        "unpaid";
-
-      if (
-        newRemaining <= 0
-      ) {
-        newPaymentStatus =
-          "paid";
-      } else if (
-        newAmountPaid >=
-        agreedPrice * 0.5
-      ) {
-        newPaymentStatus =
-          "deposit_paid";
-      } else if (
-        newAmountPaid > 0
-      ) {
-        newPaymentStatus =
-          "partially_paid";
-      }
-
-      const paymentRecord = {
-        id: `PAY-${Date.now()}`,
-        bookingId,
-        amount:
-          amountToPay,
-        option:
-          paymentOption,
-        status:
-          newPaymentStatus,
-        createdAt:
-          now,
-      };
-
-      const updatedBooking =
-        updateBooking(
-          bookingId,
-          (current) => {
-            const history =
-              Array.isArray(
-                current.paymentHistory
-              )
-                ? current.paymentHistory
-                : [];
-
-            return {
-              ...current,
-
-              paymentStatus:
-                newPaymentStatus,
-
-              paymentOption:
-                paymentOption,
-
-              amountPaid:
-                newAmountPaid,
-
-              remainingBalance:
-                newRemaining,
-
-              lastPaymentAmount:
-                amountToPay,
-
-              lastPaymentAt:
-                now,
-
-              paymentHistory: [
-                ...history,
-                paymentRecord,
-              ],
-
-              updatedAt:
-                now,
-
-              lastUpdatedAt:
-                now,
-
-              lastUpdatedBy:
-                "organizer",
-            };
-          }
-        );
-
-      if (updatedBooking) {
-        syncQuotation(
-          updatedBooking
-        );
-
-        addProviderNotification(
-          updatedBooking,
-          `${updatedBooking.organizerName || "The organizer"} made a payment of GH₵${money(
-            amountToPay
-          )} for booking ${bookingId}.`,
-          "payment-received"
-        );
-
-        window.dispatchEvent(
-          new Event(
-            "eventflow-payment-updated"
-          )
-        );
-
-        setPaymentBooking(
-          null
-        );
-
-        alert(
-          newPaymentStatus ===
-            "paid"
-            ? `Full payment of GH₵${money(
-                amountToPay
-              )} recorded successfully.`
-            : `Payment of GH₵${money(
-                amountToPay
-              )} recorded. Remaining balance: GH₵${money(
-                newRemaining
-              )}.`
-        );
-      }
-
-      setPaymentProcessing(
-        false
-      );
-    }, 500);
-  };
-
-  /* ===================================================
      ORGANIZER NOTIFICATION ACTIONS
   =================================================== */
-
-  const markNotificationRead = (notificationId) => {
-    const email = getOrganizerEmail(user);
-    const updated = notifications.map((notification) =>
-      String(notification.id) === String(notificationId)
-        ? { ...notification, read: true }
-        : notification
-    );
-    saveOrganizerNotifications(email, updated);
-    setNotifications(updated);
-  };
 
   const markAllNotificationsRead = () => {
     const email = getOrganizerEmail(user);
@@ -2045,30 +1612,6 @@ export default function OrganizerDashboard() {
     );
   };
 
-  /* ===================================================
-     LOGOUT
-  =================================================== */
-
-  const handleLogout = () => {
-    localStorage.removeItem(
-      "eventflowUser"
-    );
-
-    localStorage.removeItem(
-      "eventflowLoggedIn"
-    );
-
-    window.dispatchEvent(
-      new Event(
-        "eventflow-auth-changed"
-      )
-    );
-
-    navigate("/login", {
-      replace: true,
-    });
-  };
-
   if (
     loading ||
     !user
@@ -2082,134 +1625,7 @@ export default function OrganizerDashboard() {
     "Organizer";
 
   return (
-    <div className="eventflow-organizer-theme min-h-screen bg-[#080b18] text-mist">
-      <style>{`
-        .eventflow-organizer-theme {
-          color-scheme: light;
-          background: #f6f7fb !important;
-          color: #20243a;
-          min-height: 100vh;
-        }
-        .eventflow-organizer-theme main { max-width: 1480px; }
-        .eventflow-organizer-theme .bg-raised { background-color: #ffffff !important; }
-        .eventflow-organizer-theme .bg-raised\/70 { background-color: rgba(255,255,255,.92) !important; }
-        .eventflow-organizer-theme .bg-surface,
-        .eventflow-organizer-theme .bg-surface\/70,
-        .eventflow-organizer-theme .bg-surface\/80 { background-color: #f8f9fc !important; }
-        .eventflow-organizer-theme .bg-surface { background-color: #f0f1f7 !important; }
-        .eventflow-organizer-theme .bg-elevated { background-color: #e6e8f0 !important; }
-        .eventflow-organizer-theme .border-line { border-color: #eceef4 !important; }
-        .eventflow-organizer-theme .border-line { border-color: #e4e6ef !important; }
-        .eventflow-organizer-theme .border-line-bright { border-color: #d9dce8 !important; }
-        .eventflow-organizer-theme .border-dashed { border-color: #d6d8e6 !important; }
-        .eventflow-organizer-theme .border-t,
-        .eventflow-organizer-theme .border-b { border-color: #eceef4 !important; }
-        .eventflow-organizer-theme .text-cream,
-        .eventflow-organizer-theme .text-cream,
-        .eventflow-organizer-theme .text-cream { color: #20243a !important; }
-        .eventflow-organizer-theme .text-mist { color: #41465e !important; }
-        .eventflow-organizer-theme .text-mist { color: #62677d !important; }
-        .eventflow-organizer-theme .text-mist { color: #85899b !important; }
-        .eventflow-organizer-theme .text-fog { color: #a0a4b3 !important; }
-        .eventflow-organizer-theme .bg-paper { background-color: #4f46a5 !important; }
-        .eventflow-organizer-theme .hover\:bg-raised:hover { background-color: #40388f !important; }
-        .eventflow-organizer-theme .bg-gold/10,
-        .eventflow-organizer-theme .bg-gold/15,
-        .eventflow-organizer-theme .bg-gold/15\/50 { background-color: #f2efff !important; }
-        .eventflow-organizer-theme .border-gold/20 { border-color: #e7e0ff !important; }
-        .eventflow-organizer-theme .border-gold/30 { border-color: #d8ccff !important; }
-        .eventflow-organizer-theme .text-gold { color: #5b4ab5 !important; }
-        .eventflow-organizer-theme .hover\:bg-gold/10:hover { background-color: #f2efff !important; }
-        .eventflow-organizer-theme .bg-gold/10,
-        .eventflow-organizer-theme .bg-gold/10 { background-color: #eef2ff !important; }
-        .eventflow-organizer-theme .border-gold/20,
-        .eventflow-organizer-theme .border-blue-200 { border-color: #dce3ff !important; }
-        .eventflow-organizer-theme input,
-        .eventflow-organizer-theme select,
-        .eventflow-organizer-theme textarea {
-          color: #272a40; background-color: #fff; border-color: #dfe2ec;
-        }
-        .eventflow-organizer-theme input::placeholder,
-        .eventflow-organizer-theme textarea::placeholder { color: #a0a4b3; }
-        .eventflow-organizer-theme input:focus,
-        .eventflow-organizer-theme select:focus,
-        .eventflow-organizer-theme textarea:focus { outline-color: #8b7be8; border-color: #8b7be8; }
-        .eventflow-organizer-theme article,
-        .eventflow-organizer-theme section { box-shadow: 0 2px 10px rgba(34, 39, 72, .035); }
-        .eventflow-organizer-theme button,
-        .eventflow-organizer-theme a { transition: background-color .16s ease, border-color .16s ease, color .16s ease, box-shadow .16s ease; }
-        .eventflow-organizer-theme button:hover,
-        .eventflow-organizer-theme a:hover { border-color: #c9bfff; }
-        .eventflow-organizer-theme .shadow-sm { box-shadow: 0 2px 8px rgba(34,39,72,.04) !important; }
-        .eventflow-organizer-theme .hover\:shadow-md:hover { box-shadow: 0 10px 24px rgba(34,39,72,.08) !important; }
-        .eventflow-organizer-theme .bg-emerald-50,
-        .eventflow-organizer-theme .bg-emerald/10 { background-color: #eaf8f1 !important; }
-        .eventflow-organizer-theme .bg-rose/10 { background-color: #fff0f0 !important; }
-        .eventflow-organizer-theme .bg-yellow-50,
-        .eventflow-organizer-theme .bg-amber/10 { background-color: #fff7e5 !important; }
-        .eventflow-organizer-theme .border-emerald-200,
-        .eventflow-organizer-theme .border-emerald/20 { border-color: #bcebd5 !important; }
-        .eventflow-organizer-theme .border-rose/20 { border-color: #ffd0d0 !important; }
-        .eventflow-organizer-theme .border-yellow-200,
-        .eventflow-organizer-theme .border-amber/20 { border-color: #f6df9d !important; }
-        .eventflow-organizer-theme .text-emerald-700,
-        .eventflow-organizer-theme .text-emerald { color: #087b53 !important; }
-        .eventflow-organizer-theme .text-rose,
-        .eventflow-organizer-theme .text-rose { color: #c83245 !important; }
-        .eventflow-organizer-theme .text-gold,
-        .eventflow-organizer-theme .text-gold { color: #4f46a5 !important; }
-        .eventflow-organizer-theme .eventflow-hero {
-          border: 1px solid #e6e1fb !important;
-          background: #fff !important;
-          box-shadow: 0 5px 20px rgba(52, 45, 99, .045) !important;
-        }
-        .eventflow-organizer-theme .eventflow-hero:before { display: none; }
-        .eventflow-organizer-theme .eventflow-hero > div:first-child {
-          padding-top: 2.25rem; padding-bottom: 2.25rem;
-          background: linear-gradient(105deg, #ffffff 0%, #fbfaff 65%, #f4f0ff 100%);
-        }
-        .eventflow-organizer-theme .eventflow-hero h1 { letter-spacing: -.035em; color: #24213c !important; }
-        .eventflow-organizer-theme .eventflow-hero a:first-child,
-        .eventflow-organizer-theme .eventflow-hero a.bg-paper {
-          border: 1px solid #5144a5 !important;
-          background: #5144a5 !important;
-          box-shadow: 0 3px 8px rgba(81,68,165,.14);
-        }
-        .eventflow-organizer-theme .eventflow-hero a:first-child:hover { background: #40358f !important; }
-        .eventflow-organizer-theme .eventflow-hero > div:last-child {
-          background: #fff; border-top-color: #eceaf6 !important;
-        }
-        .eventflow-organizer-theme .eventflow-notifications,
-        .eventflow-organizer-theme .eventflow-payments,
-        .eventflow-organizer-theme .eventflow-negotiations {
-          border: 1px solid #e5e6ef !important;
-          background: #fff !important;
-          box-shadow: 0 3px 12px rgba(34,39,72,.035) !important;
-        }
-        .eventflow-organizer-theme .eventflow-notifications > div:first-child { background: #fbfbfe; }
-        .eventflow-organizer-theme .eventflow-notifications button:hover { background-color: #f8f6ff !important; }
-        .eventflow-organizer-theme .eventflow-quick-actions > div:last-child > a,
-        .eventflow-organizer-theme .eventflow-quick-actions > div:last-child > button {
-          border: 1px solid #e4e1f2 !important; background: #fff !important;
-          box-shadow: 0 2px 7px rgba(34,39,72,.025);
-        }
-        .eventflow-organizer-theme .eventflow-quick-actions > div:last-child > a:hover,
-        .eventflow-organizer-theme .eventflow-quick-actions > div:last-child > button:hover { background: #f8f6ff !important; }
-        .eventflow-organizer-theme article {
-          border-color: #e8e9f1 !important; background: #fff !important;
-          box-shadow: 0 2px 8px rgba(34,39,72,.025) !important;
-        }
-        .eventflow-organizer-theme article:hover { border-color: #d7d0f6 !important; }
-        .eventflow-organizer-theme .rounded-3xl { border-radius: 1.15rem; }
-        .eventflow-organizer-theme .rounded-2xl { border-radius: .9rem; }
-        .eventflow-organizer-theme button, .eventflow-organizer-theme a { -webkit-tap-highlight-color: transparent; }
-        .eventflow-organizer-theme ::selection { background: #e4ddff; color: #292344; }
-        @media (max-width: 640px) {
-          .eventflow-organizer-theme main { padding-top: 1rem; }
-          .eventflow-organizer-theme section, .eventflow-organizer-theme article { border-radius: .9rem; }
-          .eventflow-organizer-theme .eventflow-hero > div:first-child { padding-top: 1.5rem; padding-bottom: 1.5rem; }
-        }
-      `}</style>
+    <div className="min-h-screen bg-paper text-mist">
       <Navbar />
 
       <main className="mx-auto max-w-[1500px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
@@ -2250,13 +1666,13 @@ export default function OrganizerDashboard() {
 
                 <Link
                   to="/discover"
-                  className="inline-flex items-center justify-center rounded-xl bg-paper px-5 py-3 text-sm font-bold text-cream transition hover:bg-raised"
+                  className="inline-flex items-center justify-center rounded-xl bg-gold px-5 py-3 text-sm font-bold text-raised transition hover:bg-gold-dim"
                 >
                   Discover providers
                 </Link>
 
                 <Link
-                  to="/dashboard/organizer/events/create"
+                  to="/create-event"
                   className="inline-flex items-center justify-center rounded-xl border border-line bg-raised px-5 py-3 text-sm font-bold text-mist transition hover:border-gold/30 hover:bg-gold/10 hover:text-gold"
                 >
                   Create event
@@ -2302,7 +1718,7 @@ export default function OrganizerDashboard() {
           <div className="flex flex-col justify-between gap-3 border-b border-line px-5 py-5 sm:flex-row sm:items-center sm:px-7">
             <div className="flex items-center gap-3">
               <div className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-gold/10 text-xl text-gold">
-                ♢
+                <Icon name="bell" />
                 {notifications.some((item) => !item.read) && (
                   <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-white bg-rose/100" />
                 )}
@@ -2314,7 +1730,7 @@ export default function OrganizerDashboard() {
                     {notifications.filter((item) => !item.read).length} unread
                   </span>
                 </div>
-                <p className="mt-1 text-sm text-mist">Updates about your bookings, quotations and payments.</p>
+                <p className="mt-1 text-sm text-mist">Updates about your bookings, quotations and counter offers.</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -2341,7 +1757,7 @@ export default function OrganizerDashboard() {
 
           {notifications.length === 0 ? (
             <div className="px-6 py-8 text-center">
-              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-surface text-lg">✓</div>
+              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-surface text-lg"><Icon name="check" /></div>
               <p className="mt-3 text-sm font-bold text-cream">You're all caught up</p>
               <p className="mt-1 text-xs text-mist">New provider responses and booking updates will appear here.</p>
             </div>
@@ -2361,7 +1777,7 @@ export default function OrganizerDashboard() {
                     </span>
                     <span className="mt-1 block text-xs text-fog">
                       {notification.createdAt ? new Date(notification.createdAt).toLocaleString("en-GH") : "Recent update"}
-                      {notification.bookingId ? ` · Booking ${notification.bookingId}` : ""}
+                      {notification.bookingId ? `, Booking ${notification.bookingId}` : ""}
                     </span>
                   </span>
                   {!notification.read && <span className="shrink-0 rounded-full bg-gold/15 px-2 py-1 text-[10px] font-extrabold text-gold">NEW</span>}
@@ -2397,110 +1813,33 @@ export default function OrganizerDashboard() {
               title="Discover providers"
               description="Find vendors and venues"
               to="/discover"
-              icon="D"
+              icon="search"
             />
 
             <QuickAction
               title="Create an event"
               description="Start planning a new event"
-              to="/dashboard/organizer/events/create"
-              icon="+"
+              to="/create-event"
+              icon="plus"
             />
 
             <QuickAction
               title="View saved venues"
               description={`${savedVenues.length} saved venues`}
               to="/venues"
-              icon="V"
+              icon="building"
             />
 
             <QuickAction
               title="View saved vendors"
               description={`${savedVendors.length} saved vendors`}
               to="/discover"
-              icon="S"
+              icon="heart"
             />
 
           </div>
 
         </section>
-
-        {/* =================================================
-            PAYMENT OVERVIEW
-        ================================================= */}
-
-        {acceptedBookings.length > 0 && (
-          <section className="eventflow-payments mt-8 rounded-3xl border border-line bg-raised p-5 sm:p-7">
-
-            <div className="mb-4">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
-                Financial overview
-              </p>
-
-              <h2 className="mt-1 text-xl font-bold text-cream">
-                Booking payments
-              </h2>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-
-              <FinancialCard
-                label="Agreed value"
-                value={`GH₵${money(
-                  acceptedBookings.reduce(
-                    (total, booking) =>
-                      total +
-                      getAgreedPrice(
-                        booking
-                      ),
-                    0
-                  )
-                )}`}
-                description="Total confirmed booking value"
-              />
-
-              <FinancialCard
-                label="Paid"
-                value={`GH₵${money(
-                  acceptedBookings.reduce(
-                    (total, booking) =>
-                      total +
-                      getAmountPaid(
-                        booking
-                      ),
-                    0
-                  )
-                )}`}
-                description="Payments recorded"
-              />
-
-              <FinancialCard
-                label="Outstanding"
-                value={`GH₵${money(
-                  acceptedBookings.reduce(
-                    (total, booking) =>
-                      total +
-                      getRemainingBalance(
-                        booking
-                      ),
-                    0
-                  )
-                )}`}
-                description="Remaining provider balances"
-              />
-
-              <FinancialCard
-                label="Payment status"
-                value={
-                  paidBookings.length
-                }
-                description="Bookings fully paid"
-              />
-
-            </div>
-
-          </section>
-        )}
 
         {/* =================================================
             PROVIDER NEGOTIATIONS
@@ -2521,8 +1860,7 @@ export default function OrganizerDashboard() {
 
               <p className="mt-2 max-w-2xl text-sm leading-6 text-mist">
                 Review quotations, negotiate prices and
-                confirm provider agreements before making
-                payments.
+                confirm provider agreements.
               </p>
             </div>
 
@@ -2566,13 +1904,13 @@ export default function OrganizerDashboard() {
 
           {organizerBookings.length === 0 ? (
             <EmptyState
-              icon="B"
+              icon="clipboard"
               title="No booking activity yet"
               text="When you request a service or venue, the provider's response and quotation will appear here."
               action={
                 <Link
                   to="/discover"
-                  className="inline-flex rounded-xl bg-paper px-5 py-3 text-sm font-bold text-cream hover:bg-raised"
+                  className="inline-flex rounded-xl bg-gold px-5 py-3 text-sm font-bold text-raised hover:bg-gold-dim"
                 >
                   Explore providers
                 </Link>
@@ -2607,11 +1945,6 @@ export default function OrganizerDashboard() {
                         )
                       )
                     }
-                    onPayment={() =>
-                      openPaymentOptions(
-                        booking
-                      )
-                    }
                   />
                   </div>
                 )
@@ -2634,23 +1967,23 @@ export default function OrganizerDashboard() {
             description="Keep your event plans, dates and locations organized."
             action={
               <Link
-                to="/dashboard/organizer/events/create"
+                to="/create-event"
                 className="text-sm font-bold text-gold hover:text-gold"
               >
-                Create event →
+                Create event <Icon name="arrow-right" />
               </Link>
             }
           />
 
           {organizerEvents.length === 0 ? (
             <EmptyState
-              icon="C"
+              icon="calendar"
               title="No events created"
               text="Create your first event to start organizing providers and bookings."
               action={
                 <Link
-                  to="/dashboard/organizer/events/create"
-                  className="inline-flex rounded-xl bg-paper px-5 py-3 text-sm font-bold text-cream hover:bg-raised"
+                  to="/create-event"
+                  className="inline-flex rounded-xl bg-gold px-5 py-3 text-sm font-bold text-raised hover:bg-gold-dim"
                 >
                   Create event
                 </Link>
@@ -2712,38 +2045,33 @@ export default function OrganizerDashboard() {
         </section>
 
         {/* =================================================
-            PAYMENT ACTIVITY
+            CONFIRMED BOOKINGS
         ================================================= */}
 
         <section className="mt-14">
 
           <SectionHeading
-            eyebrow="Payments"
-            title="Payment activity"
-            description="Review agreed prices, payments made and outstanding balances."
+            eyebrow="Confirmed"
+            title="Agreed bookings"
+            description="Bookings where you and the provider have agreed on a final price."
           />
 
           {acceptedBookings.length === 0 ? (
             <EmptyState
-              icon="P"
-              title="No payment activity yet"
-              text="Once you reach an agreement with a provider, payment information will appear here."
+              icon="check"
+              title="No confirmed bookings yet"
+              text="Once you reach an agreement with a provider, the confirmed booking will appear here."
             />
           ) : (
             <div className="mt-6 space-y-4">
 
               {acceptedBookings.map(
                 (booking) => (
-                  <PaymentActivityCard
+                  <ConfirmedBookingRow
                     key={itemId(
                       booking
                     )}
                     booking={booking}
-                    onPayment={() =>
-                      openPaymentOptions(
-                        booking
-                      )
-                    }
                   />
                 )
               )}
@@ -2808,7 +2136,7 @@ export default function OrganizerDashboard() {
       </footer>
 
       {/* =================================================
-          PAYMENT MODAL
+          NOTIFICATION DETAIL MODAL
       ================================================= */}
 
       {selectedNotification && (
@@ -2816,29 +2144,6 @@ export default function OrganizerDashboard() {
           notification={selectedNotification}
           onClose={() => setSelectedNotification(null)}
           onViewBooking={() => openRelatedBooking(selectedNotification)}
-        />
-      )}
-
-      {paymentBooking && (
-        <PaymentModal
-          booking={
-            paymentBooking
-          }
-          processing={
-            paymentProcessing
-          }
-          onClose={() => {
-            if (
-              !paymentProcessing
-            ) {
-              setPaymentBooking(
-                null
-              );
-            }
-          }}
-          onPay={
-            processPayment
-          }
         />
       )}
 
@@ -2855,7 +2160,6 @@ function BookingNegotiationCard({
   onAccept,
   onReject,
   onCounter,
-  onPayment,
 }) {
   const status =
     getBookingStatus(
@@ -2947,11 +2251,6 @@ function BookingNegotiationCard({
     !isFinalStatus(status) &&
     hasNegotiableProviderPrice;
 
-  const paymentStatus =
-    getPaymentStatus(
-      booking
-    );
-
   return (
     <article className="overflow-hidden rounded-3xl border border-line bg-raised shadow-sm transition hover:shadow-md">
 
@@ -2992,14 +2291,8 @@ function BookingNegotiationCard({
 
                 {status ===
                   "accepted" && (
-                  <span
-                    className={`rounded-full border px-2.5 py-1 text-[10px] font-bold ${getPaymentStatusClasses(
-                      paymentStatus
-                    )}`}
-                  >
-                    {getPaymentStatusText(
-                      paymentStatus
-                    )}
+                  <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700">
+                    Confirmed
                   </span>
                 )}
 
@@ -3216,7 +2509,7 @@ function BookingNegotiationCard({
                   onClick={
                     onAccept
                   }
-                  className="rounded-xl bg-paper px-5 py-2.5 text-xs font-bold text-cream transition hover:bg-raised"
+                  className="rounded-xl bg-gold px-5 py-2.5 text-xs font-bold text-raised transition hover:bg-gold-dim"
                 >
                   Accept quotation
                 </button>
@@ -3277,7 +2570,7 @@ function BookingNegotiationCard({
                 <button
                   type="button"
                   onClick={onAccept}
-                  className="rounded-xl bg-paper px-5 py-2.5 text-xs font-bold text-cream transition hover:bg-raised"
+                  className="rounded-xl bg-gold px-5 py-2.5 text-xs font-bold text-raised transition hover:bg-gold-dim"
                 >
                   Accept price
                 </button>
@@ -3323,7 +2616,7 @@ function BookingNegotiationCard({
                 <button
                   type="button"
                   onClick={onAccept}
-                  className="rounded-xl bg-paper px-5 py-3 text-sm font-bold text-cream hover:bg-raised"
+                  className="rounded-xl bg-gold px-5 py-3 text-sm font-bold text-raised hover:bg-gold-dim"
                 >
                   Accept Price
                 </button>
@@ -3407,7 +2700,7 @@ function BookingNegotiationCard({
                   <div className="flex items-center gap-2">
 
                     <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-600 text-sm font-bold text-cream">
-                      ✓
+                      <Icon name="check" />
                     </span>
 
                     <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-emerald-700">
@@ -3428,45 +2721,6 @@ function BookingNegotiationCard({
                   </p>
 
                 </div>
-
-                <div className="rounded-2xl border border-emerald-200 bg-raised px-5 py-4">
-
-                  <p className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-fog">
-                    Payment status
-                  </p>
-
-                  <p className="mt-1 text-sm font-bold text-emerald-700">
-                    {getPaymentStatusText(
-                      paymentStatus
-                    )}
-                  </p>
-
-                </div>
-
-              </div>
-
-              <div className="mt-5 grid gap-3 sm:grid-cols-3">
-
-                <PaymentMiniStat
-                  label="Agreed"
-                  value={
-                    agreedPrice
-                  }
-                />
-
-                <PaymentMiniStat
-                  label="Paid"
-                  value={getAmountPaid(
-                    booking
-                  )}
-                />
-
-                <PaymentMiniStat
-                  label="Remaining"
-                  value={getRemainingBalance(
-                    booking
-                  )}
-                />
 
               </div>
 
@@ -3534,27 +2788,11 @@ function BookingNegotiationCard({
             )}
 
           {status ===
-            "accepted" &&
-            paymentStatus !==
-              "paid" && (
-              <button
-                onClick={
-                  onPayment
-                }
-                className="rounded-xl bg-gold px-5 py-2.5 text-xs font-bold text-cream transition hover:bg-gold"
-              >
-                Make payment
-              </button>
-            )}
-
-          {status ===
-            "accepted" &&
-            paymentStatus ===
-              "paid" && (
-              <span className="inline-flex items-center rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-2.5 text-xs font-bold text-emerald-700">
-                Payment complete
-              </span>
-            )}
+            "accepted" && (
+            <span className="inline-flex items-center rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-2.5 text-xs font-bold text-emerald-700">
+              Booking confirmed
+            </span>
+          )}
 
           {waitingForProvider && (
             <span className="inline-flex items-center rounded-xl border border-line bg-raised px-4 py-2.5 text-xs font-semibold text-mist">
@@ -3591,13 +2829,13 @@ function NotificationDetailModal({ notification, onClose, onViewBooking }) {
         <div className="bg-gradient-to-r from-purple-700 to-indigo-700 px-6 py-6 text-cream sm:px-7">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-start gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-raised/15 text-xl">{isMessage ? "✉" : "♢"}</span>
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-raised/15 text-xl"><Icon name={isMessage ? "mail" : "bell"} /></span>
               <div>
                 <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-cream">{isMessage ? "Message" : "Notification details"}</p>
                 <h2 id="notification-detail-title" className="mt-1 text-xl font-extrabold">{notification?.title || (isMessage ? "New message" : "EventFlow update")}</h2>
               </div>
             </div>
-            <button type="button" onClick={onClose} aria-label="Close notification" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-raised/10 text-xl hover:bg-raised/20">×</button>
+            <button type="button" onClick={onClose} aria-label="Close notification" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-raised/10 text-xl hover:bg-raised/20"><Icon name="x" /></button>
           </div>
         </div>
         <div className="px-6 py-6 sm:px-7">
@@ -3618,316 +2856,22 @@ function NotificationDetailModal({ notification, onClose, onViewBooking }) {
 }
 
 /* =====================================================
-   PAYMENT MODAL
+   CONFIRMED BOOKING ROW
 ===================================================== */
 
-function PaymentModal({
-  booking,
-  processing,
-  onClose,
-  onPay,
-}) {
-  const providerName =
-    getProviderName(
-      booking
-    );
-
-  const agreedPrice =
-    getAgreedPrice(
-      booking
-    );
-
-  const amountPaid =
-    getAmountPaid(
-      booking
-    );
-
-  const remaining =
-    getRemainingBalance(
-      booking
-    );
-
-  const depositAmount =
-    Math.min(
-      agreedPrice * 0.5,
-      remaining
-    );
-
-  return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-paper/60 p-4 backdrop-blur-xl">
-
-      <div className="w-full max-w-lg overflow-hidden rounded-3xl bg-raised shadow-2xl">
-
-        <div className="border-b border-line px-6 py-6 sm:px-7">
-
-          <div className="flex items-start justify-between gap-5">
-
-            <div>
-
-              <div className="inline-flex rounded-full bg-gold/10 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-gold">
-                EventFlow payments
-              </div>
-
-              <h2 className="mt-3 text-2xl font-bold tracking-tight text-cream">
-                Choose payment option
-              </h2>
-
-              <p className="mt-2 text-sm leading-6 text-mist">
-                Your agreement with{" "}
-                <strong className="text-cream">
-                  {providerName}
-                </strong>{" "}
-                is confirmed.
-              </p>
-
-            </div>
-
-            <button
-              onClick={
-                onClose
-              }
-              disabled={
-                processing
-              }
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface text-mist hover:bg-elevated disabled:opacity-50"
-            >
-              ×
-            </button>
-
-          </div>
-
-        </div>
-
-        <div className="px-6 py-6 sm:px-7">
-
-          <div className="rounded-2xl border border-line bg-surface p-5">
-
-            <div className="grid gap-5 sm:grid-cols-3">
-
-              <PaymentSummary
-                label="Agreed price"
-                value={
-                  agreedPrice
-                }
-              />
-
-              <PaymentSummary
-                label="Already paid"
-                value={
-                  amountPaid
-                }
-              />
-
-              <PaymentSummary
-                label="Remaining"
-                value={
-                  remaining
-                }
-                emphasis
-              />
-
-            </div>
-
-          </div>
-
-          <div className="mt-5 space-y-3">
-
-            <PaymentOption
-              title="Pay full amount"
-              description={`Pay the remaining GH₵${money(
-                remaining
-              )} and complete this booking.`}
-              amount={
-                remaining
-              }
-              icon="100%"
-              disabled={
-                processing ||
-                remaining <= 0
-              }
-              onClick={() =>
-                onPay(
-                  "full"
-                )
-              }
-            />
-
-            <PaymentOption
-              title="Pay 50% deposit"
-              description={`Pay GH₵${money(
-                depositAmount
-              )} now and keep the remaining balance for later.`}
-              amount={
-                depositAmount
-              }
-              icon="50%"
-              disabled={
-                processing ||
-                remaining <= 0
-              }
-              onClick={() =>
-                onPay(
-                  "deposit"
-                )
-              }
-            />
-
-          </div>
-
-          <div className="mt-5 rounded-xl border border-gold/20 bg-gold/10 px-4 py-3">
-
-            <p className="text-xs leading-5 text-gold">
-              <strong>Payment record:</strong>{" "}
-              This payment is currently recorded within
-              EventFlow. A secure payment gateway can be
-              connected when the platform moves to production.
-            </p>
-
-          </div>
-
-        </div>
-
-        <div className="border-t border-line bg-surface px-6 py-4 sm:px-7">
-
-          <button
-            onClick={
-              onClose
-            }
-            disabled={
-              processing
-            }
-            className="w-full rounded-xl border border-line bg-raised px-4 py-3 text-sm font-bold text-mist hover:bg-surface disabled:opacity-50"
-          >
-            {processing
-              ? "Processing..."
-              : "Cancel"}
-          </button>
-
-        </div>
-
-      </div>
-
-    </div>
-  );
-}
-
-/* =====================================================
-   PAYMENT OPTION
-===================================================== */
-
-function PaymentOption({
-  title,
-  description,
-  amount,
-  icon,
-  disabled,
-  onClick,
-}) {
-  return (
-    <button
-      type="button"
-      onClick={
-        onClick
-      }
-      disabled={
-        disabled
-      }
-      className="group flex w-full items-center gap-4 rounded-2xl border border-line bg-raised p-4 text-left transition hover:border-purple-300 hover:bg-gold/10/30 disabled:cursor-not-allowed disabled:opacity-50"
-    >
-
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold/10 text-xs font-extrabold text-gold">
-        {icon}
-      </div>
-
-      <div className="min-w-0 flex-1">
-
-        <p className="font-bold text-cream">
-          {title}
-        </p>
-
-        <p className="mt-1 text-xs leading-5 text-mist">
-          {description}
-        </p>
-
-      </div>
-
-      <div className="shrink-0 text-right">
-
-        <p className="text-sm font-extrabold text-cream">
-          GH₵
-          {money(
-            amount
-          )}
-        </p>
-
-        <p className="mt-1 text-[9px] font-extrabold uppercase tracking-wider text-gold">
-          Select
-        </p>
-
-      </div>
-
-    </button>
-  );
-}
-
-/* =====================================================
-   PAYMENT ACTIVITY
-===================================================== */
-
-function PaymentActivityCard({
-  booking,
-  onPayment,
-}) {
-  if (
-    getBookingStatus(
-      booking
-    ) !== "accepted"
-  ) {
-    return null;
-  }
-
-  const providerType =
-    getProviderType(
-      booking
-    );
-
-  const providerName =
-    getProviderName(
-      booking
-    );
-
-  const agreedPrice =
-    getAgreedPrice(
-      booking
-    );
-
-  const amountPaid =
-    getAmountPaid(
-      booking
-    );
-
-  const remaining =
-    getRemainingBalance(
-      booking
-    );
-
-  const paymentStatus =
-    getPaymentStatus(
-      booking
-    );
+function ConfirmedBookingRow({ booking }) {
+  const providerType = getProviderType(booking);
+  const providerName = getProviderName(booking);
+  const agreedPrice = getAgreedPrice(booking);
 
   return (
     <div className="rounded-2xl border border-line bg-raised p-5 shadow-sm">
 
-      <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+      <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
 
         <div className="flex items-start gap-4">
 
-          <ProviderIcon
-            type={
-              providerType
-            }
-          />
+          <ProviderIcon type={providerType} />
 
           <div className="min-w-0">
 
@@ -3937,151 +2881,42 @@ function PaymentActivityCard({
                 {providerName}
               </h3>
 
-              <span
-                className={`rounded-full border px-2.5 py-1 text-[10px] font-bold ${getPaymentStatusClasses(
-                  paymentStatus
-                )}`}
-              >
-                {getPaymentStatusText(
-                  paymentStatus
-                )}
+              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700">
+                Agreement confirmed
               </span>
 
             </div>
 
             <p className="mt-1 text-sm text-mist">
-              {booking?.eventName ||
-                "Event"}{" "}
-              ·{" "}
-              {booking?.serviceName ||
-                booking?.service ||
-                "Event service"}
+              {booking?.eventName || "Event"},{" "}
+              {booking?.serviceName || booking?.service || "Event service"}
             </p>
 
             <p className="mt-1 font-mono text-[10px] text-fog">
-              {itemId(
-                booking
-              )}
+              {itemId(booking)}
             </p>
 
           </div>
 
         </div>
 
-        <div className="grid grid-cols-3 gap-5">
+        <div className="flex flex-col gap-1 sm:items-end">
 
-          <PaymentActivityAmount
-            label="Agreed"
-            value={
-              agreedPrice
-            }
-          />
+          <p className="text-[9px] font-extrabold uppercase tracking-wider text-fog">
+            Agreed price
+          </p>
 
-          <PaymentActivityAmount
-            label="Paid"
-            value={
-              amountPaid
-            }
-          />
+          <p className="text-lg font-extrabold text-cream">
+            GH₵{money(agreedPrice)}
+          </p>
 
-          <PaymentActivityAmount
-            label="Remaining"
-            value={
-              remaining
-            }
-          />
-
-        </div>
-
-        <div className="shrink-0">
-
-          {paymentStatus !==
-            "paid" ? (
-            <button
-              onClick={
-                onPayment
-              }
-              className="w-full rounded-xl bg-gold px-5 py-3 text-sm font-bold text-cream transition hover:bg-gold lg:w-auto"
-            >
-              Make payment
-            </button>
-          ) : (
-            <span className="inline-flex rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 text-sm font-bold text-emerald-700">
-              Payment complete
-            </span>
-          )}
+          <p className="text-[11px] font-semibold text-emerald-700">
+            Price locked
+          </p>
 
         </div>
 
       </div>
-
-      {Array.isArray(
-        booking?.paymentHistory
-      ) &&
-        booking.paymentHistory.length >
-          0 && (
-          <div className="mt-5 border-t border-line pt-5">
-
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-fog">
-              Recent payment activity
-            </p>
-
-            <div className="mt-3 space-y-2">
-
-              {booking.paymentHistory
-                .slice()
-                .reverse()
-                .slice(
-                  0,
-                  3
-                )
-                .map(
-                  (
-                    payment
-                  ) => (
-                    <div
-                      key={
-                        payment.id
-                      }
-                      className="flex flex-col justify-between gap-2 rounded-xl bg-surface px-4 py-3 text-xs sm:flex-row sm:items-center"
-                    >
-
-                      <div>
-
-                        <span className="font-bold text-cream">
-                          {payment.option ===
-                          "deposit"
-                            ? "50% Deposit"
-                            : "Full Payment"}
-                        </span>
-
-                        <span className="ml-2 text-fog">
-                          {payment.createdAt
-                            ? new Date(
-                                payment.createdAt
-                              ).toLocaleString(
-                                "en-GH"
-                              )
-                            : ""}
-                        </span>
-
-                      </div>
-
-                      <span className="font-bold text-cream">
-                        GH₵
-                        {money(
-                          payment.amount
-                        )}
-                      </span>
-
-                    </div>
-                  )
-                )}
-
-            </div>
-
-          </div>
-        )}
 
     </div>
   );
@@ -4123,7 +2958,7 @@ function QuickAction({
     >
 
       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold/10 text-sm font-extrabold text-gold transition group-hover:bg-gold group-hover:text-cream">
-        {icon}
+        <Icon name={icon} />
       </div>
 
       <div className="min-w-0">
@@ -4139,30 +2974,6 @@ function QuickAction({
       </div>
 
     </Link>
-  );
-}
-
-function FinancialCard({
-  label,
-  value,
-  description,
-}) {
-  return (
-    <div className="rounded-2xl border border-line bg-raised p-5 shadow-sm">
-
-      <p className="text-xs font-bold uppercase tracking-wider text-fog">
-        {label}
-      </p>
-
-      <p className="mt-2 text-2xl font-extrabold tracking-tight text-cream">
-        {value}
-      </p>
-
-      <p className="mt-2 text-xs text-fog">
-        {description}
-      </p>
-
-    </div>
   );
 }
 
@@ -4305,80 +3116,6 @@ function ProviderIcon({
     </div>
   );
 }
-
-function PaymentMiniStat({
-  label,
-  value,
-}) {
-  return (
-    <div className="rounded-xl border border-emerald-100 bg-raised px-4 py-3">
-
-      <p className="text-[9px] font-extrabold uppercase tracking-wider text-fog">
-        {label}
-      </p>
-
-      <p className="mt-1 text-sm font-extrabold text-cream">
-        GH₵
-        {money(
-          value
-        )}
-      </p>
-
-    </div>
-  );
-}
-
-function PaymentActivityAmount({
-  label,
-  value,
-}) {
-  return (
-    <div>
-
-      <p className="text-[9px] font-extrabold uppercase tracking-wider text-fog">
-        {label}
-      </p>
-
-      <p className="mt-1 text-sm font-extrabold text-cream">
-        GH₵
-        {money(
-          value
-        )}
-      </p>
-
-    </div>
-  );
-}
-
-function PaymentSummary({
-  label,
-  value,
-  emphasis = false,
-}) {
-  return (
-    <div>
-
-      <p className="text-[9px] font-extrabold uppercase tracking-wider text-fog">
-        {label}
-      </p>
-
-      <p
-        className={`mt-1 text-lg font-extrabold ${
-          emphasis
-            ? "text-gold"
-            : "text-cream"
-        }`}
-      >
-        GH₵
-        {money(
-          value
-        )}
-      </p>
-
-    </div>
-  );
-}
-
 /* =====================================================
    EVENT CARDS
 ===================================================== */
@@ -4604,7 +3341,7 @@ function EmptyState({
     <div className="mt-6 rounded-2xl border border-dashed border-line-bright bg-raised p-10 text-center">
 
       <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-surface text-sm font-extrabold text-mist">
-        {icon}
+        <Icon name={icon} />
       </div>
 
       <h3 className="mt-5 text-lg font-bold text-cream">

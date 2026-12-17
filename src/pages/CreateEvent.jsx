@@ -57,7 +57,7 @@ export default function CreateEvent() {
       return;
     }
 
-    let events = [];
+    let events;
 
     try {
       events = JSON.parse(

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import { Icon } from "../components/ui/Icon";
 
 function getStoredUser() {
   try {
@@ -133,7 +134,7 @@ function DetailItem({ icon, label, value }) {
   return (
     <div className="flex min-w-0 gap-4 py-5">
       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-mist">
-        {icon}
+        <Icon name={icon} />
       </div>
 
       <div className="min-w-0 flex-1">
@@ -290,7 +291,7 @@ export default function Me() {
             }
             className="inline-flex w-fit items-center justify-center gap-2 rounded-xl border border-line bg-raised px-4 py-3 text-sm font-bold text-mist shadow-sm transition hover:border-violet-200 hover:text-violet-700"
           >
-            <span>←</span>
+            <span><Icon name="arrow-left" /></span>
             Back to Dashboard
           </Link>
         </div>
@@ -345,7 +346,7 @@ export default function Me() {
                     </span>
 
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">
-                      <span>✓</span>
+                      <span><Icon name="check" /></span>
                       Account active
                     </span>
                   </div>
@@ -359,7 +360,7 @@ export default function Me() {
                   disabled={uploading}
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 py-3 text-sm font-bold text-cream shadow-sm transition hover:bg-violet-800 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  <span>↥</span>
+                  <span><Icon name="upload" /></span>
                   {uploading
                     ? "Uploading..."
                     : user.profileImage
@@ -390,8 +391,8 @@ export default function Me() {
 
             <div className="mt-7 border-t border-line pt-5">
               <p className="text-xs leading-5 text-fog">
-                JPG, PNG or another browser-supported image · Maximum 5 MB
-                · Your image is resized before saving.
+                JPG, PNG or another browser-supported image, Maximum 5 MB
+               , Your image is resized before saving.
               </p>
 
               {message && (
@@ -431,43 +432,43 @@ export default function Me() {
               </div>
 
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface text-lg">
-                ♙
+                <Icon name="user" />
               </span>
             </div>
 
             <div className="grid gap-x-8 px-5 sm:grid-cols-2 sm:px-7">
               <DetailItem
-                icon="♙"
+                icon="user"
                 label="First Name"
                 value={user.firstName}
               />
 
               <DetailItem
-                icon="♙"
+                icon="user"
                 label="Last Name"
                 value={user.lastName}
               />
 
               <DetailItem
-                icon="✉"
+                icon="mail"
                 label="Email Address"
                 value={user.email}
               />
 
               <DetailItem
-                icon="☎"
+                icon="phone"
                 label="Phone Number"
                 value={user.phone}
               />
 
               <DetailItem
-                icon="▤"
+                icon="file"
                 label="Account Type"
                 value={accountType}
               />
 
               <DetailItem
-                icon="▦"
+                icon="grid"
                 label="Member Since"
                 value={formatDate(user.createdAt)}
               />
@@ -488,7 +489,7 @@ export default function Me() {
             <section className="rounded-3xl border border-line/80 bg-raised p-6 shadow-sm">
               <div className="flex items-center gap-3">
                 <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-violet-50 text-xl">
-                  ✦
+                  <Icon name="sparkle" />
                 </div>
                 <div>
                   <h3 className="font-extrabold text-cream">
@@ -555,14 +556,14 @@ export default function Me() {
                     >
                       <span className="flex items-center gap-3">
                         <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-50">
-                          ▦
+                          <Icon name="grid" />
                         </span>
                         <span className="text-sm font-semibold text-mist">
                           Organizer Dashboard
                         </span>
                       </span>
                       <span className="text-fog transition group-hover:translate-x-1 group-hover:text-violet-700">
-                        →
+                        <Icon name="arrow-right" />
                       </span>
                     </Link>
 
@@ -572,14 +573,14 @@ export default function Me() {
                     >
                       <span className="flex items-center gap-3">
                         <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-50">
-                          ⌕
+                          <Icon name="search" />
                         </span>
                         <span className="text-sm font-semibold text-mist">
                           Discover Vendors
                         </span>
                       </span>
                       <span className="text-fog transition group-hover:translate-x-1 group-hover:text-violet-700">
-                        →
+                        <Icon name="arrow-right" />
                       </span>
                     </Link>
                   </>
@@ -594,7 +595,7 @@ export default function Me() {
                       <span className="text-sm font-semibold text-mist">
                         Vendor Dashboard
                       </span>
-                      <span>→</span>
+                      <span><Icon name="arrow-right" /></span>
                     </Link>
 
                     <Link
@@ -604,7 +605,7 @@ export default function Me() {
                       <span className="text-sm font-semibold text-mist">
                         Manage Services
                       </span>
-                      <span>→</span>
+                      <span><Icon name="arrow-right" /></span>
                     </Link>
                   </>
                 )}
@@ -618,7 +619,7 @@ export default function Me() {
                       <span className="text-sm font-semibold text-mist">
                         Venue Dashboard
                       </span>
-                      <span>→</span>
+                      <span><Icon name="arrow-right" /></span>
                     </Link>
 
                     <Link
@@ -628,7 +629,7 @@ export default function Me() {
                       <span className="text-sm font-semibold text-mist">
                         Explore Venues
                       </span>
-                      <span>→</span>
+                      <span><Icon name="arrow-right" /></span>
                     </Link>
                   </>
                 )}
@@ -639,7 +640,7 @@ export default function Me() {
             <section className="rounded-3xl border border-rose/20 bg-raised p-6 shadow-sm">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose/10 text-lg">
-                  ↪
+                  <Icon name="logout" />
                 </div>
                 <div>
                   <h3 className="font-extrabold text-cream">

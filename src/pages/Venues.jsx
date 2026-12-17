@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import { Icon } from "../components/ui/Icon";
 
 const SAVED_ITEMS_PREFIX = "eventflowSavedItems_";
 
@@ -81,8 +82,6 @@ export default function Venues() {
   const [sortBy, setSortBy] = useState("Recommended");
   const [savedItems, setSavedItems] = useState([]);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
-
-  const user = getCurrentUser();
 
   /*
    * Load approved venues.
@@ -480,7 +479,7 @@ export default function Venues() {
                   </span>
 
                   <span className="text-fog">
-                    {showMobileFilters ? "−" : "+"}
+                    <Icon name={showMobileFilters ? "chevron-up" : "chevron-down"} />
                   </span>
                 </button>
 
@@ -591,7 +590,7 @@ export default function Venues() {
                 >
                   Search: {search}
                   <span className="text-fog">
-                    ×
+                    <Icon name="x" />
                   </span>
                 </button>
               )}
@@ -606,7 +605,7 @@ export default function Venues() {
                 >
                   {eventType}
                   <span className="text-fog">
-                    ×
+                    <Icon name="x" />
                   </span>
                 </button>
               )}
@@ -621,7 +620,7 @@ export default function Venues() {
                 >
                   {capacity} guests
                   <span className="text-fog">
-                    ×
+                    <Icon name="x" />
                   </span>
                 </button>
               )}
@@ -791,7 +790,7 @@ function VenueCard({ venue, saved, onToggleSave }) {
         {/* Verified */}
         <div className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-raised px-3 py-1.5 text-[11px] font-bold text-gold shadow-lg">
           <span className="flex h-4 w-4 items-center justify-center rounded-full bg-gold text-[9px] text-cream">
-            ✓
+            <Icon name="check" />
           </span>
           Verified Venue
         </div>
@@ -852,7 +851,7 @@ function VenueCard({ venue, saved, onToggleSave }) {
 
           {venue.rating ? (
             <div className="shrink-0 rounded-lg bg-amber/10 px-2 py-1 text-xs font-bold text-amber">
-              ★ {venue.rating}
+              <Icon name="star" /> {venue.rating}
             </div>
           ) : null}
         </div>

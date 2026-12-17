@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import { Icon } from "../components/ui/Icon";
 
 const ACCOUNTS_KEY = "eventflowAccounts";
 const USER_KEY = "eventflowUser";
@@ -308,10 +309,7 @@ export default function VendorRegistration() {
   const [loading, setLoading] =
     useState(false);
 
-  const [
-    personalDetails,
-    setPersonalDetails,
-  ] = useState({
+  const [personalDetails] = useState({
     firstName:
       registrationData.firstName || "",
     lastName:
@@ -989,7 +987,7 @@ export default function VendorRegistration() {
               to="/register"
               className="inline-flex items-center gap-2 text-sm font-semibold text-mist transition hover:text-gold"
             >
-              <span>←</span>
+              <span><Icon name="arrow-left" /></span>
               Back to registration
             </Link>
 
@@ -1012,7 +1010,7 @@ export default function VendorRegistration() {
 
           <div className="mb-7 flex gap-4 rounded-2xl border border-gold/20 bg-gold/10 p-5">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold text-sm font-bold text-cream">
-              ✓
+              <Icon name="check" />
             </div>
 
             <div>
@@ -1328,7 +1326,7 @@ export default function VendorRegistration() {
                 />
 
                 <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gold/15 text-2xl">
-                  📸
+                  <Icon name="camera" />
                 </div>
 
                 <p className="mt-4 text-sm font-bold text-cream">
@@ -1341,7 +1339,7 @@ export default function VendorRegistration() {
                 </p>
 
                 <p className="mt-1 text-xs leading-5 text-mist">
-                  JPG, PNG, WEBP or GIF · Up to{" "}
+                  JPG, PNG, WEBP or GIF, Up to{" "}
                   {MAX_IMAGES} photos
                 </p>
 
@@ -1417,7 +1415,7 @@ export default function VendorRegistration() {
                             className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-raised/95 text-sm font-bold text-mist shadow-md hover:bg-rose/10 hover:text-rose"
                             aria-label="Remove photo"
                           >
-                            ×
+                            <Icon name="x" />
                           </button>
 
                           {index !==
@@ -1443,7 +1441,7 @@ export default function VendorRegistration() {
 
               <div className="mt-6 rounded-xl border border-line bg-surface p-4">
                 <div className="flex gap-3">
-                  <span>ℹ️</span>
+                  <span><Icon name="info" /></span>
 
                   <p className="text-xs leading-5 text-mist">
                     Upload genuine examples of your previous
@@ -1479,7 +1477,7 @@ export default function VendorRegistration() {
 
                   {!loading && (
                     <span className="transition-transform group-hover:translate-x-0.5">
-                      →
+                      <Icon name="arrow-right" />
                     </span>
                   )}
                 </button>

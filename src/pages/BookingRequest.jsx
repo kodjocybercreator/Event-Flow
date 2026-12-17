@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import { sendExternalNotification, withDelivery } from "../lib/notifications";
+import { Icon } from "../components/ui/Icon";
 
 const EVENT_TYPES = [
   "Wedding",
@@ -54,7 +56,7 @@ function saveRecord(key, record) {
   localStorage.setItem(key, JSON.stringify(updated));
 }
 
-function saveNotification(key, notification) {
+function saveNotification(key, notification, recipientEmail) {
   const notifications = readArray(key);
 
   if (
@@ -65,10 +67,15 @@ function saveNotification(key, notification) {
     return;
   }
 
+  // Pushed in-app, by Gmail and by SMS.
+  const delivered = withDelivery(notification);
+
   localStorage.setItem(
     key,
-    JSON.stringify([notification, ...notifications])
+    JSON.stringify([delivered, ...notifications])
   );
+
+  sendExternalNotification(delivered, recipientEmail);
 }
 
 function slugify(value = "") {
@@ -110,16 +117,16 @@ function getVendorIcon(account) {
     account.vendorType || account.specialization || ""
   ).toLowerCase();
 
-  if (type.includes("photo")) return "📸";
-  if (type.includes("video")) return "🎥";
-  if (type.includes("decor")) return "✨";
-  if (type.includes("dj") || type.includes("music")) return "🎵";
-  if (type.includes("cater")) return "🍽️";
-  if (type.includes("transport")) return "🚘";
-  if (type.includes("makeup") || type.includes("beauty")) return "💄";
-  if (type.includes("planning")) return "📋";
+  if (type.includes("photo")) return "camera";
+  if (type.includes("video")) return "video";
+  if (type.includes("decor")) return "sparkle";
+  if (type.includes("dj") || type.includes("music")) return "music";
+  if (type.includes("cater")) return "food";
+  if (type.includes("transport")) return "car";
+  if (type.includes("makeup") || type.includes("beauty")) return "brush";
+  if (type.includes("planning")) return "clipboard";
 
-  return "🎉";
+  return "gift";
 }
 
 function getOrganizerName(organizer) {
@@ -552,7 +559,8 @@ export default function BookingRequest() {
         vendorResponse: null,
         vendorResponseMessage: "",
 
-        // Payment remains unpaid until agreement.
+        // No card checkout: bookings are charged through the
+        // EventFlow app once the final price is agreed.
         paymentStatus: "unpaid",
         paymentOption: null,
         amountPaid: 0,
@@ -587,7 +595,8 @@ export default function BookingRequest() {
           location: eventLocation,
           read: false,
           createdAt: now,
-        }
+        },
+        vendorEmail
       );
 
       // Notify listeners so dashboards can refresh.
@@ -621,7 +630,7 @@ export default function BookingRequest() {
         })
       );
 
-      navigate(`/payment/${bookingId}`, {
+      navigate(`/booking-success/${bookingId}`, {
         state: { booking },
       });
     } catch (err) {
@@ -716,7 +725,7 @@ export default function BookingRequest() {
             to={`/vendor/${vendor.id}`}
             className="inline-flex items-center gap-2 text-sm font-semibold text-gold transition hover:text-raised"
           >
-            <span aria-hidden="true">←</span>
+            <span aria-hidden="true"><Icon name="arrow-left" /></span>
             Back to provider profile
           </Link>
 
@@ -794,7 +803,7 @@ export default function BookingRequest() {
                       {service.name ||
                         service.serviceName ||
                         "Unnamed service"}{" "}
-                      — {formatMoney(service.price)}
+                     , {formatMoney(service.price)}
                       {service.pricingType
                         ? ` (${service.pricingType})`
                         : ""}
@@ -991,9 +1000,9 @@ export default function BookingRequest() {
               {/* SUBMIT */}
               <div>
                 <p className="mb-4 text-xs leading-5 text-mist">
-                  Submitting this request does not confirm a booking or charge
-                  you. The provider must respond with a quotation, and the
-                  final price must be agreed before payment.
+                  Sending a request does not confirm the booking. The provider
+                  replies with a quote, and nothing is final until you both
+                  agree on a price.
                 </p>
 
                 <button
@@ -1026,7 +1035,7 @@ export default function BookingRequest() {
                   Your selected provider
                 </p>
                 <div className="mt-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/20 bg-raised/15 text-3xl">
-                  {vendor.icon}
+                  <Icon name={vendor.icon} />
                 </div>
                 <h2 className="mt-4 text-xl font-bold">{vendor.name}</h2>
                 <p className="mt-1 text-sm text-cream">
@@ -1077,7 +1086,7 @@ export default function BookingRequest() {
             <div className="rounded-3xl border border-gold/20 bg-gold/10/70 p-5">
               <div className="flex items-start gap-3">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-raised text-lg shadow-sm">
-                  ✓
+                  <Icon name="check" />
                 </div>
                 <div>
                   <h3 className="font-bold text-cream">
@@ -1098,7 +1107,7 @@ export default function BookingRequest() {
                     </li>
                     <li>
                       <span className="font-semibold text-gold">4.</span>{" "}
-                      Payment follows after the final price is agreed.
+                      Once you both agree on a price, the booking is confirmed.
                     </li>
                   </ol>
                 </div>
