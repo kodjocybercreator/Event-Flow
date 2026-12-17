@@ -2,6 +2,7 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Navbar from "../components/Navbar";
+import { PlaceMap } from "../components/map/MapView";
 import { Icon } from "../components/ui/Icon";
 import { isPublished, isVendorAccountPublic } from "../lib/listings";
 
@@ -56,8 +57,9 @@ function getVendorName(account) {
   if (!account) return "EventFlow Vendor";
 
   return (
-    `${account.firstName || ""} ${account.lastName || ""}`.trim() ||
     account.businessName ||
+    account.vendorName ||
+    `${account.firstName || ""} ${account.lastName || ""}`.trim() ||
     account.name ||
     "EventFlow Vendor"
   );
@@ -520,6 +522,15 @@ export default function VendorProfile() {
                 {vendor.bio}
               </p>
             </section>
+
+            <section className="rounded-2xl border border-line bg-raised p-5 shadow-sm sm:p-8">
+              <h2 className="text-lg font-bold text-cream sm:text-xl">Where they work from</h2>
+              <p className="mt-1 text-sm text-mist">{vendor.location}</p>
+              <div className="mt-4">
+                <PlaceMap location={vendor.location} pin={vendor.pin} title={vendor.name} />
+              </div>
+            </section>
+
 
             <section>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">

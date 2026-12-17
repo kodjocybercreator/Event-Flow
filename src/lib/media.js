@@ -24,62 +24,14 @@ function photo({ source, id, alt, credit, place }) {
 }
 
 export const ghanaPhotos = {
-  accraArch: photo({
-    source: "pexels",
-    id: 39708639,
-    alt: "People walking past Independence Arch in Accra",
-    credit: "Emmanuel Douglas Ofori / Pexels",
-    place: "Independence Arch, Accra",
-  }),
-  bride: photo({
-    source: "pexels",
-    id: 13998211,
-    alt: "Bride in a veiled hat holding her bouquet",
-    credit: "Wo Nfoni Media / Pexels",
-    place: "Mampong",
-  }),
-  kente: photo({
-    source: "pexels",
-    id: 13998176,
-    alt: "Two guests in bright kente cloth smiling outdoors",
-    credit: "Wo Nfoni Media / Pexels",
-    place: "Traditional engagement",
-  }),
-  streetCelebration: photo({
-    source: "pexels",
-    id: 19482562,
-    alt: "A street procession in traditional attire in Accra",
-    credit: "OutFun Studios / Pexels",
-    place: "Accra",
-  }),
-  beach: photo({
-    source: "pexels",
-    id: 12044802,
-    alt: "Aerial view of umbrellas and seating on a beach in Accra",
-    credit: "Perry Tintin / Pexels",
-    place: "Beachfront, Accra",
-  }),
-  preWedding: photo({
-    source: "pexels",
-    id: 39715177,
-    alt: "Couple posing for a pre-wedding shoot in Accra",
-    credit: "Dacosta Shot It / Pexels",
-    place: "Accra",
-  }),
-  bridalDetails: photo({
-    source: "pexels",
-    id: 41611508,
-    alt: "White bridal shoes beside an engagement ring box",
-    credit: "Zeal Creative Studios / Pexels",
-    place: "Accra",
-  }),
-  dancer: photo({
-    source: "unsplash",
-    id: "1660675133223-c293889b9fb8",
-    alt: "A dancer in traditional dress performing in Accra",
-    credit: "Emmanuel Yeboah Okine / Unsplash",
-    place: "Accra",
-  }),
+  accraArch: photo({ source: "unsplash", id: "1695281536457-01f9a07c575b", alt: "Bride and groom embracing at their wedding", credit: "Samwel Francis / Unsplash", place: "Wedding day" }),
+  bride: photo({ source: "unsplash", id: "1608009232260-9b527a5bb9bd", alt: "Couple walking out of their wedding ceremony with guests", credit: "Steward Masweneng / Unsplash", place: "White wedding" }),
+  kente: photo({ source: "unsplash", id: "1661332517932-2d441bfb2994", alt: "Couple in traditional attire at their engagement", credit: "Tope A. Asokere / Unsplash", place: "Traditional engagement" }),
+  streetCelebration: photo({ source: "unsplash", id: "1741969494307-55394e3e4071", alt: "Birthday party set up with balloons and a decorated table", credit: "Onkar Singh / Unsplash", place: "Birthday decor" }),
+  beach: photo({ source: "unsplash", id: "1759490821541-f78bb13a752d", alt: "Outdoor wedding ceremony set up on a lawn", credit: "Kelly Cristine / Unsplash", place: "Outdoor venue" }),
+  preWedding: photo({ source: "unsplash", id: "1745573674471-e057af420757", alt: "Wedding stage decorated with flowers and drapes", credit: "Zaraq Iqbal / Unsplash", place: "Stage decoration" }),
+  bridalDetails: photo({ source: "unsplash", id: "1555244162-803834f70033", alt: "Catering buffet with chafing dishes of food", credit: "Saile Ilyas / Unsplash", place: "Catering" }),
+  dancer: photo({ source: "unsplash", id: "1541126274323-dbac58d14741", alt: "DJ playing music at an event", credit: "Romina Veliz / Unsplash", place: "DJ and music" }),
 };
 
 // 10-second, 960x540 clip (about 2.3 MB). Only loaded on wide screens.

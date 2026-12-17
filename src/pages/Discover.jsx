@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import Navbar from "../components/Navbar";
+import DiscoverTabs from "../components/discover/DiscoverTabs";
+import MapToggle from "../components/discover/MapToggle";
 import Footer from "../components/Footer";
 import { Card } from "../components/ui/Card";
 import { Icon } from "../components/ui/Icon";
@@ -99,14 +101,15 @@ export default function Discover() {
               ...service,
               vendorId: vendor.id,
               vendorEmail: vendor.email,
+              // Organizers choose a business, so its name comes first.
               vendorName:
-                vendor.firstName && vendor.lastName
-                  ? `${vendor.firstName} ${vendor.lastName}`
-                  : vendor.firstName ||
-                    vendor.businessName ||
-                    vendor.name ||
-                    "Event Professional",
+                vendor.businessName ||
+                vendor.vendorName ||
+                [vendor.firstName, vendor.lastName].filter(Boolean).join(" ") ||
+                vendor.name ||
+                "Event professional",
               vendorPhone: vendor.phone || "",
+              vendorPin: vendor.pin || null,
               vendorLocation:
                 vendor.location || vendor.city || service.location || "",
               profileType: "vendor",
@@ -196,6 +199,7 @@ export default function Discover() {
         type: serviceCategory,
         icon: categoryIcons[serviceCategory] || "gift",
         name: service.vendorName,
+        pin: service.vendorPin,
         location:
           service.location ||
           service.vendorLocation ||
@@ -390,10 +394,7 @@ export default function Discover() {
           <div className="relative mx-auto max-w-7xl px-6 pb-24 pt-16 sm:px-8 sm:pb-28 sm:pt-20 lg:px-12 lg:pb-32 lg:pt-24">
             <div>
               <div className="max-w-3xl">
-                <div className="inline-flex items-center gap-2 rounded-xl border border-gold bg-gold/10 px-3 py-1.5 text-xs font-bold text-gold">
-                  <span className="h-1.5 w-1.5 rounded-xl bg-gold" />
-                  EVENTFLOW MARKETPLACE
-                </div>
+                <DiscoverTabs />
 
                 <motion.h1
                   initial={{ opacity: 0, y: 40 }}
@@ -766,10 +767,19 @@ export default function Discover() {
               </button>
             </div>
           ) : (
+            <>
+            <MapToggle
+              items={filteredListings.map((listing) => ({
+                name: listing.name,
+                location: listing.location,
+                pin: listing.pin,
+                href: listing.profileType === "venue" ? `/venues/${listing.id}` : `/vendor/${listing.id}`,
+              }))}
+            />
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-3"
+              className="mt-6 grid gap-4 sm:mt-10 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3"
             >
               {filteredListings.map((listing, index) => {
                 const saved = isSaved(listing);
@@ -928,6 +938,7 @@ export default function Discover() {
                   );
                 })}
               </motion.div>
+            </>
           )}
 
           {/* TRUST SECTION */}

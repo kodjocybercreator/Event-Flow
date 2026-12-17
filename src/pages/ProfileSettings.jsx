@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import { PinPicker } from "../components/map/MapView";
 import {
   VENDOR_CATEGORIES,
   missingProfileFields,
@@ -62,6 +63,7 @@ export default function ProfileSettings() {
     location: user?.location || "",
     bio: user?.bio || user?.description || "",
     instagram: user?.instagram || "",
+    pin: user?.pin || null,
   }));
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("");
@@ -86,7 +88,7 @@ export default function ProfileSettings() {
       return;
     }
     try {
-      const saved = saveProfile(user, isProvider ? values : { ...values, businessName: "", category: "", bio: "" });
+      const saved = saveProfile(user, isProvider ? values : { ...values, businessName: "", category: "", bio: "", pin: null });
       setUser(saved);
       setStatus("saved");
     } catch (saveError) {
@@ -162,6 +164,19 @@ export default function ProfileSettings() {
                 <Field id="instagram" label="Instagram (optional)" error={errors.instagram}>
                   <input id="instagram" name="instagram" value={form.instagram} onChange={update} placeholder="ama.shots" className={input} {...describe("instagram")} />
                 </Field>
+              </div>
+              <div className="mt-4">
+                <p className="text-sm font-medium text-cream">Exact spot on the map</p>
+                <div className="mt-1.5">
+                  <PinPicker
+                    location={form.location}
+                    pin={form.pin}
+                    onChange={(pin) => {
+                      setForm((current) => ({ ...current, pin }));
+                      setStatus("");
+                    }}
+                  />
+                </div>
               </div>
               <div className="mt-4">
                 <Field id="bio" label="About your business" hint={`${form.bio.length}/800. What you offer, your experience, areas you cover.`}>

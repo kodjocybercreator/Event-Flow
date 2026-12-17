@@ -2753,7 +2753,7 @@ export default function VendorBookings() {
                   className="flex items-center justify-between rounded-xl bg-surface px-4 py-3 text-sm font-semibold text-mist transition hover:bg-gold/10 hover:text-gold-dim"
                 >
                   <span>
-                    Vendor dashboard
+                    Home
                   </span>
 
                   <span><Icon name="arrow-right" /></span>

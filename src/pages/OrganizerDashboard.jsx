@@ -1828,7 +1828,7 @@ export default function OrganizerDashboard() {
             <QuickAction
               title="View saved venues"
               description={`${savedVenues.length} saved venues`}
-              to="/venues"
+              to="/discover/venues"
               icon="building"
             />
 

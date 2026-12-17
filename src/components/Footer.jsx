@@ -1,11 +1,23 @@
 import { Link } from 'react-router-dom';
 
+/* Small inline flag of Ghana: red, gold and green bands with a black star. */
+function GhanaFlag() {
+  return (
+    <svg viewBox="0 0 30 20" className="h-3.5 w-[21px] shrink-0 rounded-[2px] shadow-sm" role="img" aria-label="Flag of Ghana">
+      <rect width="30" height="20" fill="#006b3f" />
+      <rect width="30" height="13.33" fill="#fcd116" />
+      <rect width="30" height="6.67" fill="#ce1126" />
+      <path fill="#000" d="m15 6.9 .76 2.33h2.45l-1.98 1.44.76 2.33L15 11.56l-1.98 1.44.76-2.33-1.98-1.44h2.45z" />
+    </svg>
+  );
+}
+
 const columns = [
   {
     title: 'Plan an event',
     links: [
       { label: 'Discover providers', to: '/discover' },
-      { label: 'Browse venues', to: '/venues' },
+      { label: 'Browse venues', to: '/discover/venues' },
       { label: 'How booking works', to: '/#how-it-works' },
       { label: 'Create an account', to: '/register' },
     ],
@@ -57,8 +69,11 @@ export default function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col gap-2 border-t border-line pt-6 text-xs text-fog sm:flex-row sm:justify-between">
-          <p>© {new Date().getFullYear()} EventFlow</p>
-          <p>Made in Accra. Photos courtesy of Ghanaian photographers on Pexels and Unsplash.</p>
+          <p className="flex items-center gap-2">
+            <GhanaFlag />
+            <span>© {new Date().getFullYear()} EventFlow</span>
+          </p>
+          <p>Photos from Unsplash and Pexels photographers.</p>
         </div>
       </div>
     </footer>

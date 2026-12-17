@@ -579,7 +579,7 @@ export default function VendorServices() {
                 className="inline-flex items-center gap-2 text-sm font-semibold text-fog transition hover:text-cream"
               >
                 <span><Icon name="arrow-left" /></span>
-                Vendor Dashboard
+                Home
               </Link>
 
               <div className="mt-8 flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
@@ -1240,7 +1240,7 @@ export default function VendorServices() {
             className="inline-flex items-center gap-2 text-sm font-bold text-gold transition hover:text-gold-dim"
           >
             <span><Icon name="arrow-left" /></span>
-            Return to Vendor Dashboard
+            Back to home
           </Link>
         </div>
       </main>

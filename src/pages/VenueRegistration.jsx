@@ -3,8 +3,24 @@ import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import { Icon } from "../components/ui/Icon";
 import { DRAFT, PUBLISHED } from "../lib/listings";
+import RoomsEditor from "../components/stays/RoomsEditor";
+import { PinPicker } from "../components/map/MapView";
+import { validPoint } from "../lib/geo";
+import {
+  AMENITIES,
+  EVENT_VENUE_TYPES,
+  LISTING_KINDS,
+  STAY_TYPES,
+  newRoom,
+  staySummary,
+  validateRooms,
+} from "../lib/stays";
 
 const MAX_GALLERY_IMAGES = 8;
+
+function makeId(prefix) {
+  return `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+}
 
 // Original file limit before compression.
 const MAX_IMAGE_SIZE_MB = 10;
@@ -37,14 +53,29 @@ export default function VenueRegistration() {
         : currentUser?.firstName || "",
     email: currentUser?.email || "",
     phone: currentUser?.phone || "",
+    listingKind: "event",
     venueType: "",
     location: "",
+    checkInTime: "14:00",
+    checkOutTime: "11:00",
     capacity: "",
     price: "",
     description: "",
   });
 
   const [galleryImages, setGalleryImages] = useState([]);
+  const [rooms, setRooms] = useState(() => [newRoom("double")]);
+  const [amenities, setAmenities] = useState([]);
+  const [pin, setPin] = useState(null);
+  const isStayListing = formData.listingKind === "stay";
+
+  const chooseKind = (kind) => {
+    setFormData((previous) => ({ ...previous, listingKind: kind, venueType: "" }));
+    setError("");
+  };
+
+  const toggleAmenity = (name) =>
+    setAmenities((current) => (current.includes(name) ? current.filter((item) => item !== name) : [...current, name]));
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
   const [imageError, setImageError] = useState("");
@@ -230,9 +261,7 @@ export default function VenueRegistration() {
         const compressed = await compressImage(file);
 
         convertedImages.push({
-          id: `image_${Date.now()}_${Math.random()
-            .toString(36)
-            .substring(2, 8)}`,
+          id: makeId("image"),
 
           name: file.name,
 
@@ -363,9 +392,20 @@ export default function VenueRegistration() {
       return;
     }
 
+    let stayRooms = [];
+    if (isStayListing) {
+      const checked = validateRooms(rooms);
+      if (checked.error) {
+        setError(checked.error);
+        return;
+      }
+      stayRooms = checked.rooms;
+    }
+
     if (
-      !formData.capacity ||
-      Number(formData.capacity) <= 0
+      !isStayListing &&
+      (!formData.capacity ||
+      Number(formData.capacity) <= 0)
     ) {
       setError(
         "Please enter a valid venue capacity."
@@ -374,8 +414,9 @@ export default function VenueRegistration() {
     }
 
     if (
-      formData.price === "" ||
-      Number(formData.price) < 0
+      !isStayListing &&
+      (formData.price === "" ||
+      Number(formData.price) < 0)
     ) {
       setError(
         "Please enter a valid starting price."
@@ -438,9 +479,7 @@ export default function VenueRegistration() {
       );
 
     const newVenue = {
-      id: `venue_${Date.now()}_${Math.random()
-        .toString(36)
-        .substring(2, 8)}`,
+      id: makeId("venue"),
 
       ownerId: currentUser.id,
 
@@ -465,17 +504,34 @@ export default function VenueRegistration() {
       venueType:
         formData.venueType,
 
+      listingKind: formData.listingKind,
+
+      pin: validPoint(pin?.lat, pin?.lng),
+
       location:
         formData.location.trim(),
 
-      capacity:
-        Number(formData.capacity),
+      capacity: isStayListing
+        ? staySummary(stayRooms).sleeps
+        : Number(formData.capacity),
 
-      price:
-        Number(formData.price),
+      price: isStayListing
+        ? staySummary(stayRooms).fromPrice
+        : Number(formData.price),
 
-      pricingType:
-        "Starting from",
+      pricingType: isStayListing
+        ? "Per night from"
+        : "Starting from",
+
+      ...(isStayListing
+        ? {
+            rooms: stayRooms,
+            totalRooms: staySummary(stayRooms).totalRooms,
+            amenities,
+            checkInTime: formData.checkInTime,
+            checkOutTime: formData.checkOutTime,
+          }
+        : {}),
 
       description:
         formData.description.trim(),
@@ -672,7 +728,7 @@ export default function VenueRegistration() {
                   to="/dashboard/venue"
                   className="rounded-xl bg-gold px-6 py-3 text-center font-semibold text-cream transition hover:bg-gold-dim"
                 >
-                  Go to Venue Dashboard
+                  Go to my listings
                 </Link>
 
                 <Link
@@ -700,7 +756,7 @@ export default function VenueRegistration() {
               to="/dashboard/venue"
               className="transition hover:text-gold"
             >
-              Venue Dashboard
+              My listings
             </Link>
 
             <span>/</span>
@@ -759,144 +815,176 @@ export default function VenueRegistration() {
                   </div>
                 </div>
 
-                <div className="mt-7 grid gap-5 md:grid-cols-2">
-                  <div className="md:col-span-2">
-                    <label className="mb-2 block text-sm font-semibold text-mist">
-                      Venue / Business Name *
-                    </label>
+                <fieldset className="mt-6">
+                  <legend className="mb-2 text-sm font-semibold text-mist">
+                    What are you listing? *
+                  </legend>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {Object.entries(LISTING_KINDS).map(([kind, info]) => (
+                      <label
+                        key={kind}
+                        className={`cursor-pointer rounded-xl border p-4 transition ${
+                          formData.listingKind === kind
+                            ? "border-gold bg-gold/10"
+                            : "border-line-bright bg-raised hover:border-gold/40"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="listingKind"
+                          value={kind}
+                          checked={formData.listingKind === kind}
+                          onChange={() => chooseKind(kind)}
+                          className="sr-only"
+                        />
+                        <span className="block font-semibold text-cream">{info.label}</span>
+                        <span className="mt-1 block text-sm leading-5 text-mist">{info.hint}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
 
+                <div className="mt-6 grid gap-5 md:grid-cols-2">
+                  <div className="md:col-span-2">
+                    <label htmlFor="businessName" className="mb-2 block text-sm font-semibold text-mist">
+                      {isStayListing ? "Hotel / guest house name *" : "Venue / business name *"}
+                    </label>
                     <input
+                      id="businessName"
                       type="text"
                       name="businessName"
-                      value={
-                        formData.businessName
-                      }
+                      value={formData.businessName}
                       onChange={handleChange}
-                      placeholder="e.g. Royal Gardens Event Centre"
-                      className="w-full rounded-xl border border-line-bright bg-raised px-4 py-3.5 text-sm text-cream outline-none transition placeholder:text-fog focus:border-gold focus:ring-4 focus:ring-gold/20"
+                      placeholder={isStayListing ? "e.g. Palm Court Guest House" : "e.g. Royal Gardens Event Centre"}
+                      className="w-full rounded-xl border border-line-bright bg-raised px-4 py-3 text-sm text-cream outline-none transition placeholder:text-fog focus:border-gold focus:ring-4 focus:ring-gold/20"
                     />
                   </div>
 
                   <div>
-                    <label className="mb-2 block text-sm font-semibold text-mist">
-                      Venue Type *
+                    <label htmlFor="venueType" className="mb-2 block text-sm font-semibold text-mist">
+                      {isStayListing ? "Type of property *" : "Venue type *"}
                     </label>
-
                     <select
+                      id="venueType"
                       name="venueType"
-                      value={
-                        formData.venueType
-                      }
+                      value={formData.venueType}
                       onChange={handleChange}
-                      className="w-full rounded-xl border border-line-bright bg-raised px-4 py-3.5 text-sm text-cream outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/20"
+                      className="w-full rounded-xl border border-line-bright bg-raised px-4 py-3 text-sm text-cream outline-none transition placeholder:text-fog focus:border-gold focus:ring-4 focus:ring-gold/20"
                     >
-                      <option value="">
-                        Select venue type
-                      </option>
-
-                      <option value="Event Hall">
-                        Event Hall
-                      </option>
-
-                      <option value="Wedding Venue">
-                        Wedding Venue
-                      </option>
-
-                      <option value="Conference Centre">
-                        Conference Centre
-                      </option>
-
-                      <option value="Outdoor Venue">
-                        Outdoor Venue
-                      </option>
-
-                      <option value="Garden">
-                        Garden
-                      </option>
-
-                      <option value="Beach Venue">
-                        Beach Venue
-                      </option>
-
-                      <option value="Hotel">
-                        Hotel
-                      </option>
-
-                      <option value="Restaurant">
-                        Restaurant
-                      </option>
-
-                      <option value="Church">
-                        Church
-                      </option>
-
-                      <option value="Community Centre">
-                        Community Centre
-                      </option>
-
-                      <option value="Other">
-                        Other
-                      </option>
+                      <option value="">Choose one</option>
+                      {(isStayListing ? STAY_TYPES : EVENT_VENUE_TYPES).map((type) => (
+                        <option key={type} value={type}>
+                          {type}
+                        </option>
+                      ))}
                     </select>
                   </div>
 
                   <div>
-                    <label className="mb-2 block text-sm font-semibold text-mist">
+                    <label htmlFor="location" className="mb-2 block text-sm font-semibold text-mist">
                       Location *
                     </label>
-
                     <input
+                      id="location"
                       type="text"
                       name="location"
-                      value={
-                        formData.location
-                      }
+                      value={formData.location}
                       onChange={handleChange}
-                      placeholder="e.g. Kumasi, Ashanti Region"
-                      className="w-full rounded-xl border border-line-bright bg-raised px-4 py-3.5 text-sm text-cream outline-none transition placeholder:text-fog focus:border-gold focus:ring-4 focus:ring-gold/20"
+                      placeholder="e.g. East Legon, Accra"
+                      className="w-full rounded-xl border border-line-bright bg-raised px-4 py-3 text-sm text-cream outline-none transition placeholder:text-fog focus:border-gold focus:ring-4 focus:ring-gold/20"
                     />
                   </div>
 
-                  <div>
-                    <label className="mb-2 block text-sm font-semibold text-mist">
-                      Maximum Capacity *
-                    </label>
-
-                    <input
-                      type="number"
-                      name="capacity"
-                      min="1"
-                      value={
-                        formData.capacity
-                      }
-                      onChange={handleChange}
-                      placeholder="e.g. 500"
-                      className="w-full rounded-xl border border-line-bright bg-raised px-4 py-3.5 text-sm text-cream outline-none transition placeholder:text-fog focus:border-gold focus:ring-4 focus:ring-gold/20"
-                    />
+                  <div className="md:col-span-2">
+                    <p className="mb-2 text-sm font-semibold text-mist">Exact spot on the map</p>
+                    <PinPicker location={formData.location} pin={pin} onChange={setPin} />
                   </div>
 
-                  <div>
-                    <label className="mb-2 block text-sm font-semibold text-mist">
-                      Starting Price (GH₵) *
-                    </label>
+                  {isStayListing ? (
+                    <>
+                      <div className="md:col-span-2">
+                        <p className="mb-2 text-sm font-semibold text-mist">Rooms *</p>
+                        <RoomsEditor rooms={rooms} onChange={setRooms} />
+                      </div>
 
-                    <input
-                      type="number"
-                      name="price"
-                      min="0"
-                      value={formData.price}
-                      onChange={handleChange}
-                      placeholder="e.g. 5000"
-                      className="w-full rounded-xl border border-line-bright bg-raised px-4 py-3.5 text-sm text-cream outline-none transition placeholder:text-fog focus:border-gold focus:ring-4 focus:ring-gold/20"
-                    />
+                      <div>
+                        <label htmlFor="checkInTime" className="mb-2 block text-sm font-semibold text-mist">
+                          Check-in from
+                        </label>
+                        <input id="checkInTime" type="time" name="checkInTime" value={formData.checkInTime} onChange={handleChange} className="w-full rounded-xl border border-line-bright bg-raised px-4 py-3 text-sm text-cream outline-none transition placeholder:text-fog focus:border-gold focus:ring-4 focus:ring-gold/20" />
+                      </div>
 
-                    <p className="mt-2 text-xs text-mist">
-                      This is a starting price. The
-                      final price can be agreed after
-                      reviewing the organizer's
-                      requirements.
-                    </p>
-                  </div>
+                      <div>
+                        <label htmlFor="checkOutTime" className="mb-2 block text-sm font-semibold text-mist">
+                          Check-out by
+                        </label>
+                        <input id="checkOutTime" type="time" name="checkOutTime" value={formData.checkOutTime} onChange={handleChange} className="w-full rounded-xl border border-line-bright bg-raised px-4 py-3 text-sm text-cream outline-none transition placeholder:text-fog focus:border-gold focus:ring-4 focus:ring-gold/20" />
+                      </div>
+
+                      <fieldset className="md:col-span-2">
+                        <legend className="mb-2 text-sm font-semibold text-mist">What guests get</legend>
+                        <div className="flex flex-wrap gap-2">
+                          {AMENITIES.map((name) => (
+                            <label
+                              key={name}
+                              className={`cursor-pointer rounded-full border px-3 py-1.5 text-sm transition ${
+                                amenities.includes(name)
+                                  ? "border-gold bg-gold/10 text-cream"
+                                  : "border-line-bright text-mist hover:border-gold/40"
+                              }`}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={amenities.includes(name)}
+                                onChange={() => toggleAmenity(name)}
+                                className="sr-only"
+                              />
+                              {name}
+                            </label>
+                          ))}
+                        </div>
+                      </fieldset>
+                    </>
+                  ) : (
+                    <>
+                      <div>
+                        <label htmlFor="capacity" className="mb-2 block text-sm font-semibold text-mist">
+                          Maximum guests *
+                        </label>
+                        <input
+                          id="capacity"
+                          type="number"
+                          name="capacity"
+                          min="1"
+                          inputMode="numeric"
+                          value={formData.capacity}
+                          onChange={handleChange}
+                          placeholder="e.g. 500"
+                          className="w-full rounded-xl border border-line-bright bg-raised px-4 py-3 text-sm text-cream outline-none transition placeholder:text-fog focus:border-gold focus:ring-4 focus:ring-gold/20"
+                        />
+                      </div>
+
+                      <div>
+                        <label htmlFor="price" className="mb-2 block text-sm font-semibold text-mist">
+                          Starting price (GH₵) *
+                        </label>
+                        <input
+                          id="price"
+                          type="number"
+                          name="price"
+                          min="0"
+                          inputMode="numeric"
+                          value={formData.price}
+                          onChange={handleChange}
+                          placeholder="e.g. 5000"
+                          className="w-full rounded-xl border border-line-bright bg-raised px-4 py-3 text-sm text-cream outline-none transition placeholder:text-fog focus:border-gold focus:ring-4 focus:ring-gold/20"
+                        />
+                        <p className="mt-2 text-xs text-mist">
+                          The final price is agreed with each organizer.
+                        </p>
+                      </div>
+                    </>
+                  )}
                 </div>
               </section>
 
@@ -1068,7 +1156,7 @@ export default function VenueRegistration() {
                   )}
                 </div>
 
-                <div className="mt-5 rounded-xl bg-gold/10 px-4 py-3 text-xs leading-5 text-raised">
+                <div className="mt-5 rounded-xl border border-gold/30 bg-gold/10 px-4 py-3 text-sm leading-6 text-cream">
                   <strong>
                     Photo tip:
                   </strong>{" "}
@@ -1377,21 +1465,20 @@ export default function VenueRegistration() {
 
                   <ChecklistItem
                     done={
-                      Boolean(
-                        formData.capacity
-                      ) &&
-                      Number(
-                        formData.capacity
-                      ) > 0
+                      isStayListing
+                        ? rooms.length > 0
+                        : Boolean(formData.capacity) && Number(formData.capacity) > 0
                     }
-                    label="Venue capacity"
+                    label={isStayListing ? "Rooms" : "Venue capacity"}
                   />
 
                   <ChecklistItem
                     done={
-                      formData.price !== ""
+                      isStayListing
+                        ? rooms.every((room) => Number(room.pricePerNight) > 0)
+                        : formData.price !== ""
                     }
-                    label="Starting price"
+                    label={isStayListing ? "Nightly prices" : "Starting price"}
                   />
 
                   <ChecklistItem

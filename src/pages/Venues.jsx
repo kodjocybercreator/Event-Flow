@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import DiscoverTabs from "../components/discover/DiscoverTabs";
+import MapToggle from "../components/discover/MapToggle";
 import { Icon } from "../components/ui/Icon";
 import { isVenueVisible } from "../lib/listings";
 import { createAccessChecker } from "../lib/access";
@@ -364,13 +366,10 @@ export default function Venues() {
 
           <div className="relative mx-auto max-w-7xl px-5 pb-24 pt-12 sm:px-6 sm:pt-16 lg:px-8 lg:pb-28">
             <div className="max-w-3xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-line bg-raised/5 px-3.5 py-2 text-xs font-semibold text-gold backdrop-blur">
-                <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-                EventFlow Venues
-              </div>
+              <DiscoverTabs />
 
               <h1 className="mt-6 text-4xl font-bold leading-tight tracking-tight text-cream sm:text-5xl lg:text-6xl">
-                Find a venue that fits your event.
+                Venues and places to stay.
               </h1>
 
               <p className="mt-5 max-w-2xl text-sm leading-7 text-mist sm:text-base">
@@ -625,6 +624,15 @@ export default function Venues() {
               )}
             </div>
           )}
+
+          <MapToggle
+            items={filteredVenues.map((venue) => ({
+              name: venue.businessName || venue.name || "Venue",
+              location: venue.location,
+              pin: venue.pin,
+              href: `/venues/${venue.id}`,
+            }))}
+          />
 
           {/* Venue cards */}
           {filteredVenues.length > 0 ? (

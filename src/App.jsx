@@ -43,14 +43,17 @@ function ScrollManager() {
   const { pathname, hash } = useLocation();
 
   useEffect(() => {
-    if (hash) {
-      const target = document.getElementById(hash.slice(1));
-      if (target) {
-        target.scrollIntoView({ behavior: "smooth" });
-        return;
-      }
-    }
     window.scrollTo(0, 0);
+    if (!hash) return undefined;
+    // Pages load lazily, so wait briefly for the section to exist.
+    let tries = 0;
+    const timer = window.setInterval(() => {
+      const target = document.getElementById(hash.slice(1));
+      tries += 1;
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (target || tries > 20) window.clearInterval(timer);
+    }, 100);
+    return () => window.clearInterval(timer);
   }, [pathname, hash]);
 
   return null;
@@ -84,7 +87,8 @@ export default function App() {
           {/* Public website */}
           <Route path="/" element={<Home />} />
           <Route path="/discover" element={<Discover />} />
-          <Route path="/venues" element={<Venues />} />
+          <Route path="/discover/venues" element={<Venues />} />
+          <Route path="/venues" element={<Navigate to="/discover/venues" replace />} />
           <Route path="/venues/:id" element={<VenueDetails />} />
           <Route path="/vendor/:id" element={<VendorProfile />} />
           <Route path="/listing/:id" element={<ListingDetails />} />

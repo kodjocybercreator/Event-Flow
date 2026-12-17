@@ -1,6 +1,9 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
+import { checkStayRequest, isStay, staySummary } from "../lib/stays";
+import { StayRequestFields, StayRooms } from "../components/stays/StayDetails";
 import Navbar from "../components/Navbar";
+import { PlaceMap } from "../components/map/MapView";
 import { Icon } from "../components/ui/Icon";
 import { isVenueVisible } from "../lib/listings";
 
@@ -135,6 +138,10 @@ export default function VenueDetails() {
     eventTime: "",
     guestCount: "",
     message: "",
+    checkIn: "",
+    checkOut: "",
+    roomId: "",
+    roomCount: "1",
   });
 
   /*
@@ -215,6 +222,9 @@ export default function VenueDetails() {
   const venueCapacity = Number(venue?.capacity || 0);
 
   const venuePrice = Number(venue?.price || 0);
+
+  const stay = isStay(venue);
+  const stayRooms = staySummary(venue?.rooms);
 
   const venueImages = useMemo(
     () => getVenueImages(venue),
@@ -503,18 +513,36 @@ export default function VenueDetails() {
       return;
     }
 
-    if (
-      !formData.eventName.trim() ||
-      !formData.eventType ||
-      !formData.eventDate ||
-      !formData.eventTime ||
-      !formData.guestCount
-    ) {
-      setError("Please complete all required fields.");
-      return;
+    let request;
+
+    if (stay) {
+      const checked = checkStayRequest(formData, venue);
+      if (checked.error) {
+        setError(checked.error);
+        return;
+      }
+      request = checked.request;
+    } else {
+      if (
+        !formData.eventName.trim() ||
+        !formData.eventType ||
+        !formData.eventDate ||
+        !formData.eventTime ||
+        !formData.guestCount
+      ) {
+        setError("Please complete all required fields.");
+        return;
+      }
+      request = {
+        eventName: formData.eventName.trim(),
+        eventType: formData.eventType,
+        eventDate: formData.eventDate,
+        eventTime: formData.eventTime,
+        guestCount: Number(formData.guestCount),
+      };
     }
 
-    const guestCount = Number(formData.guestCount);
+    const guestCount = request.guestCount;
 
     if (guestCount <= 0) {
       setError("Guest count must be greater than zero.");
@@ -522,6 +550,7 @@ export default function VenueDetails() {
     }
 
     if (
+      !stay &&
       venueCapacity &&
       guestCount > venueCapacity
     ) {
@@ -583,15 +612,16 @@ export default function VenueDetails() {
         serviceId: `venue_${venue.id}`,
         serviceName: venueName,
         serviceCategory: venueType,
-        price: venuePrice,
-        pricingType: "Starting from",
+        price: request.price ?? venuePrice,
+        pricingType: request.pricingType || "Starting from",
 
         /* Event */
-        eventName: formData.eventName.trim(),
-        eventType: formData.eventType,
-        eventDate: formData.eventDate,
-        eventTime: formData.eventTime,
+        eventName: request.eventName,
+        eventType: request.eventType,
+        eventDate: request.eventDate,
+        eventTime: request.eventTime,
         guestCount,
+        ...(request.stay || {}),
         location: venueLocation,
         message: formData.message.trim(),
 
@@ -806,7 +836,7 @@ export default function VenueDetails() {
             </p>
 
             <Link
-              to="/venues"
+              to="/discover/venues"
               className="mt-7 inline-flex items-center justify-center rounded-xl bg-gold px-6 py-3 text-sm font-bold text-cream transition hover:bg-gold-dim"
             >
               <Icon name="arrow-left" /> Browse venues
@@ -828,7 +858,7 @@ export default function VenueDetails() {
 
         <div className="flex items-center gap-2 text-sm">
           <Link
-            to="/venues"
+            to="/discover/venues"
             className="font-semibold text-mist transition hover:text-gold"
           >
             Venues
@@ -901,7 +931,7 @@ export default function VenueDetails() {
 
             <div className="absolute left-5 top-5 z-30 sm:left-7 sm:top-7">
               <Link
-                to="/venues"
+                to="/discover/venues"
                 className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-paper/25 px-4 py-2.5 text-sm font-semibold text-cream backdrop-blur-xl transition hover:bg-paper/40"
               >
                 <Icon name="arrow-left" /> Venues
@@ -1012,7 +1042,7 @@ export default function VenueDetails() {
 
               <div className="shrink-0 rounded-2xl border border-gold/20 bg-gold/10 px-5 py-4 lg:min-w-[220px]">
                 <p className="text-xs font-bold text-mist">
-                  Starting from
+                  {stay ? "Per night from" : "Starting from"}
                 </p>
 
                 <p className="mt-1 text-2xl font-bold text-cream">
@@ -1038,11 +1068,13 @@ export default function VenueDetails() {
 
               <VenueInfoCard
                 icon="users"
-                label="Capacity"
+                label={stay ? "Rooms" : "Capacity"}
                 value={
-                  venueCapacity > 0
-                    ? `${venueCapacity.toLocaleString()} guests`
-                    : "Not specified"
+                  stay
+                    ? `${stayRooms.totalRooms} rooms, sleeps ${stayRooms.sleeps}`
+                    : venueCapacity > 0
+                      ? `${venueCapacity.toLocaleString()} guests`
+                      : "Not specified"
                 }
               />
 
@@ -1157,6 +1189,17 @@ export default function VenueDetails() {
               </p>
             </section>
 
+            {stay && <StayRooms venue={venue} />}
+
+            <section className="rounded-2xl border border-line bg-raised p-5 shadow-sm sm:p-8">
+              <h2 className="text-lg font-bold text-cream sm:text-xl">Where it is</h2>
+              <p className="mt-1 text-sm text-mist">{venueLocation}</p>
+              <div className="mt-4">
+                <PlaceMap location={venueLocation} pin={venue.pin} title={venueName} />
+              </div>
+            </section>
+
+
             {/* VENUE HIGHLIGHTS */}
 
             <section className="rounded-2xl border border-line bg-raised p-6 shadow-sm sm:p-8">
@@ -1264,9 +1307,9 @@ export default function VenueDetails() {
                   </h2>
 
                   <p className="mt-2 max-w-2xl text-sm leading-6 text-mist">
-                    Tell the venue owner about your event. They can
-                    review your requirements and respond with a
-                    quotation.
+                    {stay
+                      ? "Choose your dates and rooms. The owner confirms availability and the final price."
+                      : "Tell the venue owner about your event. They can review your requirements and respond with a quotation."}
                   </p>
                 </div>
 
@@ -1282,6 +1325,10 @@ export default function VenueDetails() {
                   )}
 
                   <div className="grid gap-5 sm:grid-cols-2">
+                    {stay ? (
+                      <StayRequestFields venue={venue} formData={formData} onChange={handleChange} />
+                    ) : (
+                    <>
                     <Field
                       label="Event name"
                       required
@@ -1384,6 +1431,9 @@ export default function VenueDetails() {
                       />
                     </Field>
 
+                    </>
+                    )}
+
                     <div className="sm:col-span-2">
                       <Field label="Message to venue owner">
                         <textarea
@@ -1411,7 +1461,7 @@ export default function VenueDetails() {
                         </>
                       ) : (
                         <>
-                          Send venue request
+                          {stay ? "Send stay request" : "Send venue request"}
                           <span><Icon name="arrow-right" /></span>
                         </>
                       )}
@@ -1459,7 +1509,7 @@ export default function VenueDetails() {
                     onClick={handleRequestVenue}
                     className="shrink-0 rounded-xl bg-gold px-6 py-3.5 text-sm font-bold text-cream shadow-sm transition hover:bg-gold-dim"
                   >
-                    Request this venue <Icon name="arrow-right" />
+                    {stay ? "Check availability" : "Request this venue"} <Icon name="arrow-right" />
                   </button>
                 </div>
               </section>
@@ -1476,7 +1526,7 @@ export default function VenueDetails() {
             <section className="sticky top-24 overflow-hidden rounded-2xl border border-line bg-raised shadow-sm">
               <div className="bg-surface p-6 text-cream">
                 <p className="text-xs font-bold text-gold">
-                  Reserve your date
+                  {stay ? "Book a stay" : "Reserve your date"}
                 </p>
 
                 <h2 className="mt-2 text-2xl font-bold">
@@ -1493,7 +1543,7 @@ export default function VenueDetails() {
                 <div className="flex items-end justify-between border-b border-line pb-5">
                   <div>
                     <p className="text-xs font-medium text-fog">
-                      Starting from
+                      {stay ? "Per night from" : "Starting from"}
                     </p>
 
                     <p className="mt-1 text-2xl font-bold text-cream">
@@ -1513,7 +1563,7 @@ export default function VenueDetails() {
                   onClick={handleRequestVenue}
                   className="mt-5 w-full rounded-xl bg-gold px-5 py-3.5 text-sm font-bold text-cream transition hover:bg-gold-dim"
                 >
-                  Request this venue <Icon name="arrow-right" />
+                  {stay ? "Check availability" : "Request this venue"} <Icon name="arrow-right" />
                 </button>
 
                 <button
@@ -1651,7 +1701,7 @@ export default function VenueDetails() {
               </p>
 
               <Link
-                to="/venues"
+                to="/discover/venues"
                 className="mt-5 inline-flex w-full items-center justify-center rounded-xl bg-raised px-5 py-3 text-sm font-bold text-cream transition hover:bg-surface"
               >
                 Browse venues <Icon name="arrow-right" />

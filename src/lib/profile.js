@@ -4,6 +4,8 @@
  * /account/profile.
  */
 
+import { validPoint } from "./geo";
+
 const ACCOUNTS_KEY = "eventflowAccounts";
 const USER_KEY = "eventflowUser";
 
@@ -74,6 +76,7 @@ export function validateProfile(input, role) {
     location: text(input.location, 80),
     bio: text(input.bio, 800),
     instagram: text(input.instagram, 60).replace(/^@/, ""),
+    pin: validPoint(input.pin?.lat, input.pin?.lng),
   };
   const errors = {};
 

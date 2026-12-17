@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import { displayNameFor } from "../lib/navigation";
 import ProfileNudge from "../components/ProfileNudge";
 import CommissionPanel from "../components/billing/CommissionPanel";
 import { sendExternalNotification, withDelivery } from "../lib/notifications";
@@ -956,21 +957,6 @@ export default function VenueDashboard() {
   }
 
   /* ============================================================
-     LOGOUT
-  ============================================================ */
-
-  function handleLogout() {
-    localStorage.removeItem("eventflowLoggedIn");
-    localStorage.removeItem("eventflowUser");
-
-    window.dispatchEvent(
-      new Event("eventflow-auth-changed")
-    );
-
-    navigate("/login");
-  }
-
-  /* ============================================================
      STATUS DISPLAY
   ============================================================ */
 
@@ -1210,11 +1196,11 @@ export default function VenueDashboard() {
           <div>
             <div className="mb-2 flex items-center gap-2 text-sm font-medium text-gold-dim">
               <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              Venue partner portal
+              Welcome back, {user?.firstName || "there"}
             </div>
 
-            <h1 className="text-3xl font-bold tracking-tight text-cream sm:text-4xl">
-              Venue Dashboard
+            <h1 className="text-2xl font-bold tracking-tight text-cream sm:text-4xl">
+              {displayNameFor(user)}
             </h1>
 
             <p className="mt-2 max-w-2xl text-sm leading-6 text-mist sm:text-base">
@@ -1228,16 +1214,8 @@ export default function VenueDashboard() {
               to="/venue-registration"
               className="inline-flex items-center justify-center rounded-xl border border-line bg-raised px-4 py-3 text-sm font-semibold text-mist shadow-sm transition hover:bg-surface"
             >
-              Manage venue
+              Add a listing
             </Link>
-
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="rounded-xl border border-line bg-raised px-4 py-3 text-sm font-semibold text-mist transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
-            >
-              Sign out
-            </button>
           </div>
         </div>
 
@@ -1557,7 +1535,7 @@ export default function VenueDashboard() {
         ===================================================== */}
 
         {activeTab === "bookings" && (
-          <section className="rounded-2xl border border-line bg-raised p-5 shadow-sm sm:p-6">
+          <section id="venue-bookings" className="scroll-mt-24 rounded-2xl border border-line bg-raised p-5 shadow-sm sm:p-6">
             <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
               <div>
                 <h2 className="text-xl font-bold text-cream">
@@ -1768,11 +1746,11 @@ export default function VenueDashboard() {
         ===================================================== */}
 
         {activeTab === "venues" && (
-          <section>
+          <section id="venue-listings" className="scroll-mt-24">
             <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div>
                 <h2 className="text-xl font-bold text-cream">
-                  My registered venues
+                  My listings
                 </h2>
                 <p className="mt-1 text-sm text-mist">
                   Review the venues associated with your account.

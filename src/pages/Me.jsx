@@ -228,14 +228,6 @@ export default function Me() {
     }
   }
 
-  function handleLogout() {
-    localStorage.removeItem("eventflowUser");
-    localStorage.removeItem("eventflowLoggedIn");
-
-    window.dispatchEvent(new Event("eventflow-auth-changed"));
-    navigate("/");
-  }
-
   if (!user) return null;
 
   const fullName =
@@ -595,7 +587,7 @@ export default function Me() {
                       className="group flex items-center justify-between rounded-xl border border-line p-3.5 transition hover:border-violet-100 hover:bg-violet-50/70"
                     >
                       <span className="text-sm font-semibold text-mist">
-                        Vendor Dashboard
+                        Home
                       </span>
                       <span><Icon name="arrow-right" /></span>
                     </Link>
@@ -619,49 +611,17 @@ export default function Me() {
                       className="group flex items-center justify-between rounded-xl border border-line p-3.5 transition hover:border-violet-100 hover:bg-violet-50/70"
                     >
                       <span className="text-sm font-semibold text-mist">
-                        Venue Dashboard
+                        Home
                       </span>
                       <span><Icon name="arrow-right" /></span>
                     </Link>
 
-                    <Link
-                      to="/venues"
-                      className="group flex items-center justify-between rounded-xl border border-line p-3.5 transition hover:border-violet-100 hover:bg-violet-50/70"
-                    >
-                      <span className="text-sm font-semibold text-mist">
-                        Explore Venues
-                      </span>
-                      <span><Icon name="arrow-right" /></span>
-                    </Link>
+
                   </>
                 )}
               </div>
             </section>
 
-            {/* SECURITY / LOGOUT */}
-            <section className="rounded-2xl border border-rose/20 bg-raised p-6 shadow-sm">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose/10 text-lg">
-                  <Icon name="logout" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-cream">
-                    Sign Out
-                  </h3>
-                  <p className="mt-1 text-xs leading-5 text-mist">
-                    End your current session on this device.
-                  </p>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="mt-5 w-full rounded-xl border border-rose/20 px-4 py-3 text-sm font-bold text-rose transition hover:border-rose/30 hover:bg-rose/10"
-              >
-                Log Out of EventFlow
-              </button>
-            </section>
           </aside>
         </div>
 

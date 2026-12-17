@@ -311,7 +311,7 @@ export default function Home() {
                   </li>
                 ))}
                 <li className="py-6 sm:col-span-2">
-                  <Link to="/venues" className="inline-flex items-center gap-2 font-semibold text-gold-dim hover:text-gold">
+                  <Link to="/discover/venues" className="inline-flex items-center gap-2 font-semibold text-gold-dim hover:text-gold">
                     Looking for a venue instead? Browse venues <Icon name="arrow-right" />
                   </Link>
                 </li>
