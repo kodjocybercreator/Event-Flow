@@ -654,7 +654,7 @@ export default function BookingRequest() {
       <div className="min-h-screen bg-surface">
         <Navbar />
         <main className="flex min-h-[70vh] items-center justify-center px-4">
-          <div className="w-full max-w-md rounded-3xl border border-line bg-raised p-8 text-center shadow-sm">
+          <div className="w-full max-w-md rounded-2xl border border-line bg-raised p-8 text-center shadow-sm">
             <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-gold/20 border-t-indigo-600" />
             <h1 className="mt-5 text-xl font-bold text-cream">
               Preparing your booking
@@ -677,7 +677,7 @@ export default function BookingRequest() {
       <div className="min-h-screen bg-surface">
         <Navbar />
         <main className="mx-auto flex max-w-3xl items-center justify-center px-4 py-20">
-          <div className="w-full rounded-3xl border border-line bg-raised p-8 text-center shadow-sm sm:p-12">
+          <div className="w-full rounded-2xl border border-line bg-raised p-8 text-center shadow-sm sm:p-12">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-50 text-3xl">
               !
             </div>
@@ -730,7 +730,7 @@ export default function BookingRequest() {
           </Link>
 
           <div className="mt-5">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">
+            <p className="text-xs font-bold text-gold">
               EventFlow bookings
             </p>
             <h1 className="mt-2 text-3xl font-bold tracking-tight text-cream sm:text-4xl">
@@ -745,7 +745,7 @@ export default function BookingRequest() {
 
         <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_340px]">
           {/* BOOKING FORM */}
-          <section className="rounded-3xl border border-line bg-raised p-5 shadow-sm sm:p-8">
+          <section className="rounded-2xl border border-line bg-raised p-5 shadow-sm sm:p-8">
             {!vendorApproved && (
               <div className="mb-6 rounded-2xl border border-amber/20 bg-amber/10 p-4 text-sm leading-6 text-amber-800">
                 This provider has not yet been approved by EventFlow, so a
@@ -1029,23 +1029,23 @@ export default function BookingRequest() {
 
           {/* PROVIDER SUMMARY */}
           <aside className="space-y-5">
-            <div className="overflow-hidden rounded-3xl border border-line bg-raised shadow-sm">
-              <div className="bg-gradient-to-br from-indigo-700 to-violet-700 p-6 text-cream">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-cream">
+            <div className="overflow-hidden rounded-2xl border border-line bg-raised shadow-sm">
+              <div className="bg-ink p-6 text-raised">
+                <p className="text-xs font-semibold text-raised/70">
                   Your selected provider
                 </p>
                 <div className="mt-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/20 bg-raised/15 text-3xl">
                   <Icon name={vendor.icon} />
                 </div>
                 <h2 className="mt-4 text-xl font-bold">{vendor.name}</h2>
-                <p className="mt-1 text-sm text-cream">
+                <p className="mt-1 text-sm text-raised/80">
                   {vendor.specialization}
                 </p>
               </div>
 
               <div className="space-y-4 p-6">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-fog">
+                  <p className="text-xs font-semibold text-fog">
                     Location
                   </p>
                   <p className="mt-1 text-sm font-medium text-cream">
@@ -1055,7 +1055,7 @@ export default function BookingRequest() {
 
                 {vendor.phone && (
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-fog">
+                    <p className="text-xs font-semibold text-fog">
                       Contact
                     </p>
                     <p className="mt-1 text-sm font-medium text-cream">
@@ -1065,7 +1065,7 @@ export default function BookingRequest() {
                 )}
 
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-fog">
+                  <p className="text-xs font-semibold text-fog">
                     Services available
                   </p>
                   <p className="mt-1 text-sm font-medium text-cream">
@@ -1083,7 +1083,7 @@ export default function BookingRequest() {
               </div>
             </div>
 
-            <div className="rounded-3xl border border-gold/20 bg-gold/10/70 p-5">
+            <div className="rounded-2xl border border-gold/20 bg-gold/10/70 p-5">
               <div className="flex items-start gap-3">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-raised text-lg shadow-sm">
                   <Icon name="check" />

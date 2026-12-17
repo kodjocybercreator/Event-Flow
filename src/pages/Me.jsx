@@ -138,7 +138,7 @@ function DetailItem({ icon, label, value }) {
       </div>
 
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-semibold uppercase tracking-wider text-fog">
+        <p className="text-xs font-semibold text-fog">
           {label}
         </p>
         <p className="mt-1.5 break-words text-sm font-semibold text-cream">
@@ -271,7 +271,7 @@ export default function Me() {
               <span className="text-mist">My Profile</span>
             </div>
 
-            <h1 className="text-3xl font-extrabold tracking-tight text-cream sm:text-4xl">
+            <h1 className="text-3xl font-bold tracking-tight text-cream sm:text-4xl">
               My Profile
             </h1>
 
@@ -297,14 +297,14 @@ export default function Me() {
         </div>
 
         {/* PROFILE HERO */}
-        <section className="overflow-hidden rounded-3xl border border-line/80 bg-raised shadow-sm">
+        <section className="overflow-hidden rounded-2xl border border-line/80 bg-raised shadow-sm">
           <div className="relative h-36 overflow-hidden bg-gradient-to-r from-[#30205d] via-[#5835a0] to-[#7455cb] sm:h-44">
             <div className="absolute -right-12 -top-24 h-64 w-64 rounded-full border border-line" />
             <div className="absolute -right-1 -top-12 h-48 w-48 rounded-full border border-line" />
             <div className="absolute -bottom-20 left-1/3 h-52 w-52 rounded-full bg-raised/5" />
 
             <div className="absolute bottom-5 left-6 text-cream/80 sm:left-9">
-              <p className="text-[10px] font-bold uppercase tracking-[0.25em]">
+              <p className="text-xs font-bold">
                 EVENTFLOW ACCOUNT
               </p>
             </div>
@@ -319,10 +319,10 @@ export default function Me() {
                     <img
                       src={user.profileImage}
                       alt={`${fullName}'s profile`}
-                      className="h-28 w-28 rounded-3xl border-4 border-white bg-raised object-cover shadow-lg sm:h-32 sm:w-32"
+                      className="h-28 w-28 rounded-2xl border-4 border-white bg-raised object-cover shadow-lg sm:h-32 sm:w-32"
                     />
                   ) : (
-                    <div className="flex h-28 w-28 items-center justify-center rounded-3xl border-4 border-white bg-violet-100 text-3xl font-extrabold text-violet-800 shadow-lg sm:h-32 sm:w-32 sm:text-4xl">
+                    <div className="flex h-28 w-28 items-center justify-center rounded-2xl border-4 border-white bg-violet-100 text-3xl font-bold text-violet-800 shadow-lg sm:h-32 sm:w-32 sm:text-4xl">
                       {getInitials(user)}
                     </div>
                   )}
@@ -331,7 +331,7 @@ export default function Me() {
                 </div>
 
                 <div className="min-w-0 pb-1">
-                  <h2 className="break-words text-2xl font-extrabold tracking-tight text-cream sm:text-3xl">
+                  <h2 className="break-words text-2xl font-bold tracking-tight text-cream sm:text-3xl">
                     {fullName}
                   </h2>
 
@@ -420,10 +420,10 @@ export default function Me() {
         <div className="mt-7 grid grid-cols-1 items-start gap-7 lg:grid-cols-3">
 
           {/* PERSONAL DETAILS */}
-          <section className="overflow-hidden rounded-3xl border border-line/80 bg-raised shadow-sm lg:col-span-2">
+          <section className="overflow-hidden rounded-2xl border border-line/80 bg-raised shadow-sm lg:col-span-2">
             <div className="flex items-center justify-between border-b border-line px-5 py-5 sm:px-7">
               <div>
-                <h3 className="text-lg font-extrabold text-cream">
+                <h3 className="text-lg font-bold text-cream">
                   Personal Information
                 </h3>
                 <p className="mt-1 text-sm text-mist">
@@ -486,13 +486,13 @@ export default function Me() {
           <aside className="space-y-6">
 
             {/* ACCOUNT SUMMARY */}
-            <section className="rounded-3xl border border-line/80 bg-raised p-6 shadow-sm">
+            <section className="rounded-2xl border border-line/80 bg-raised p-6 shadow-sm">
               <div className="flex items-center gap-3">
                 <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-violet-50 text-xl">
                   <Icon name="sparkle" />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-cream">
+                  <h3 className="font-bold text-cream">
                     Account Overview
                   </h3>
                   <p className="text-xs text-mist">
@@ -538,8 +538,8 @@ export default function Me() {
             </section>
 
             {/* QUICK LINKS */}
-            <section className="rounded-3xl border border-line/80 bg-raised p-6 shadow-sm">
-              <h3 className="font-extrabold text-cream">
+            <section className="rounded-2xl border border-line/80 bg-raised p-6 shadow-sm">
+              <h3 className="font-bold text-cream">
                 Quick Access
               </h3>
 
@@ -637,13 +637,13 @@ export default function Me() {
             </section>
 
             {/* SECURITY / LOGOUT */}
-            <section className="rounded-3xl border border-rose/20 bg-raised p-6 shadow-sm">
+            <section className="rounded-2xl border border-rose/20 bg-raised p-6 shadow-sm">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose/10 text-lg">
                   <Icon name="logout" />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-cream">
+                  <h3 className="font-bold text-cream">
                     Sign Out
                   </h3>
                   <p className="mt-1 text-xs leading-5 text-mist">

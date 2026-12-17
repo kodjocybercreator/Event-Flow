@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import CommissionPanel from "../components/billing/CommissionPanel";
 
 const BOOKINGS_KEY = "eventflowBookings";
 const SERVICES_PREFIX = "eventflowServices_";
@@ -681,7 +682,7 @@ function VendorDashboard() {
 
         <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
           <div className="animate-pulse space-y-6">
-            <div className="h-48 rounded-3xl bg-raised" />
+            <div className="h-48 rounded-2xl bg-raised" />
 
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {[1, 2, 3, 4].map((item) => (
@@ -692,7 +693,7 @@ function VendorDashboard() {
               ))}
             </div>
 
-            <div className="h-96 rounded-3xl bg-raised" />
+            <div className="h-96 rounded-2xl bg-raised" />
           </div>
         </main>
       </div>
@@ -706,7 +707,7 @@ function VendorDashboard() {
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
 
         {/* HERO / BUSINESS HEADER */}
-        <section className="relative mb-6 overflow-hidden rounded-3xl bg-paper shadow-xl">
+        <section className="relative mb-6 overflow-hidden rounded-2xl bg-paper shadow-md">
           <div className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-gold/30 blur-3xl" />
           <div className="absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-violet-600/20 blur-3xl" />
 
@@ -714,23 +715,23 @@ function VendorDashboard() {
             <div className="flex flex-col gap-7 lg:flex-row lg:items-center lg:justify-between">
 
               <div className="flex items-start gap-4 sm:gap-5">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-raised text-base font-extrabold text-gold shadow-lg sm:h-16 sm:w-16 sm:text-lg">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-raised text-base font-bold text-gold shadow-lg sm:h-16 sm:w-16 sm:text-lg">
                   {getInitials(vendorName)}
                 </div>
 
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-gold/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-gold ring-1 ring-inset ring-indigo-400/20">
+                    <span className="rounded-full bg-gold/15 px-2.5 py-1 text-xs font-bold text-gold ring-1 ring-inset ring-indigo-400/20">
                       Vendor workspace
                     </span>
 
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-[10px] font-bold text-emerald-300 ring-1 ring-inset ring-emerald-400/20">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-bold text-emerald-300 ring-1 ring-inset ring-emerald-400/20">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                       Active
                     </span>
                   </div>
 
-                  <h1 className="mt-3 truncate text-2xl font-extrabold tracking-tight text-cream sm:text-3xl">
+                  <h1 className="mt-3 truncate text-2xl font-bold tracking-tight text-cream sm:text-3xl">
                     {vendorName}
                   </h1>
 
@@ -753,7 +754,7 @@ function VendorDashboard() {
 
                 <Link
                   to="/dashboard/vendor/bookings"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-gold px-4 py-2.5 text-sm font-bold text-cream shadow-lg shadow-charcoal/20 transition hover:bg-gold"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-gold px-4 py-2.5 text-sm font-bold text-cream shadow-sm transition hover:bg-gold"
                 >
                   View bookings
                   <Icon name="arrow" className="h-4 w-4" />
@@ -782,7 +783,7 @@ function VendorDashboard() {
               Active bookings
             </p>
 
-            <p className="mt-1 text-3xl font-extrabold tracking-tight text-cream">
+            <p className="mt-1 text-3xl font-bold tracking-tight text-cream">
               {stats.activeBookings}
             </p>
 
@@ -798,7 +799,7 @@ function VendorDashboard() {
               </div>
 
               {stats.pendingRequests > 0 && (
-                <span className="rounded-full bg-amber/10 px-2.5 py-1 text-[10px] font-bold text-amber">
+                <span className="rounded-full bg-amber/10 px-2.5 py-1 text-xs font-bold text-amber">
                   Action needed
                 </span>
               )}
@@ -808,7 +809,7 @@ function VendorDashboard() {
               New requests
             </p>
 
-            <p className="mt-1 text-3xl font-extrabold tracking-tight text-cream">
+            <p className="mt-1 text-3xl font-bold tracking-tight text-cream">
               {stats.pendingRequests}
             </p>
 
@@ -832,7 +833,7 @@ function VendorDashboard() {
               Counter offers
             </p>
 
-            <p className="mt-1 text-3xl font-extrabold tracking-tight text-cream">
+            <p className="mt-1 text-3xl font-bold tracking-tight text-cream">
               {stats.counterOffers}
             </p>
 
@@ -856,7 +857,7 @@ function VendorDashboard() {
               Confirmed bookings
             </p>
 
-            <p className="mt-1 text-3xl font-extrabold tracking-tight text-cream">
+            <p className="mt-1 text-3xl font-bold tracking-tight text-cream">
               {stats.confirmedBookings}
             </p>
 
@@ -866,12 +867,19 @@ function VendorDashboard() {
           </div>
         </section>
 
+        {/* COMMISSION */}
+        {user && (
+          <div className="mb-6">
+            <CommissionPanel user={user} />
+          </div>
+        )}
+
         {/* BOOKING SUMMARY */}
-        <section className="mb-6 rounded-3xl border border-line bg-raised shadow-sm">
+        <section className="mb-6 rounded-2xl border border-line bg-raised shadow-sm">
           <div className="border-b border-line px-5 py-5 sm:px-6">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="font-extrabold text-cream">
+                <h2 className="font-bold text-cream">
                   Booking overview
                 </h2>
 
@@ -888,11 +896,11 @@ function VendorDashboard() {
 
           <div className="grid divide-y divide-gray-100 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
             <div className="p-5 sm:p-6">
-              <p className="text-xs font-bold uppercase tracking-wide text-fog">
+              <p className="text-xs font-bold text-fog">
                 Confirmed value
               </p>
 
-              <p className="mt-2 text-2xl font-extrabold text-cream">
+              <p className="mt-2 text-2xl font-bold text-cream">
                 {money(stats.totalRevenue)}
               </p>
 
@@ -902,11 +910,11 @@ function VendorDashboard() {
             </div>
 
             <div className="p-5 sm:p-6">
-              <p className="text-xs font-bold uppercase tracking-wide text-fog">
+              <p className="text-xs font-bold text-fog">
                 Counter offers
               </p>
 
-              <p className="mt-2 text-2xl font-extrabold text-cream">
+              <p className="mt-2 text-2xl font-bold text-cream">
                 {stats.counterOffers}
               </p>
 
@@ -967,10 +975,10 @@ function VendorDashboard() {
               <div className="space-y-6">
 
                 {/* RECENT BOOKINGS */}
-                <div className="overflow-hidden rounded-3xl border border-line bg-raised shadow-sm">
+                <div className="overflow-hidden rounded-2xl border border-line bg-raised shadow-sm">
                   <div className="flex flex-col gap-3 border-b border-line px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                     <div>
-                      <h2 className="text-lg font-extrabold text-cream">
+                      <h2 className="text-lg font-bold text-cream">
                         Recent bookings
                       </h2>
 
@@ -1037,7 +1045,7 @@ function VendorDashboard() {
 
                                 <div className="min-w-0 flex-1">
                                   <div className="flex flex-wrap items-center gap-2">
-                                    <h3 className="truncate font-extrabold text-cream">
+                                    <h3 className="truncate font-bold text-cream">
                                       {getEventName(
                                         booking
                                       )}
@@ -1089,13 +1097,13 @@ function VendorDashboard() {
 
                                 <div className="flex items-center justify-between gap-4 border-t border-line pt-4 sm:justify-end sm:border-t-0 sm:pt-0">
                                   <div className="sm:text-right">
-                                    <p className="text-[10px] font-bold uppercase tracking-wide text-fog">
+                                    <p className="text-xs font-bold text-fog">
                                       {status === "accepted"
                                         ? "Agreed price"
                                         : "Status"}
                                     </p>
 
-                                    <p className="mt-1 font-extrabold text-cream">
+                                    <p className="mt-1 font-bold text-cream">
                                       {status === "accepted" &&
                                       agreedPrice > 0
                                         ? money(
@@ -1132,10 +1140,10 @@ function VendorDashboard() {
                 {/* SERVICES + ACTIVITY */}
                 <div className="grid gap-6 lg:grid-cols-2">
 
-                  <div className="rounded-3xl border border-line bg-raised p-5 shadow-sm sm:p-6">
+                  <div className="rounded-2xl border border-line bg-raised p-5 shadow-sm sm:p-6">
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <h2 className="font-extrabold text-cream">
+                        <h2 className="font-bold text-cream">
                           Your services
                         </h2>
 
@@ -1223,9 +1231,9 @@ function VendorDashboard() {
                     )}
                   </div>
 
-                  <div className="rounded-3xl border border-line bg-raised p-5 shadow-sm sm:p-6">
+                  <div className="rounded-2xl border border-line bg-raised p-5 shadow-sm sm:p-6">
                     <div>
-                      <h2 className="font-extrabold text-cream">
+                      <h2 className="font-bold text-cream">
                         Business activity
                       </h2>
 
@@ -1240,7 +1248,7 @@ function VendorDashboard() {
                           Confirmed bookings
                         </span>
 
-                        <span className="font-extrabold text-cream">
+                        <span className="font-bold text-cream">
                           {stats.confirmedBookings}
                         </span>
                       </div>
@@ -1250,7 +1258,7 @@ function VendorDashboard() {
                           New requests
                         </span>
 
-                        <span className="font-extrabold text-cream">
+                        <span className="font-bold text-cream">
                           {stats.pendingRequests}
                         </span>
                       </div>
@@ -1260,7 +1268,7 @@ function VendorDashboard() {
                           Counter offers
                         </span>
 
-                        <span className="font-extrabold text-cream">
+                        <span className="font-bold text-cream">
                           {stats.counterOffers}
                         </span>
                       </div>
@@ -1273,9 +1281,9 @@ function VendorDashboard() {
 
             {/* REQUESTS */}
             {activeTab === "requests" && (
-              <div className="overflow-hidden rounded-3xl border border-line bg-raised shadow-sm">
+              <div className="overflow-hidden rounded-2xl border border-line bg-raised shadow-sm">
                 <div className="border-b border-line px-5 py-5 sm:px-6">
-                  <h2 className="text-lg font-extrabold text-cream">
+                  <h2 className="text-lg font-bold text-cream">
                     Requests & negotiations
                   </h2>
 
@@ -1330,7 +1338,7 @@ function VendorDashboard() {
                             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                               <div className="min-w-0">
                                 <div className="flex flex-wrap items-center gap-2">
-                                  <h3 className="font-extrabold text-cream">
+                                  <h3 className="font-bold text-cream">
                                     {getEventName(
                                       booking
                                     )}
@@ -1400,13 +1408,13 @@ function VendorDashboard() {
           <aside className="space-y-6">
 
             {/* QUICK ACTIONS */}
-            <div className="rounded-3xl border border-line bg-raised p-5 shadow-sm sm:p-6">
+            <div className="rounded-2xl border border-line bg-raised p-5 shadow-sm sm:p-6">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
+                <p className="text-xs font-bold text-gold">
                   Workspace
                 </p>
 
-                <h2 className="mt-1 font-extrabold text-cream">
+                <h2 className="mt-1 font-bold text-cream">
                   Quick actions
                 </h2>
               </div>
@@ -1475,7 +1483,7 @@ function VendorDashboard() {
             </div>
 
             {/* NOTIFICATIONS */}
-            <div className="overflow-hidden rounded-3xl border border-line bg-raised shadow-sm">
+            <div className="overflow-hidden rounded-2xl border border-line bg-raised shadow-sm">
               <div className="flex items-center justify-between border-b border-line px-5 py-5">
                 <div className="flex items-center gap-3">
                   <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gold/10 text-gold">
@@ -1486,7 +1494,7 @@ function VendorDashboard() {
                   </div>
 
                   <div>
-                    <h2 className="font-extrabold text-cream">
+                    <h2 className="font-bold text-cream">
                       Notifications
                     </h2>
 
@@ -1531,7 +1539,7 @@ function VendorDashboard() {
                           className="p-4"
                         >
                           <div className="flex gap-3">
-                            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gold/10 text-xs font-extrabold text-gold">
+                            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gold/10 text-xs font-bold text-gold">
                               {notification?.type
                                 ?.includes(
                                   "counter"
@@ -1569,27 +1577,6 @@ function VendorDashboard() {
                     )}
                 </div>
               )}
-            </div>
-
-            {/* BUSINESS STATUS */}
-            <div className="overflow-hidden rounded-3xl bg-paper p-6 text-cream shadow-sm">
-              <span className="inline-flex rounded-full bg-raised/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.15em] text-gold">
-                EventFlow
-              </span>
-
-              <h2 className="mt-4 text-xl font-extrabold tracking-tight">
-                Your business, in one place.
-              </h2>
-
-              <p className="mt-2 text-sm leading-6 text-fog">
-                Keep your services current, respond to organizers
-                and manage confirmed work from your vendor workspace.
-              </p>
-
-              <div className="mt-6 flex items-center gap-2 border-t border-line pt-4 text-xs font-bold text-mist">
-                <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                Vendor account active
-              </div>
             </div>
 
           </aside>

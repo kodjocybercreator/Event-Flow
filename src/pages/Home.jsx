@@ -80,7 +80,7 @@ function HeroMedia() {
   const poster = ghanaPhotos.accraArch;
 
   return (
-    <figure className="relative h-full min-h-[340px] overflow-hidden rounded-3xl bg-elevated sm:min-h-[440px]">
+    <figure className="relative h-full min-h-[340px] overflow-hidden rounded-2xl bg-elevated sm:min-h-[440px]">
       {playVideo ? (
         <video
           className="absolute inset-0 h-full w-full object-cover"
@@ -323,7 +323,7 @@ export default function Home() {
         {/* FOR BUSINESSES */}
         <section id="businesses" className="py-16 lg:py-24">
           <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-            <div className="grid overflow-hidden rounded-3xl bg-ink text-raised lg:grid-cols-2">
+            <div className="grid overflow-hidden rounded-2xl bg-ink text-raised lg:grid-cols-2">
               <div className="p-8 sm:p-12">
                 <p className="text-sm font-medium text-gold">For vendors and venue owners</p>
                 <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">

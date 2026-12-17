@@ -251,7 +251,7 @@ function ListingDetails() {
 
         <main className="mx-auto flex min-h-[70vh] max-w-7xl items-center justify-center px-5 py-16 sm:px-6 lg:px-8">
           <div className="max-w-md text-center">
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-gold/10">
+            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-gold/10">
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -264,7 +264,7 @@ function ListingDetails() {
               </svg>
             </div>
 
-            <p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-gold">
+            <p className="mt-6 text-xs font-bold text-gold">
               EventFlow
             </p>
 
@@ -428,19 +428,19 @@ function ListingDetails() {
               Back to Discover
             </Link>
 
-            <div className="mt-5 overflow-hidden rounded-[2rem] border border-line bg-raised shadow-sm">
+            <div className="mt-5 overflow-hidden rounded-2xl border border-line bg-raised shadow-sm">
               {/* COVER */}
               <div className="relative flex h-64 items-center justify-center overflow-hidden bg-gradient-to-br from-indigo-100 via-purple-50 to-white sm:h-80 lg:h-96">
                 <div className="absolute -left-20 -top-20 h-72 w-72 rounded-full bg-gold/30/20 blur-3xl" />
                 <div className="absolute -bottom-20 -right-20 h-72 w-72 rounded-full bg-gold/30/20 blur-3xl" />
 
-                <div className="relative flex h-28 w-28 items-center justify-center rounded-[2rem] bg-raised/80 text-7xl shadow-xl backdrop-blur sm:h-36 sm:w-36 sm:text-8xl">
+                <div className="relative flex h-28 w-28 items-center justify-center rounded-2xl bg-raised/80 text-7xl shadow-md backdrop-blur sm:h-36 sm:w-36 sm:text-8xl">
                   <Icon name={listing.icon} />
                 </div>
 
                 {listing.verified && (
                   <div className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full border border-line-bright bg-raised/90 px-3.5 py-2 text-xs font-bold text-emerald-700 shadow-lg backdrop-blur">
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-[10px] text-cream">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-xs text-cream">
                       <Icon name="check" />
                     </span>
 
@@ -457,7 +457,7 @@ function ListingDetails() {
               <div className="p-6 sm:p-8 lg:p-10">
                 <div className="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
                   <div className="min-w-0">
-                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">
+                    <p className="text-xs font-bold text-gold">
                       {listing.type}
                     </p>
 
@@ -575,8 +575,8 @@ function ListingDetails() {
             ================================================== */}
             <div className="space-y-7">
               {/* ABOUT */}
-              <section className="rounded-3xl border border-line bg-raised p-6 shadow-sm sm:p-8">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">
+              <section className="rounded-2xl border border-line bg-raised p-6 shadow-sm sm:p-8">
+                <p className="text-xs font-bold text-gold">
                   About this listing
                 </p>
 
@@ -590,8 +590,8 @@ function ListingDetails() {
               </section>
 
               {/* FEATURES */}
-              <section className="rounded-3xl border border-line bg-raised p-6 shadow-sm sm:p-8">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">
+              <section className="rounded-2xl border border-line bg-raised p-6 shadow-sm sm:p-8">
+                <p className="text-xs font-bold text-gold">
                   Features & services
                 </p>
 
@@ -618,10 +618,10 @@ function ListingDetails() {
               </section>
 
               {/* RATINGS / REVIEWS */}
-              <section className="rounded-3xl border border-line bg-raised p-6 shadow-sm sm:p-8">
+              <section className="rounded-2xl border border-line bg-raised p-6 shadow-sm sm:p-8">
                 <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">
+                    <p className="text-xs font-bold text-gold">
                       Customer feedback
                     </p>
 
@@ -636,7 +636,7 @@ function ListingDetails() {
                         {listing.rating}
                       </p>
 
-                      <div className="mt-1 text-sm tracking-wide text-amber">
+                      <div className="mt-1 text-sm text-amber">
                         <span className="inline-flex gap-0.5">{[0, 1, 2, 3, 4].map((n) => <Icon key={n} name="star-solid" />)}</span>
                       </div>
 
@@ -691,8 +691,8 @@ function ListingDetails() {
             ================================================== */}
             <aside className="space-y-6">
               {/* PRICE CARD */}
-              <section className="rounded-3xl border border-line bg-raised p-6 shadow-sm">
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-fog">
+              <section className="rounded-2xl border border-line bg-raised p-6 shadow-sm">
+                <p className="text-xs font-bold text-fog">
                   Starting price
                 </p>
 
@@ -727,8 +727,8 @@ function ListingDetails() {
               </section>
 
               {/* LOCATION */}
-              <section className="rounded-3xl border border-line bg-raised p-6 shadow-sm">
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
+              <section className="rounded-2xl border border-line bg-raised p-6 shadow-sm">
+                <p className="text-xs font-bold text-gold">
                   Location
                 </p>
 
@@ -785,7 +785,7 @@ function ListingDetails() {
               </section>
 
               {/* TRUST */}
-              <section className="rounded-3xl border border-gold/20 bg-gold/10 p-6">
+              <section className="rounded-2xl border border-gold/20 bg-gold/10 p-6">
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-raised shadow-sm">
                   <svg
                     viewBox="0 0 24 24"
@@ -811,7 +811,7 @@ function ListingDetails() {
 
               {/* VENDOR PROFILE */}
               {isVendor && listing.vendorId && (
-                <section className="overflow-hidden rounded-3xl bg-paper p-6 text-cream">
+                <section className="overflow-hidden rounded-2xl bg-paper p-6 text-cream">
                   <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-raised/10">
                     <svg
                       viewBox="0 0 24 24"
@@ -825,7 +825,7 @@ function ListingDetails() {
                     </svg>
                   </div>
 
-                  <p className="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-gold">
+                  <p className="mt-5 text-xs font-bold text-gold">
                     Vendor profile
                   </p>
 
@@ -863,12 +863,12 @@ function ListingDetails() {
           {/* ===================================================
               BOTTOM CTA
           ==================================================== */}
-          <section className="relative mt-10 overflow-hidden rounded-3xl bg-paper p-7 text-cream sm:p-10">
+          <section className="relative mt-10 overflow-hidden rounded-2xl bg-paper p-7 text-cream sm:p-10">
             <div className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-gold/20 blur-3xl" />
 
             <div className="relative flex flex-col gap-7 lg:flex-row lg:items-center lg:justify-between">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">
+                <p className="text-xs font-bold text-gold">
                   Ready to plan?
                 </p>
 

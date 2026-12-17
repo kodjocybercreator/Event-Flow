@@ -4,7 +4,7 @@ import Navbar from '../components/Navbar';
 import { Card } from '../components/ui/Card';
 import { StatCard } from '../components/ui/StatCard';
 import { Icon } from '../components/ui/Icon';
-import { summarizeCommission } from '../lib/commission';
+import { loadBillingContext, summarizeCommission } from '../lib/commission';
 
 const BOOKINGS_KEY = 'eventflowBookings';
 
@@ -86,7 +86,7 @@ export default function AdminAnalytics() {
       closed: closed.length,
       open,
       agreedValue: confirmed.reduce((t, b) => t + getAgreedAmount(b), 0),
-      commission: summarizeCommission(bookings),
+      commission: summarizeCommission({ ...loadBillingContext(), bookings }),
     };
   }, [bookings]);
 
@@ -108,7 +108,7 @@ export default function AdminAnalytics() {
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">Platform analytics</p>
+            <p className="text-xs font-bold text-gold">Platform analytics</p>
             <h1 className="mt-2 text-3xl font-bold tracking-tight text-cream sm:text-4xl">Bookings at a glance</h1>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-mist sm:text-base">
               How requests move from first message to an agreed price.
@@ -129,15 +129,15 @@ export default function AdminAnalytics() {
         <div className="mb-8 grid gap-4 sm:grid-cols-2">
           <StatCard
             value={formatMoney(summary.commission.due.amount)}
-            label="Commission due"
+            label="Commission owed"
             icon="clock"
-            detail={`${summary.commission.due.count} locked bookings, 10% vendors and 15% venues`}
+            detail="Past months not yet confirmed by you"
           />
           <StatCard
             value={formatMoney(summary.commission.settled.amount)}
-            label="Commission settled"
+            label="Commission received"
             icon="check"
-            detail={`${summary.commission.settled.count} bookings marked settled by providers`}
+            detail="Payments you have confirmed"
           />
         </div>
 

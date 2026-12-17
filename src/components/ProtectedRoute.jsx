@@ -1,4 +1,6 @@
 import { Navigate, useLocation } from "react-router-dom";
+import AccountOnHold from "./billing/AccountOnHold";
+import { isProviderRole, useAccess } from "../lib/access";
 
 export default function ProtectedRoute({
   children,
@@ -23,6 +25,8 @@ export default function ProtectedRoute({
     user = null;
   }
 
+  const access = useAccess(user);
+
   /*
    * User is not logged in.
    */
@@ -36,6 +40,14 @@ export default function ProtectedRoute({
         }}
       />
     );
+  }
+
+  /*
+   * Blacklisted: the login page ends the session and explains why.
+   * (No storage writes here: render must stay side-effect free.)
+   */
+  if (access.blacklisted) {
+    return <Navigate to="/login" replace state={{ suspended: true }} />;
   }
 
   /*
@@ -83,6 +95,14 @@ export default function ProtectedRoute({
         replace
       />
     );
+  }
+
+  /*
+   * Vendors and venue owners with an overdue commission month can only
+   * see what they owe until the admin confirms payment.
+   */
+  if (access.onHold && isProviderRole(userRole)) {
+    return <AccountOnHold user={user} />;
   }
 
   return children;

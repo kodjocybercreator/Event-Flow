@@ -2,11 +2,11 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import Navbar from "../components/Navbar";
 import { Icon } from "../components/ui/Icon";
-import { isPublished } from "../lib/listings";
+import { isVenueVisible } from "../lib/listings";
 
 /* Drafts stay private, but their owner can preview them. */
 function canViewVenue(venue) {
-  if (isPublished(venue)) return true;
+  if (isVenueVisible(venue)) return true;
   try {
     const user = JSON.parse(localStorage.getItem("eventflowUser") || "null");
     const email = String(user?.email || "").toLowerCase();
@@ -787,12 +787,12 @@ export default function VenueDetails() {
         <Navbar />
 
         <main className="mx-auto flex min-h-[70vh] max-w-4xl items-center justify-center px-5 py-12">
-          <div className="w-full rounded-3xl border border-line bg-raised p-8 text-center shadow-sm sm:p-12">
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-gold/10 text-3xl">
+          <div className="w-full rounded-2xl border border-line bg-raised p-8 text-center shadow-sm sm:p-12">
+            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-gold/10 text-3xl">
               <Icon name="building" />
             </div>
 
-            <p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-gold">
+            <p className="mt-6 text-xs font-bold text-gold">
               EventFlow Venues
             </p>
 
@@ -845,7 +845,7 @@ export default function VenueDetails() {
             VENUE HERO / GALLERY
         ====================================================== */}
 
-        <section className="mt-5 overflow-hidden rounded-[2rem] border border-line bg-raised shadow-sm">
+        <section className="mt-5 overflow-hidden rounded-2xl border border-line bg-raised shadow-sm">
           {/* GALLERY HERO */}
 
           <div className="relative h-72 overflow-hidden bg-surface sm:h-96 lg:h-[500px]">
@@ -886,7 +886,7 @@ export default function VenueDetails() {
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(99,102,241,0.5),_transparent_45%),linear-gradient(115deg,_#020617,_#1e1b4b,_#4338ca)]" />
 
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="flex h-28 w-28 items-center justify-center rounded-[2rem] border border-line bg-raised/10 text-6xl shadow-2xl backdrop-blur-xl sm:h-36 sm:w-36 sm:text-7xl">
+                  <div className="flex h-28 w-28 items-center justify-center rounded-2xl border border-line bg-raised/10 text-6xl shadow-lg backdrop-blur-xl sm:h-36 sm:w-36 sm:text-7xl">
                     <Icon name="building" />
                   </div>
                 </div>
@@ -968,7 +968,7 @@ export default function VenueDetails() {
                     />
 
                     {index === 0 && (
-                      <span className="absolute bottom-1 left-1 rounded-md bg-paper/60 px-1.5 py-0.5 text-[9px] font-bold text-cream">
+                      <span className="absolute bottom-1 left-1 rounded-md bg-paper/60 px-1.5 py-0.5 text-xs font-bold text-cream">
                         Cover
                       </span>
                     )}
@@ -993,7 +993,7 @@ export default function VenueDetails() {
           <div className="p-5 sm:p-8 lg:p-10">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
+                <p className="text-xs font-bold text-gold">
                   Event venue
                 </p>
 
@@ -1011,7 +1011,7 @@ export default function VenueDetails() {
               {/* PRICE */}
 
               <div className="shrink-0 rounded-2xl border border-gold/20 bg-gold/10 px-5 py-4 lg:min-w-[220px]">
-                <p className="text-xs font-bold uppercase tracking-wide text-mist">
+                <p className="text-xs font-bold text-mist">
                   Starting from
                 </p>
 
@@ -1068,10 +1068,10 @@ export default function VenueDetails() {
             {/* PHOTO GALLERY */}
 
             {venueImages.length > 0 && (
-              <section className="rounded-3xl border border-line bg-raised p-6 shadow-sm sm:p-8">
+              <section className="rounded-2xl border border-line bg-raised p-6 shadow-sm sm:p-8">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
+                    <p className="text-xs font-bold text-gold">
                       Venue gallery
                     </p>
 
@@ -1123,7 +1123,7 @@ export default function VenueDetails() {
                       </div>
 
                       {index === 0 && (
-                        <span className="absolute left-3 top-3 rounded-full bg-gold px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-cream">
+                        <span className="absolute left-3 top-3 rounded-full bg-gold px-2.5 py-1 text-xs font-bold text-cream">
                           Cover photo
                         </span>
                       )}
@@ -1135,14 +1135,14 @@ export default function VenueDetails() {
 
             {/* ABOUT */}
 
-            <section className="rounded-3xl border border-line bg-raised p-6 shadow-sm sm:p-8">
+            <section className="rounded-2xl border border-line bg-raised p-6 shadow-sm sm:p-8">
               <div className="flex items-start gap-4">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold/10 text-lg">
                   <Icon name="sparkle" />
                 </div>
 
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
+                  <p className="text-xs font-bold text-gold">
                     About the venue
                   </p>
 
@@ -1159,8 +1159,8 @@ export default function VenueDetails() {
 
             {/* VENUE HIGHLIGHTS */}
 
-            <section className="rounded-3xl border border-line bg-raised p-6 shadow-sm sm:p-8">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
+            <section className="rounded-2xl border border-line bg-raised p-6 shadow-sm sm:p-8">
+              <p className="text-xs font-bold text-gold">
                 Venue information
               </p>
 
@@ -1201,14 +1201,14 @@ export default function VenueDetails() {
 
             {/* OWNER */}
 
-            <section className="rounded-3xl border border-line bg-raised p-6 shadow-sm sm:p-8">
+            <section className="rounded-2xl border border-line bg-raised p-6 shadow-sm sm:p-8">
               <div className="flex items-start gap-4">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface text-lg">
                   <Icon name="briefcase" />
                 </div>
 
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
+                  <p className="text-xs font-bold text-gold">
                     Venue provider
                   </p>
 
@@ -1252,10 +1252,10 @@ export default function VenueDetails() {
             {showBookingForm ? (
               <section
                 id="booking-form"
-                className="overflow-hidden rounded-3xl border border-gold/20 bg-gold/10"
+                className="overflow-hidden rounded-2xl border border-gold/20 bg-gold/10"
               >
                 <div className="border-b border-gold/20 bg-raised/60 p-6 sm:p-8">
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
+                  <p className="text-xs font-bold text-gold">
                     Booking request
                   </p>
 
@@ -1437,10 +1437,10 @@ export default function VenueDetails() {
                 </form>
               </section>
             ) : (
-              <section className="rounded-3xl border border-gold/20 bg-gold/10 p-6 sm:p-8">
+              <section className="rounded-2xl border border-gold/20 bg-gold/10 p-6 sm:p-8">
                 <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
+                    <p className="text-xs font-bold text-gold">
                       Interested in this venue?
                     </p>
 
@@ -1473,9 +1473,9 @@ export default function VenueDetails() {
           <aside className="space-y-6">
             {/* BOOKING CARD */}
 
-            <section className="sticky top-24 overflow-hidden rounded-3xl border border-line bg-raised shadow-sm">
+            <section className="sticky top-24 overflow-hidden rounded-2xl border border-line bg-raised shadow-sm">
               <div className="bg-surface p-6 text-cream">
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
+                <p className="text-xs font-bold text-gold">
                   Reserve your date
                 </p>
 
@@ -1539,7 +1539,7 @@ export default function VenueDetails() {
 
             {/* VENUE QUICK FACTS */}
 
-            <section className="rounded-3xl border border-line bg-raised p-6 shadow-sm">
+            <section className="rounded-2xl border border-line bg-raised p-6 shadow-sm">
               <h2 className="font-bold text-cream">
                 Venue details
               </h2>
@@ -1587,7 +1587,7 @@ export default function VenueDetails() {
 
             {/* TRUST */}
 
-            <section className="rounded-3xl border border-emerald-100 bg-emerald-50 p-6">
+            <section className="rounded-2xl border border-emerald-100 bg-emerald-50 p-6">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-raised text-emerald-600 shadow-sm">
                 <Icon name="check" />
               </div>
@@ -1604,8 +1604,8 @@ export default function VenueDetails() {
 
             {/* BOOKING PROCESS */}
 
-            <section className="rounded-3xl border border-line bg-raised p-6 shadow-sm">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
+            <section className="rounded-2xl border border-line bg-raised p-6 shadow-sm">
+              <p className="text-xs font-bold text-gold">
                 How booking works
               </p>
 
@@ -1636,8 +1636,8 @@ export default function VenueDetails() {
 
             {/* DISCOVER MORE */}
 
-            <section className="rounded-3xl border border-line bg-surface p-6 text-cream">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
+            <section className="rounded-2xl border border-line bg-surface p-6 text-cream">
+              <p className="text-xs font-bold text-gold">
                 Still exploring?
               </p>
 
@@ -1704,7 +1704,7 @@ export default function VenueDetails() {
               alt={`${venueName} photo ${
                 activeImageIndex + 1
               }`}
-              className="max-h-[78vh] max-w-full rounded-2xl object-contain shadow-2xl"
+              className="max-h-[78vh] max-w-full rounded-2xl object-contain shadow-lg"
             />
 
             {/* Previous */}
@@ -1812,7 +1812,7 @@ function VenueInfoCard({ icon, label, value }) {
         </div>
 
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-wide text-fog">
+          <p className="text-xs font-bold text-fog">
             {label}
           </p>
 

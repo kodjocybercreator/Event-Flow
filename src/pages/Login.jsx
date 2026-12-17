@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import { isBlacklisted } from "../lib/blacklist";
 import { Icon } from "../components/ui/Icon";
 
 export default function Login() {
@@ -12,8 +13,21 @@ export default function Login() {
     password: "",
   });
 
-  const [error, setError] = useState("");
+  // ProtectedRoute signs out suspended accounts and sends them here.
+  const [error, setError] = useState(
+    location.state?.suspended
+      ? "This account has been suspended. If you think this is a mistake, contact EventFlow support."
+      : ""
+  );
   const [loading, setLoading] = useState(false);
+
+  // A blacklisted account was sent here: sign it out everywhere.
+  useEffect(() => {
+    if (!location.state?.suspended) return;
+    localStorage.removeItem("eventflowUser");
+    localStorage.removeItem("eventflowLoggedIn");
+    window.dispatchEvent(new Event("eventflow-auth-changed"));
+  }, [location.state]);
   const [showPassword, setShowPassword] = useState(false);
 
   const handleChange = (e) => {
@@ -185,6 +199,15 @@ export default function Login() {
         return;
       }
 
+      if (isBlacklisted(user)) {
+        setError(
+          "This account has been suspended. If you think this is a mistake, contact EventFlow support."
+        );
+
+        setLoading(false);
+        return;
+      }
+
       // --------------------------------------------------------
       // Login successful
       // --------------------------------------------------------
@@ -252,7 +275,7 @@ export default function Login() {
           <div className="absolute -bottom-32 -right-32 h-80 w-80 rounded-full bg-gold/10 blur-3xl" />
         </div>
 
-        <div className="relative mx-auto grid w-full max-w-6xl overflow-hidden rounded-[2rem] border border-line bg-raised shadow-2xl shadow-black/30 lg:grid-cols-2">
+        <div className="relative mx-auto grid w-full max-w-6xl overflow-hidden rounded-2xl border border-line bg-raised shadow-sm lg:grid-cols-2">
           {/* Left panel */}
           <div className="hidden bg-paper p-10 text-cream lg:flex lg:flex-col lg:justify-between xl:p-14">
             <div>
@@ -270,7 +293,7 @@ export default function Login() {
               </Link>
 
               <div className="mt-20 max-w-md">
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
+                <p className="text-xs font-bold text-gold">
                   Your event marketplace
                 </p>
 
@@ -327,7 +350,7 @@ export default function Login() {
 
             {/* Heading */}
             <div className="max-w-md">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">
+              <p className="text-xs font-bold text-gold">
                 Account access
               </p>
 

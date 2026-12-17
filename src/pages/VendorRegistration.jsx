@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import { isBlacklisted } from "../lib/blacklist";
 import Footer from "../components/Footer";
 import { Icon } from "../components/ui/Icon";
 
@@ -684,6 +685,15 @@ export default function VendorRegistration() {
             email
         );
 
+      if (isBlacklisted({ email, phone })) {
+        setError(
+          "We can't open an account with these details. If you think this is a mistake, contact EventFlow support."
+        );
+
+        setLoading(false);
+        return;
+      }
+
       if (
         emailAlreadyExists
       ) {
@@ -984,7 +994,7 @@ export default function VendorRegistration() {
             </Link>
 
             <div className="mt-6">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">
+              <p className="text-xs font-bold text-gold">
                 Vendor registration
               </p>
 
@@ -1038,9 +1048,9 @@ export default function VendorRegistration() {
             onSubmit={handleSubmit}
             className="space-y-7"
           >
-            <section className="rounded-[1.75rem] border border-line bg-raised p-6 shadow-sm sm:p-8">
+            <section className="rounded-2xl border border-line bg-raised p-6 shadow-sm sm:p-8">
               <div className="mb-6">
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
+                <p className="text-xs font-bold text-gold">
                   Step 01
                 </p>
 
@@ -1085,9 +1095,9 @@ export default function VendorRegistration() {
               </div>
             </section>
 
-            <section className="rounded-[1.75rem] border border-line bg-raised p-6 shadow-sm sm:p-8">
+            <section className="rounded-2xl border border-line bg-raised p-6 shadow-sm sm:p-8">
               <div className="mb-6">
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
+                <p className="text-xs font-bold text-gold">
                   Step 02
                 </p>
 
@@ -1265,10 +1275,10 @@ export default function VendorRegistration() {
               </div>
             </section>
 
-            <section className="rounded-[1.75rem] border border-line bg-raised p-6 shadow-sm sm:p-8">
+            <section className="rounded-2xl border border-line bg-raised p-6 shadow-sm sm:p-8">
               <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
+                  <p className="text-xs font-bold text-gold">
                     Step 03
                   </p>
 
@@ -1445,7 +1455,7 @@ export default function VendorRegistration() {
               </div>
             </section>
 
-            <section className="rounded-[1.75rem] border border-line bg-raised p-6 shadow-sm sm:p-8">
+            <section className="rounded-2xl border border-line bg-raised p-6 shadow-sm sm:p-8">
               <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="text-sm font-bold text-cream">

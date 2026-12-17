@@ -304,11 +304,11 @@ export default function VendorProfile() {
       <div className="min-h-screen bg-surface">
         <Navbar />
         <main className="mx-auto flex min-h-[70vh] max-w-4xl items-center justify-center px-5 py-16">
-          <div className="w-full rounded-3xl border border-line bg-raised p-8 text-center shadow-sm sm:p-12">
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-gold/10 text-3xl">
+          <div className="w-full rounded-2xl border border-line bg-raised p-8 text-center shadow-sm sm:p-12">
+            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-gold/10 text-3xl">
               <Icon name="search" />
             </div>
-            <p className="mt-6 text-sm font-bold uppercase tracking-[0.18em] text-gold">
+            <p className="mt-6 text-sm font-bold text-gold">
               EventFlow Marketplace
             </p>
             <h1 className="mt-3 text-3xl font-bold tracking-tight text-cream">
@@ -336,11 +336,11 @@ export default function VendorProfile() {
         <Navbar />
 
         <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
-          <div className="rounded-[2rem] border border-amber/20 bg-amber/10 p-8 sm:p-12 shadow-sm text-center">
+          <div className="rounded-2xl border border-amber/20 bg-amber/10 p-8 sm:p-12 shadow-sm text-center">
             <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-amber/15 mb-6">
               <span className="text-4xl"><Icon name="lock" /></span>
             </div>
-            <p className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-amber">
+            <p className="mt-4 text-xs font-bold text-amber">
               Profile unavailable
             </p>
             <h1 className="mt-3 text-3xl font-bold tracking-tight text-cream">
@@ -356,7 +356,7 @@ export default function VendorProfile() {
 
             <div className="mt-8 grid grid-cols-2 gap-4">
               <div className="rounded-2xl border border-amber/20 bg-amber/10/50 p-6">
-                <p className="text-xs font-bold uppercase tracking-wide text-amber mb-2">
+                <p className="text-xs font-bold text-amber mb-2">
                   Profile picture
                 </p>
                 <div className="flex h-24 w-24 items-center justify-center rounded-xl bg-amber-200 text-4xl mx-auto">
@@ -367,7 +367,7 @@ export default function VendorProfile() {
                 </p>
               </div>
               <div className="rounded-2xl border border-amber/20 bg-amber/10/50 p-6">
-                <p className="text-xs font-bold uppercase tracking-wide text-amber mb-2">
+                <p className="text-xs font-bold text-amber mb-2">
                   Portfolio gallery
                 </p>
                 <div className="flex h-24 w-full items-center justify-center rounded-xl bg-amber-200 text-3xl">
@@ -416,7 +416,7 @@ export default function VendorProfile() {
           </span>
         </div>
 
-        <section className="mt-5 overflow-hidden rounded-[2rem] border border-line bg-raised shadow-sm">
+        <section className="mt-5 overflow-hidden rounded-2xl border border-line bg-raised shadow-sm">
           <div className="relative h-48 overflow-hidden bg-surface sm:h-64">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(99,102,241,0.5),_transparent_45%),linear-gradient(115deg,_#020617,_#1e1b4b,_#4338ca)]" />
             <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full border border-line" />
@@ -442,7 +442,7 @@ export default function VendorProfile() {
           <div className="px-5 pb-7 sm:px-8 lg:px-10">
             <div className="-mt-14 flex flex-col gap-6 sm:-mt-16 lg:-mt-20 lg:flex-row lg:items-end lg:justify-between">
               <div className="flex flex-col gap-5 sm:flex-row sm:items-end">
-                <div className="relative z-10 flex h-28 w-28 shrink-0 items-center justify-center rounded-[1.75rem] border-[5px] border-white bg-gradient-to-br from-indigo-600 to-violet-700 text-5xl shadow-xl sm:h-36 sm:w-36 sm:text-6xl">
+                <div className="relative z-10 flex h-28 w-28 shrink-0 items-center justify-center rounded-2xl border-[5px] border-white bg-ink text-raised text-5xl shadow-md sm:h-36 sm:w-36 sm:text-6xl">
                   <Icon name={vendor.icon} />
                 </div>
 
@@ -502,13 +502,13 @@ export default function VendorProfile() {
 
         <section className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(320px,0.8fr)]">
           <div className="min-w-0 space-y-8">
-            <section className="rounded-3xl border border-line bg-raised p-6 shadow-sm sm:p-8">
+            <section className="rounded-2xl border border-line bg-raised p-6 shadow-sm sm:p-8">
               <div className="flex items-start gap-4">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold/10 text-lg text-gold">
                   <Icon name="sparkle" />
                 </div>
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
+                  <p className="text-xs font-bold text-gold">
                     About this vendor
                   </p>
                   <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-cream">
@@ -524,7 +524,7 @@ export default function VendorProfile() {
             <section>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
+                  <p className="text-xs font-bold text-gold">
                     Services
                   </p>
                   <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-cream sm:text-3xl">
@@ -541,7 +541,7 @@ export default function VendorProfile() {
 
               <div className="mt-6 space-y-4">
                 {availableServices.length === 0 && (
-                  <div className="rounded-3xl border border-dashed border-line-bright bg-raised p-10 text-center">
+                  <div className="rounded-2xl border border-dashed border-line-bright bg-raised p-10 text-center">
                     <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-surface text-2xl">
                       <Icon name="box" />
                     </div>
@@ -562,7 +562,7 @@ export default function VendorProfile() {
                   return (
                     <article
                       key={service.id}
-                      className="group overflow-hidden rounded-3xl border border-line bg-raised shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-gold/30 hover:shadow-lg"
+                      className="group overflow-hidden rounded-2xl border border-line bg-raised shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-gold/30 hover:shadow-lg"
                     >
                       <div className="p-5 sm:p-6">
                         <div className="flex flex-col gap-5 sm:flex-row">
@@ -584,7 +584,7 @@ export default function VendorProfile() {
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                               <div className="min-w-0">
-                                <span className="inline-flex rounded-full bg-gold/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-gold">
+                                <span className="inline-flex rounded-full bg-gold/10 px-2.5 py-1 text-xs font-bold text-gold">
                                   {service.category || service.serviceCategory || "Event service"}
                                 </span>
                                 <h3 className="mt-2 text-lg font-bold text-cream sm:text-xl">
@@ -635,7 +635,7 @@ export default function VendorProfile() {
             </section>
 
             {startingPrice !== null && (
-              <section className="rounded-3xl border border-line bg-raised p-6 shadow-sm sm:p-8">
+              <section className="rounded-2xl border border-line bg-raised p-6 shadow-sm sm:p-8">
                 <div className="flex items-start gap-4">
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 font-bold text-emerald-600">
                     GH₵
@@ -653,14 +653,14 @@ export default function VendorProfile() {
               </section>
             )}
 
-            <section className="overflow-hidden rounded-3xl border border-gold/20 bg-gold/10">
+            <section className="overflow-hidden rounded-2xl border border-gold/20 bg-gold/10">
               <div className="p-6 sm:p-8">
                 <div className="flex items-start gap-4">
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-raised text-xl shadow-sm">
                     <Icon name="check" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
+                    <p className="text-xs font-bold text-gold">
                       Simple booking process
                     </p>
                     <h2 className="mt-1.5 text-xl font-bold text-cream">
@@ -683,9 +683,9 @@ export default function VendorProfile() {
           </div>
 
           <aside className="space-y-6">
-            <section className="overflow-hidden rounded-3xl border border-line bg-raised shadow-sm lg:sticky lg:top-24">
+            <section className="overflow-hidden rounded-2xl border border-line bg-raised shadow-sm lg:sticky lg:top-24">
               <div className="bg-surface p-6 text-cream">
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
+                <p className="text-xs font-bold text-gold">
                   Work with this vendor
                 </p>
                 <h2 className="mt-2 text-2xl font-bold">
@@ -709,7 +709,7 @@ export default function VendorProfile() {
               </div>
             </section>
 
-            <section className="rounded-3xl border border-line bg-raised p-6 shadow-sm">
+            <section className="rounded-2xl border border-line bg-raised p-6 shadow-sm">
               <h2 className="text-lg font-bold text-cream">Vendor information</h2>
               <div className="mt-5 space-y-4">
                 <ContactRow icon="pin" label="Location" value={vendor.location} />
@@ -718,7 +718,7 @@ export default function VendorProfile() {
               </div>
             </section>
 
-            <section className="rounded-3xl border border-emerald-100 bg-emerald-50 p-6">
+            <section className="rounded-2xl border border-emerald-100 bg-emerald-50 p-6">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-raised text-emerald-600 shadow-sm">
                 <Icon name="check" />
               </div>
@@ -728,7 +728,7 @@ export default function VendorProfile() {
               </p>
             </section>
 
-            <section className="rounded-3xl border border-line bg-raised p-6 shadow-sm">
+            <section className="rounded-2xl border border-line bg-raised p-6 shadow-sm">
               <h2 className="font-bold text-cream">Business information</h2>
               <div className="mt-5 space-y-4">
                 <InfoRow label="Location" value={vendor.location} icon="pin" />
@@ -738,8 +738,8 @@ export default function VendorProfile() {
               </div>
             </section>
 
-            <section className="rounded-3xl border border-line bg-surface p-6 text-cream">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
+            <section className="rounded-2xl border border-line bg-surface p-6 text-cream">
+              <p className="text-xs font-bold text-gold">
                 For event professionals
               </p>
               <h3 className="mt-3 text-xl font-bold">Manage your EventFlow business.</h3>

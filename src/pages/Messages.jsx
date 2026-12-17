@@ -59,7 +59,7 @@ function DeliveryChips({ channels }) {
       {channels.map((channel) => (
         <span
           key={channel}
-          className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-500"
+          className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs font-bold text-emerald-500"
         >
           <span aria-hidden="true"><Icon name="check" /></span>
           {labels[channel] || channel}
@@ -178,13 +178,13 @@ export default function Messages() {
 
       <main className="mx-auto max-w-4xl px-4 pb-28 pt-8 sm:px-6 lg:px-8 lg:pb-16">
         {/* Header */}
-        <section className="overflow-hidden rounded-3xl border border-line bg-raised shadow-sm">
+        <section className="overflow-hidden rounded-2xl border border-line bg-raised shadow-sm">
           <div className="relative px-6 py-7 sm:px-8">
             <div className="absolute inset-x-0 top-0 h-1 bg-gold" />
 
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">
+                <p className="text-xs font-bold text-gold">
                   Inbox
                 </p>
 
@@ -247,7 +247,7 @@ export default function Messages() {
         </section>
 
         {/* Message list */}
-        <section className="mt-5 overflow-hidden rounded-3xl border border-line bg-raised shadow-sm">
+        <section className="mt-5 overflow-hidden rounded-2xl border border-line bg-raised shadow-sm">
           {visible.length === 0 ? (
             <div className="px-6 py-14 text-center">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gold/10 text-xl text-gold">
@@ -319,7 +319,7 @@ export default function Messages() {
                           {externalDeliveryEnabled && <DeliveryChips channels={channels} />}
 
                           {item.bookingId && (
-                            <span className="font-mono text-[10px] font-bold uppercase tracking-wide text-fog">
+                            <span className="font-mono text-xs font-bold text-fog">
                               {item.bookingId}
                             </span>
                           )}

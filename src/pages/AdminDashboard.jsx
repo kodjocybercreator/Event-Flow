@@ -4,6 +4,12 @@ import { withDelivery } from "../lib/notifications";
 import { isPublished, isVendorAccountPublic, visibilityLabel } from "../lib/listings";
 import CommissionStatus from "../components/CommissionStatus";
 import { getCommission, summarizeCommission } from "../lib/commission";
+import { useLiveValue } from "../lib/useLive";
+import CommissionAdmin from "../components/admin/CommissionAdmin";
+import AdminSettings from "../components/admin/AdminSettings";
+import BlacklistManager from "../components/admin/BlacklistManager";
+
+const readCommissionSummary = () => summarizeCommission();
 import { Icon } from "../components/ui/Icon";
 import LiveActivity from "../components/admin/LiveActivity";
 import { getLiveSnapshot } from "../lib/liveActivity";
@@ -508,7 +514,7 @@ export default function AdminDashboard() {
 
   const draftVenueCount = venues.length - publishedVenues.length;
 
-  const commissionSummary = useMemo(() => summarizeCommission(bookings), [bookings]);
+  const commissionSummary = useLiveValue(readCommissionSummary);
 
   const unreadNotifications = useMemo(
     () => notifications.filter((item) => !item.read),
@@ -751,9 +757,20 @@ export default function AdminDashboard() {
       count: accounts.length,
     },
     {
+      id: "commission",
+      label: "Commission",
+      icon: "tag",
+      count: commissionSummary.awaiting + commissionSummary.onHold,
+    },
+    {
+      id: "settings",
+      label: "Settings",
+      icon: "settings",
+    },
+    {
       id: "security",
       label: "Security & Audit",
-      icon: "settings",
+      icon: "shield",
       count: securityAlerts.length,
     },
   ];
@@ -765,6 +782,8 @@ export default function AdminDashboard() {
     bookings: "Bookings",
     users: "Users",
     security: "Security & Audit",
+    commission: "Commission",
+    settings: "Settings",
   };
 
   if (!admin) {
@@ -825,7 +844,7 @@ export default function AdminDashboard() {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-[280px] flex-col bg-paper text-cream shadow-2xl transition-transform duration-300 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-[280px] flex-col bg-paper text-cream shadow-lg transition-transform duration-300 ${
           mobileMenuOpen
             ? "translate-x-0"
             : "-translate-x-full lg:translate-x-0"
@@ -833,7 +852,7 @@ export default function AdminDashboard() {
       >
         <div className="flex h-20 items-center border-b border-line px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-lg font-bold shadow-lg">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gold text-lg font-bold text-raised">
               EF
             </div>
 
@@ -842,7 +861,7 @@ export default function AdminDashboard() {
                 EventFlow
               </p>
 
-              <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-fog">
+              <p className="text-xs font-medium text-fog">
                 Admin Console
               </p>
             </div>
@@ -850,7 +869,7 @@ export default function AdminDashboard() {
         </div>
 
         <div className="px-4 py-5">
-          <div className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-mist">
+          <div className="mb-3 px-3 text-xs font-semibold text-mist">
             Management
           </div>
 
@@ -969,7 +988,7 @@ export default function AdminDashboard() {
               </button>
 
               {notificationOpen && (
-                <div className="absolute right-0 mt-3 w-[360px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-line bg-raised shadow-2xl">
+                <div className="absolute right-0 mt-3 w-[360px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-line bg-raised shadow-lg">
                   <div className="flex items-center justify-between border-b border-line px-4 py-4">
                     <div>
                       <p className="font-bold text-cream">
@@ -1081,7 +1100,7 @@ export default function AdminDashboard() {
           ========================== */}
           {activeSection === "overview" && (
             <div className="space-y-6">
-              <section className="overflow-hidden rounded-3xl bg-ink p-6 text-raised shadow-xl sm:p-8">
+              <section className="overflow-hidden rounded-2xl bg-ink p-6 text-raised shadow-md sm:p-8">
                 <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                   <div>
                     <p className="text-sm font-medium text-raised/70">
@@ -1145,13 +1164,13 @@ export default function AdminDashboard() {
                 <StatCard
                   label="Commission due"
                   value={formatMoney(commissionSummary.due.amount)}
-                  detail={`${formatMoney(commissionSummary.settled.amount)} marked settled`}
+                  detail={`${commissionSummary.onHold} on hold, ${commissionSummary.awaiting} payment${commissionSummary.awaiting === 1 ? "" : "s"} to check`}
                   icon="tag"
                 />
               </section>
 
               <section className="grid gap-6 xl:grid-cols-3">
-                <div className="rounded-3xl border border-line bg-surface p-6 xl:col-span-2">
+                <div className="rounded-2xl border border-line bg-surface p-6 xl:col-span-2">
                   <div className="mb-5 flex items-center justify-between gap-4">
                     <h3 className="text-xl font-bold text-cream">
                       Live right now
@@ -1169,8 +1188,8 @@ export default function AdminDashboard() {
                   <LiveActivity bookings={bookings} events={events} lastUpdated={lastUpdated} limit={3} />
                 </div>
 
-                <div className="rounded-3xl border border-line bg-raised p-6 shadow-sm">
-                  <p className="text-xs font-semibold uppercase tracking-[0.15em] text-fog">
+                <div className="rounded-2xl border border-line bg-raised p-6 shadow-sm">
+                  <p className="text-xs font-semibold text-fog">
                     At a glance
                   </p>
 
@@ -1202,10 +1221,10 @@ export default function AdminDashboard() {
                 </div>
               </section>
 
-              <section className="rounded-3xl border border-line bg-raised shadow-sm">
+              <section className="rounded-2xl border border-line bg-raised shadow-sm">
                 <div className="flex items-center justify-between border-b border-line px-6 py-5">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.15em] text-fog">
+                    <p className="text-xs font-semibold text-fog">
                       Activity
                     </p>
 
@@ -1302,7 +1321,7 @@ export default function AdminDashboard() {
               />
 
               {/* VENUES */}
-              <section className="rounded-3xl border border-line bg-raised shadow-sm">
+              <section className="rounded-2xl border border-line bg-raised shadow-sm">
                 <div className="border-b border-line px-6 py-5">
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <div>
@@ -1404,7 +1423,7 @@ export default function AdminDashboard() {
                                   </h4>
 
                                   <span
-                                    className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${
+                                    className={`rounded-full px-2.5 py-1 text-xs font-bold ${
                                       isPublished(venue)
                                         ? "bg-emerald-50 text-emerald-700"
                                         : "bg-paper text-mist"
@@ -1496,7 +1515,7 @@ export default function AdminDashboard() {
               </section>
 
               {/* VENDORS */}
-              <section className="rounded-3xl border border-line bg-raised shadow-sm">
+              <section className="rounded-2xl border border-line bg-raised shadow-sm">
                 <div className="border-b border-line px-6 py-5">
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <div>
@@ -1560,7 +1579,7 @@ export default function AdminDashboard() {
                                   </h4>
 
                                   <span
-                                    className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${
+                                    className={`rounded-full px-2.5 py-1 text-xs font-bold ${
                                       isVendorAccountPublic(vendor)
                                         ? "bg-emerald-50 text-emerald-700"
                                         : "bg-paper text-mist"
@@ -1607,7 +1626,7 @@ export default function AdminDashboard() {
                             <div className="w-full xl:max-w-[500px]">
                               <div className="mb-3 flex items-center justify-between gap-3">
                                 <div>
-                                  <p className="text-xs font-bold uppercase tracking-[0.12em] text-fog">
+                                  <p className="text-xs font-bold text-fog">
                                     Portfolio
                                   </p>
 
@@ -1819,21 +1838,21 @@ export default function AdminDashboard() {
 
               <section className="grid gap-4 sm:grid-cols-2">
                 <StatCard
-                  label="Commission due"
+                  label="Commission owed"
                   value={formatMoney(commissionSummary.due.amount)}
-                  detail={`${commissionSummary.due.count} locked booking${commissionSummary.due.count === 1 ? "" : "s"}, 10% vendors, 15% venues`}
+                  detail={`Past months not yet confirmed. ${formatMoney(commissionSummary.open.amount)} building up this month`}
                   icon="tag"
                 />
 
                 <StatCard
-                  label="Commission settled"
+                  label="Commission received"
                   value={formatMoney(commissionSummary.settled.amount)}
-                  detail={`Marked settled by ${commissionSummary.settled.count} provider booking${commissionSummary.settled.count === 1 ? "" : "s"}`}
+                  detail="Payments you have confirmed"
                   icon="check"
                 />
               </section>
 
-              <section className="overflow-hidden rounded-3xl border border-line bg-raised shadow-sm">
+              <section className="overflow-hidden rounded-2xl border border-line bg-raised shadow-sm">
                 {bookings.length === 0 ? (
                   <EmptyState
                     icon="clipboard"
@@ -1844,7 +1863,7 @@ export default function AdminDashboard() {
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[1000px]">
                       <thead>
-                        <tr className="border-b border-line bg-surface/70 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-fog">
+                        <tr className="border-b border-line bg-surface/70 text-left text-xs font-bold text-fog">
                           <th className="px-6 py-4">
                             Event
                           </th>
@@ -1933,7 +1952,7 @@ export default function AdminDashboard() {
 
                             <td className="px-6 py-5">
                               <span
-                                className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${getStatusClasses(
+                                className={`rounded-full px-2.5 py-1 text-xs font-bold ${getStatusClasses(
                                   booking.status
                                 )}`}
                               >
@@ -2002,7 +2021,7 @@ export default function AdminDashboard() {
                 />
               </section>
 
-              <section className="overflow-hidden rounded-3xl border border-line bg-raised shadow-sm">
+              <section className="overflow-hidden rounded-2xl border border-line bg-raised shadow-sm">
                 {accounts.length === 0 ? (
                   <EmptyState
                     icon="users"
@@ -2013,7 +2032,7 @@ export default function AdminDashboard() {
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[900px]">
                       <thead>
-                        <tr className="border-b border-line bg-surface/70 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-fog">
+                        <tr className="border-b border-line bg-surface/70 text-left text-xs font-bold text-fog">
                           <th className="px-6 py-4">
                             Account
                           </th>
@@ -2067,7 +2086,7 @@ export default function AdminDashboard() {
                             </td>
 
                             <td className="px-6 py-5">
-                              <span className="rounded-full bg-surface px-3 py-1 text-[10px] font-bold uppercase text-mist">
+                              <span className="rounded-full bg-surface px-3 py-1 text-xs font-bold text-mist">
                                 {account.accountType ||
                                   "Unknown"}
                               </span>
@@ -2075,7 +2094,7 @@ export default function AdminDashboard() {
 
                             <td className="px-6 py-5">
                               <span
-                                className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${getStatusClasses(
+                                className={`rounded-full px-2.5 py-1 text-xs font-bold ${getStatusClasses(
                                   account.status ||
                                     "active"
                                 )}`}
@@ -2097,6 +2116,36 @@ export default function AdminDashboard() {
                   </div>
                 )}
               </section>
+
+              <BlacklistManager accounts={accounts} adminEmail={admin?.email} />
+            </div>
+          )}
+
+          {/* =========================
+              COMMISSION
+          ========================== */}
+          {activeSection === "commission" && (
+            <div className="space-y-6">
+              <PageHeader
+                eyebrow="Monthly billing"
+                title="Commission"
+                description="Check payment references and see who owes what. An overdue account stays on hold until you confirm its payment."
+              />
+              <CommissionAdmin adminEmail={admin?.email} />
+            </div>
+          )}
+
+          {/* =========================
+              SETTINGS
+          ========================== */}
+          {activeSection === "settings" && (
+            <div className="space-y-6">
+              <PageHeader
+                eyebrow="Whole site"
+                title="Settings"
+                description="What you save here applies to every account and page on EventFlow."
+              />
+              <AdminSettings />
             </div>
           )}
 
@@ -2147,7 +2196,7 @@ export default function AdminDashboard() {
                 />
               </section>
 
-              <section className="overflow-hidden rounded-3xl border border-line bg-raised shadow-sm">
+              <section className="overflow-hidden rounded-2xl border border-line bg-raised shadow-sm">
                 <div className="border-b border-line px-6 py-5">
                   <h3 className="text-lg font-bold text-cream">
                     Audit log
@@ -2197,7 +2246,7 @@ export default function AdminDashboard() {
                               </p>
 
                               <span
-                                className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase ${getStatusClasses(
+                                className={`rounded-full px-2 py-0.5 text-xs font-bold ${getStatusClasses(
                                   log.severity
                                 )}`}
                               >
@@ -2224,7 +2273,7 @@ export default function AdminDashboard() {
                 )}
               </section>
 
-              <section className="rounded-3xl border border-amber/20 bg-amber/10 p-6">
+              <section className="rounded-2xl border border-amber/20 bg-amber/10 p-6">
                 <div className="flex gap-4">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber/15 text-amber">
                     !
@@ -2273,10 +2322,10 @@ function VendorGalleryModal({
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-paper/90 p-4 backdrop-blur-xl">
-      <div className="flex max-h-[95vh] w-full max-w-6xl flex-col overflow-hidden rounded-3xl bg-paper shadow-2xl">
+      <div className="flex max-h-[95vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-paper shadow-lg">
         <div className="flex items-center justify-between border-b border-line px-5 py-4 sm:px-6">
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">
+            <p className="text-xs font-semibold text-gold">
               Vendor portfolio review
             </p>
 
@@ -2303,7 +2352,7 @@ function VendorGalleryModal({
             <img
               src={currentImage}
               alt={`${vendorName} portfolio`}
-              className="max-h-[65vh] max-w-full rounded-2xl object-contain shadow-2xl"
+              className="max-h-[65vh] max-w-full rounded-2xl object-contain shadow-lg"
             />
           ) : (
             <div className="text-sm text-fog">
@@ -2357,7 +2406,7 @@ function VendorGalleryModal({
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-raised text-[10px] text-fog">
+                    <div className="flex h-full w-full items-center justify-center bg-raised text-xs text-fog">
                       Image
                     </div>
                   )}
@@ -2388,10 +2437,10 @@ function VenueGalleryModal({
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-paper/90 p-4 backdrop-blur-xl">
-      <div className="flex max-h-[95vh] w-full max-w-6xl flex-col overflow-hidden rounded-3xl bg-paper shadow-2xl">
+      <div className="flex max-h-[95vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-paper shadow-lg">
         <div className="flex items-center justify-between border-b border-line px-5 py-4 sm:px-6">
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">
+            <p className="text-xs font-semibold text-gold">
               Venue gallery review
             </p>
 
@@ -2418,7 +2467,7 @@ function VenueGalleryModal({
             <img
               src={currentImage}
               alt={`${venueName} gallery`}
-              className="max-h-[65vh] max-w-full rounded-2xl object-contain shadow-2xl"
+              className="max-h-[65vh] max-w-full rounded-2xl object-contain shadow-lg"
             />
           ) : (
             <div className="text-sm text-fog">
@@ -2489,7 +2538,7 @@ function VenueGalleryModal({
 function PageHeader({ eyebrow, title, description }) {
   return (
     <section>
-      <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
+      <p className="text-xs font-bold text-gold">
         {eyebrow}
       </p>
 
@@ -2506,10 +2555,10 @@ function PageHeader({ eyebrow, title, description }) {
 
 function StatCard({ label, value, detail, icon }) {
   return (
-    <div className="rounded-3xl border border-line bg-raised p-5 shadow-sm">
+    <div className="rounded-2xl border border-line bg-raised p-5 shadow-sm">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-fog">
+          <p className="text-xs font-semibold text-fog">
             {label}
           </p>
 
@@ -2553,7 +2602,7 @@ function AttentionCard({ label, count, onClick }) {
 function InfoItem({ label, value }) {
   return (
     <div>
-      <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-fog">
+      <p className="text-xs font-bold text-fog">
         {label}
       </p>
 

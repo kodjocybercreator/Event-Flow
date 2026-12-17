@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from './ui/Button';
 import { Avatar } from './ui/Avatar';
 import MobileNav from './MobileNav';
+import { useSiteSettings } from '../lib/settings';
 
 const navLinks = [
   { label: 'Home', to: '/' },
@@ -13,6 +14,7 @@ const navLinks = [
 
 export default function Navbar() {
   const navigate = useNavigate();
+  const { announcement } = useSiteSettings();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -117,6 +119,11 @@ export default function Navbar() {
 
   return (
     <>
+    {announcement && (
+      <div role="note" className="bg-ink px-4 py-2 text-center text-sm text-raised">
+        {announcement}
+      </div>
+    )}
     <header className="sticky top-0 z-50 border-b border-line bg-paper/90 backdrop-blur-xl">
       <div className="mx-auto flex min-h-[72px] max-w-7xl items-center justify-between gap-4 px-6 sm:px-8 lg:px-12">
 
@@ -126,7 +133,7 @@ export default function Navbar() {
           onClick={() => setMobileOpen(false)}
           className="flex shrink-0 items-center gap-3"
         >
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-gold to-gold-dim text-cream font-black text-lg shadow-lg shadow-gold/20">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-gold to-gold-dim text-cream font-bold text-lg shadow-sm">
             EF
           </div>
           <span className="text-xl font-bold tracking-tight text-cream">
@@ -207,7 +214,7 @@ export default function Navbar() {
                   <span className="block truncate text-sm font-medium text-cream">
                     {user.firstName || 'My Account'}
                   </span>
-                  <span className="block text-[10px] font-semibold uppercase tracking-[0.15em] text-gold">
+                  <span className="block text-xs font-semibold text-gold">
                     {accountLabel}
                   </span>
                 </span>
@@ -265,7 +272,7 @@ export default function Navbar() {
                     <span className="block truncate text-sm font-medium text-cream">
                       {accountName}
                     </span>
-                    <span className="block text-[10px] font-semibold uppercase tracking-[0.15em] text-gold">
+                    <span className="block text-xs font-semibold text-gold">
                       {accountLabel}
                     </span>
                     <span className="mt-1 block text-xs text-fog">
@@ -318,14 +325,14 @@ export default function Navbar() {
                   <Link
                     to="/login"
                     onClick={() => setMobileOpen(false)}
-                    className="rounded-xl border border-line-bright bg-raised px-6 py-3.5 text-center text-xs font-bold uppercase tracking-[0.1em] text-cream transition-all hover:bg-surface"
+                    className="rounded-xl border border-line-bright bg-raised px-6 py-3.5 text-center text-xs font-bold text-cream transition-all hover:bg-surface"
                   >
                     Login
                   </Link>
                   <Link
                     to="/register"
                     onClick={() => setMobileOpen(false)}
-                    className="rounded-xl bg-gold px-6 py-3.5 text-center text-xs font-bold uppercase tracking-[0.1em] text-ink transition-all hover:bg-gold-dim"
+                    className="rounded-xl bg-gold px-6 py-3.5 text-center text-xs font-bold text-ink transition-all hover:bg-gold-dim"
                   >
                     Get Started
                   </Link>
@@ -334,7 +341,7 @@ export default function Navbar() {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="mt-4 w-full rounded-xl border border-line px-6 py-3.5 text-left text-xs font-bold uppercase tracking-[0.1em] text-fog transition-colors hover:border-rose/30 hover:text-rose"
+                  className="mt-4 w-full rounded-xl border border-line px-6 py-3.5 text-left text-xs font-bold text-fog transition-colors hover:border-rose/30 hover:text-rose"
                 >
                   Log out of EventFlow
                 </button>

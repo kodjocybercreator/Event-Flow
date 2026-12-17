@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import { Icon } from "../components/ui/Icon";
-import { isPublished } from "../lib/listings";
+import { isVenueVisible } from "../lib/listings";
+import { createAccessChecker } from "../lib/access";
 
 const SAVED_ITEMS_PREFIX = "eventflowSavedItems_";
 
@@ -94,7 +95,8 @@ export default function Venues() {
           localStorage.getItem("eventflowVenues") || "[]"
         );
 
-        setVenues(savedVenues.filter(isPublished));
+        const check = createAccessChecker();
+        setVenues(savedVenues.filter((venue) => isVenueVisible(venue, check)));
       } catch (error) {
         console.error("Failed to load venues:", error);
         setVenues([]);
@@ -379,7 +381,7 @@ export default function Venues() {
             </div>
 
             {/* Search panel */}
-            <div className="relative mt-10 rounded-3xl border border-line bg-raised p-3 shadow-2xl shadow-black/20">
+            <div className="relative mt-10 rounded-2xl border border-line bg-raised p-3 shadow-sm">
               <div className="grid gap-3 lg:grid-cols-[1.5fr_1fr_1fr_auto]">
                 {/* Search */}
                 <div className="relative">
@@ -639,9 +641,9 @@ export default function Venues() {
               ))}
             </div>
           ) : (
-            <section className="mt-8 overflow-hidden rounded-3xl border border-line bg-raised">
+            <section className="mt-8 overflow-hidden rounded-2xl border border-line bg-raised">
               <div className="flex flex-col items-center px-6 py-20 text-center">
-                <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-gold/10">
+                <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-gold/10">
                   <svg
                     viewBox="0 0 24 24"
                     fill="none"
@@ -683,12 +685,12 @@ export default function Venues() {
             VENUE OWNER CTA
         ====================================================== */}
         <section className="mx-auto max-w-7xl px-5 pb-14 sm:px-6 lg:px-8 lg:pb-20">
-          <div className="relative overflow-hidden rounded-3xl bg-paper px-6 py-10 sm:px-10 sm:py-12">
+          <div className="relative overflow-hidden rounded-2xl bg-paper px-6 py-10 sm:px-10 sm:py-12">
             <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-gold/20 blur-3xl" />
 
             <div className="relative flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
               <div className="max-w-2xl">
-                <span className="text-xs font-bold uppercase tracking-[0.18em] text-gold">
+                <span className="text-xs font-bold text-gold">
                   Venue owners
                 </span>
 
@@ -753,7 +755,7 @@ function VenueCard({ venue, saved, onToggleSave }) {
   const price = Number(venue.price || 0);
 
   return (
-    <article className="group overflow-hidden rounded-3xl border border-line bg-raised shadow-sm transition duration-300 hover:-translate-y-1 hover:border-line-bright hover:shadow-xl">
+    <article className="group overflow-hidden rounded-2xl border border-line bg-raised shadow-sm transition duration-300 hover:-translate-y-1 hover:border-line-bright hover:shadow-md">
       {/* Image */}
       <div className="relative h-60 overflow-hidden bg-gradient-to-br from-indigo-50 via-white to-gray-100">
         {image ? (
@@ -764,7 +766,7 @@ function VenueCard({ venue, saved, onToggleSave }) {
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center">
-            <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-raised shadow-sm">
+            <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-raised shadow-sm">
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -785,8 +787,8 @@ function VenueCard({ venue, saved, onToggleSave }) {
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/45 to-transparent" />
 
         {/* Verified */}
-        <div className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-raised px-3 py-1.5 text-[11px] font-bold text-gold shadow-lg">
-          <span className="flex h-4 w-4 items-center justify-center rounded-full bg-gold text-[9px] text-cream">
+        <div className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-raised px-3 py-1.5 text-xs font-bold text-gold shadow-lg">
+          <span className="flex h-4 w-4 items-center justify-center rounded-full bg-gold text-xs text-cream">
             <Icon name="check" />
           </span>
           Verified Venue
@@ -856,7 +858,7 @@ function VenueCard({ venue, saved, onToggleSave }) {
         {/* Details */}
         <div className="mt-5 grid grid-cols-2 gap-3">
           <div className="rounded-2xl bg-surface p-3">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-fog">
+            <p className="text-xs font-bold text-fog">
               Venue type
             </p>
 
@@ -866,7 +868,7 @@ function VenueCard({ venue, saved, onToggleSave }) {
           </div>
 
           <div className="rounded-2xl bg-surface p-3">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-fog">
+            <p className="text-xs font-bold text-fog">
               Capacity
             </p>
 
@@ -881,7 +883,7 @@ function VenueCard({ venue, saved, onToggleSave }) {
         {/* Footer */}
         <div className="mt-6 flex items-end justify-between gap-4 border-t border-line pt-5">
           <div className="min-w-0">
-            <p className="text-[10px] font-medium uppercase tracking-wider text-fog">
+            <p className="text-xs font-medium text-fog">
               Starting from
             </p>
 
@@ -890,7 +892,7 @@ function VenueCard({ venue, saved, onToggleSave }) {
             </p>
 
             {price > 0 && (
-              <p className="mt-0.5 text-[10px] text-fog">
+              <p className="mt-0.5 text-xs text-fog">
                 Final price confirmed with owner
               </p>
             )}

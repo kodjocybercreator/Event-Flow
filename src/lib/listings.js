@@ -4,6 +4,8 @@
  * to the public pages. The admin can see both but cannot change them.
  */
 
+import { createAccessChecker } from "./access";
+
 export const DRAFT = "draft";
 export const PUBLISHED = "published";
 
@@ -24,10 +26,19 @@ export function isPublished(item) {
   return visibilityOf(item) === PUBLISHED;
 }
 
-/* A vendor account is public unless it was explicitly taken down. */
-export function isVendorAccountPublic(account) {
+/*
+ * A vendor account is public unless it was taken down, blacklisted, or
+ * is on hold for unpaid commission. Pass one checker when testing many.
+ */
+export function isVendorAccountPublic(account, check = createAccessChecker()) {
   const status = String(account?.status || "").toLowerCase();
-  return status !== "rejected" && status !== "suspended";
+  if (status === "rejected" || status === "suspended") return false;
+  return check(account).allowed;
+}
+
+/* A venue shows publicly when published and its owner is in good standing. */
+export function isVenueVisible(venue, check = createAccessChecker()) {
+  return isPublished(venue) && check({ email: venue?.ownerEmail, phone: venue?.phone }).allowed;
 }
 
 export function visibilityLabel(item) {

@@ -1,77 +1,27 @@
-import { useState } from "react";
-import { Icon } from "./ui/Icon";
-import { formatCedis, getCommission, markCommissionSettled } from "../lib/commission";
+import { formatCedis, formatDay, getCommission, monthLabel } from "../lib/commission";
 
 /*
- * Commission line for a locked booking. Providers can mark it settled;
- * pass canSettle={false} (admin) for a view-only status.
+ * One booking's share of EventFlow commission. It's paid monthly, so this
+ * only says which month it counts towards; the monthly statement on the
+ * dashboard is where it gets paid.
  */
-export default function CommissionStatus({ booking, canSettle = false, onSettled, compact = false }) {
-  const [error, setError] = useState("");
+export default function CommissionStatus({ booking, compact = false }) {
   const commission = getCommission(booking);
   if (!commission) return null;
 
-  const settle = () => {
-    const ok = window.confirm(
-      `Mark the ${commission.percent}% EventFlow commission of ${formatCedis(commission.amount)} as settled?`
-    );
-    if (!ok) return;
-    const updated = markCommissionSettled(booking?.id ?? booking?.bookingId);
-    if (!updated) {
-      setError("Could not update this booking. Refresh and try again.");
-      return;
-    }
-    setError("");
-    onSettled?.(updated);
-  };
-
-  const chip = commission.settled ? (
-    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-      <Icon name="check" /> Settled
-    </span>
-  ) : (
-    <span className="inline-flex items-center gap-1 rounded-full bg-gold/10 px-2.5 py-0.5 text-xs font-semibold text-gold-dim">
-      <Icon name="clock" /> Due
-    </span>
-  );
+  const text = commission.free
+    ? `No commission: locked during the free period (until ${formatDay(commission.freeUntil)})`
+    : `${commission.percent}% commission, ${formatCedis(commission.amount)}, added to your ${monthLabel(commission.month)} bill`;
 
   if (compact) {
     return (
-      <span className="inline-flex flex-wrap items-center gap-2 text-xs text-mist">
-        {commission.percent}% commission, {formatCedis(commission.amount)} {chip}
+      <span className="text-xs text-mist">
+        {commission.free
+          ? "Free period"
+          : `${commission.percent}%, ${formatCedis(commission.amount)} (${monthLabel(commission.month)})`}
       </span>
     );
   }
 
-  return (
-    <div className="mt-4 rounded-xl border border-line bg-paper px-4 py-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-fog">
-            EventFlow commission ({commission.percent}%)
-          </p>
-          <p className="mt-0.5 flex flex-wrap items-center gap-2 text-sm font-bold text-cream">
-            {formatCedis(commission.amount)}
-            <span className="font-normal text-mist">on {formatCedis(commission.base)}</span>
-            {chip}
-          </p>
-        </div>
-
-        {canSettle && !commission.settled && (
-          <button
-            type="button"
-            onClick={settle}
-            className="rounded-xl border border-line-bright bg-raised px-3.5 py-2 text-xs font-semibold text-cream transition hover:bg-surface"
-          >
-            Mark settled
-          </button>
-        )}
-      </div>
-      {error && (
-        <p role="alert" className="mt-2 text-xs font-medium text-rose">
-          {error}
-        </p>
-      )}
-    </div>
-  );
+  return <p className="mt-3 text-xs leading-5 text-mist">{text}</p>;
 }

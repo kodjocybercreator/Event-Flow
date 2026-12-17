@@ -253,7 +253,7 @@ function AdminLogin() {
           <div className="relative flex w-full flex-col justify-between p-12 xl:p-16">
             <div>
               <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-raised text-xl font-black text-ink shadow-lg">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-raised text-xl font-bold text-ink shadow-lg">
                   E
                 </div>
 
@@ -269,11 +269,11 @@ function AdminLogin() {
               </div>
 
               <div className="mt-24 max-w-xl">
-                <p className="text-sm font-semibold uppercase tracking-[0.2em] text-raised/70">
+                <p className="text-sm font-semibold text-raised/70">
                   Secure Operations
                 </p>
 
-                <h1 className="mt-4 text-5xl font-black leading-tight text-raised">
+                <h1 className="mt-4 text-5xl font-bold leading-tight text-raised">
                   Manage your event marketplace with confidence.
                 </h1>
 
@@ -311,7 +311,7 @@ function AdminLogin() {
           <div className="w-full max-w-md">
             <div className="mb-8 lg:hidden">
               <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold text-xl font-black text-raised">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold text-xl font-bold text-raised">
                   E
                 </div>
 
@@ -327,7 +327,7 @@ function AdminLogin() {
               </div>
             </div>
 
-            <div className="rounded-[2rem] border border-line bg-raised p-7 shadow-xl shadow-slate-200/60 sm:p-9">
+            <div className="rounded-2xl border border-line bg-raised p-7 shadow-sm sm:p-9">
               <div className="mb-8">
                 <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gold/10 text-2xl">
                   <Icon name="lock" />
@@ -337,7 +337,7 @@ function AdminLogin() {
                   Restricted Access
                 </p>
 
-                <h2 className="mt-2 text-3xl font-black text-cream">
+                <h2 className="mt-2 text-3xl font-bold text-cream">
                   Admin sign in
                 </h2>
 
@@ -414,7 +414,7 @@ function AdminLogin() {
                 <button
                   type="submit"
                   disabled={isLocked || loading}
-                  className="w-full rounded-2xl bg-gold px-5 py-3.5 font-bold text-raised shadow-lg shadow-gold/20 transition hover:bg-gold-dim disabled:cursor-not-allowed disabled:opacity-50"
+                  className="w-full rounded-2xl bg-gold px-5 py-3.5 font-bold text-raised shadow-sm transition hover:bg-gold-dim disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {loading
                     ? "Verifying access..."

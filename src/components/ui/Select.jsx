@@ -14,7 +14,7 @@ export function Select({
       {label && (
         <label
           htmlFor={id}
-          className="mb-2 block text-xs font-semibold uppercase tracking-[0.15em] text-mist"
+          className="mb-2 block text-xs font-semibold text-mist"
         >
           {label}
         </label>

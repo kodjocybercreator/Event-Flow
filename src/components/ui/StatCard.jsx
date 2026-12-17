@@ -17,7 +17,7 @@ export function StatCard({
         </div>
       )}
       <p className={valueClassName}>{value}</p>
-      <p className="mt-2 text-xs font-semibold uppercase tracking-[0.15em] text-mist">
+      <p className="mt-2 text-xs font-semibold text-mist">
         {label}
       </p>
       {detail && (

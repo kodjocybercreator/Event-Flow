@@ -805,7 +805,7 @@ function StatCard({
     <div className="group rounded-2xl border border-line bg-raised p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-line-bright hover:shadow-md">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-fog">
+          <p className="text-xs font-semibold text-fog">
             {label}
           </p>
 
@@ -836,7 +836,7 @@ function DetailItem({
 }) {
   return (
     <div className="rounded-xl border border-line bg-surface/70 p-3.5">
-      <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-fog">
+      <p className="text-xs font-bold text-fog">
         {label}
       </p>
 
@@ -1612,7 +1612,7 @@ export default function VendorBookings() {
 
         {/* PAGE HEADER */}
 
-        <section className="relative overflow-hidden rounded-3xl bg-paper px-5 py-7 text-cream shadow-sm sm:px-7 sm:py-8">
+        <section className="relative overflow-hidden rounded-2xl bg-paper px-5 py-7 text-cream shadow-sm sm:px-7 sm:py-8">
           <div className="absolute -right-20 -top-24 h-64 w-64 rounded-full bg-gold/20 blur-3xl" />
 
           <div className="absolute -bottom-32 left-1/3 h-64 w-64 rounded-full bg-violet-600/10 blur-3xl" />
@@ -1911,7 +1911,7 @@ export default function VendorBookings() {
                               </span>
 
                               {locked && (
-                                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">
+                                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
                                   <Icon name="check" /> Price locked
                                 </span>
                               )}
@@ -1941,7 +1941,7 @@ export default function VendorBookings() {
                           </div>
 
                           <div className="shrink-0 sm:text-right">
-                            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-fog">
+                            <p className="text-xs font-bold text-fog">
                               Booking reference
                             </p>
 
@@ -1949,7 +1949,7 @@ export default function VendorBookings() {
                               {booking.id}
                             </p>
 
-                            <p className="mt-1 text-[11px] text-fog">
+                            <p className="mt-1 text-xs text-fog">
                               {formatDate(
                                 booking.createdAt
                               )}
@@ -1995,7 +1995,7 @@ export default function VendorBookings() {
                         <div className="mt-5 overflow-hidden rounded-2xl border border-line">
                           <div className="grid divide-y divide-gray-200 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                             <div className="p-4">
-                              <p className="text-[11px] font-bold uppercase tracking-wide text-fog">
+                              <p className="text-xs font-bold text-fog">
                                 Starting price
                               </p>
 
@@ -2013,7 +2013,7 @@ export default function VendorBookings() {
                             </div>
 
                             <div className="p-4">
-                              <p className="text-[11px] font-bold uppercase tracking-wide text-fog">
+                              <p className="text-xs font-bold text-fog">
                                 Current offer
                               </p>
 
@@ -2045,11 +2045,11 @@ export default function VendorBookings() {
                             </div>
 
                             <div className="p-4">
-                              <p className="text-[11px] font-bold uppercase tracking-wide text-fog">
+                              <p className="text-xs font-bold text-fog">
                                 Status
                               </p>
 
-                              <span className="mt-2 inline-flex rounded-full border border-line bg-surface px-2.5 py-1 text-[11px] font-bold text-mist">
+                              <span className="mt-2 inline-flex rounded-full border border-line bg-surface px-2.5 py-1 text-xs font-bold text-mist">
                                 {locked ? "Confirmed" : "In negotiation"}
                               </span>
 
@@ -2065,18 +2065,14 @@ export default function VendorBookings() {
                           </div>
                         </div>
 
-                        <CommissionStatus
-                          booking={booking}
-                          canSettle
-                          onSettled={loadEverything}
-                        />
+                        <CommissionStatus booking={booking} />
 
                         {/* ORGANIZER COUNTER */}
 
                         {waitingOnCounter && (
                           <div className="mt-5 overflow-hidden rounded-2xl border border-amber/20 bg-amber/10">
                             <div className="border-b border-amber/20 px-4 py-3">
-                              <p className="text-xs font-bold uppercase tracking-[0.1em] text-amber">
+                              <p className="text-xs font-bold text-amber">
                                 Action required
                               </p>
                             </div>
@@ -2392,7 +2388,7 @@ export default function VendorBookings() {
 
                                 {booking.message && (
                                   <div className="mt-4">
-                                    <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-fog">
+                                    <p className="text-xs font-bold text-fog">
                                       Organizer message
                                     </p>
 
@@ -2795,14 +2791,14 @@ export default function VendorBookings() {
 
       {quoteModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-paper/60 px-4 py-6 backdrop-blur-xl">
-          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl bg-raised p-6 shadow-2xl sm:p-7">
+          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-raised p-6 shadow-lg sm:p-7">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gold/10 text-gold">
                   ₵
                 </div>
 
-                <p className="mt-4 text-xs font-bold uppercase tracking-[0.12em] text-gold">
+                <p className="mt-4 text-xs font-bold text-gold">
                   New quotation
                 </p>
 
@@ -2917,14 +2913,14 @@ export default function VendorBookings() {
 
       {counterModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-paper/60 px-4 py-6 backdrop-blur-xl">
-          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl bg-raised p-6 shadow-2xl sm:p-7">
+          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-raised p-6 shadow-lg sm:p-7">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
                   <Icon name="swap" />
                 </div>
 
-                <p className="mt-4 text-xs font-bold uppercase tracking-[0.12em] text-violet-600">
+                <p className="mt-4 text-xs font-bold text-violet-600">
                   Counter-offer
                 </p>
 
@@ -2954,7 +2950,7 @@ export default function VendorBookings() {
             <div className="mt-6 rounded-2xl border border-amber/20 bg-amber/10 p-4">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wide text-amber">
+                  <p className="text-xs font-bold text-amber">
                     Current organizer offer
                   </p>
 

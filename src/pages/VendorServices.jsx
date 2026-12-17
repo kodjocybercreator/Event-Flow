@@ -526,7 +526,7 @@ export default function VendorServices() {
         <Navbar />
 
         <main className="mx-auto flex min-h-[calc(100vh-80px)] max-w-3xl items-center justify-center px-5 py-16">
-          <div className="w-full rounded-[28px] border border-line bg-raised p-8 text-center shadow-sm sm:p-12">
+          <div className="w-full rounded-2xl border border-line bg-raised p-8 text-center shadow-sm sm:p-12">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gold/10 text-2xl">
               <Icon name="lock" />
             </div>
@@ -567,7 +567,7 @@ export default function VendorServices() {
             HEADER
         ====================================================== */}
 
-        <section className="overflow-hidden rounded-[30px] bg-paper shadow-sm">
+        <section className="overflow-hidden rounded-2xl bg-paper shadow-sm">
           <div className="relative px-5 py-7 sm:px-8 sm:py-9 lg:px-10 lg:py-10">
             <div className="pointer-events-none absolute -right-24 -top-28 h-72 w-72 rounded-full bg-gold/20 blur-3xl" />
 
@@ -584,7 +584,7 @@ export default function VendorServices() {
 
               <div className="mt-8 flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
                 <div className="max-w-2xl">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-gold/50/20 bg-gold/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-gold">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-gold/50/20 bg-gold/10 px-3 py-1.5 text-xs font-bold text-gold">
                     <span className="h-1.5 w-1.5 rounded-full bg-gold" />
                     Service Catalogue
                   </div>
@@ -604,7 +604,7 @@ export default function VendorServices() {
                 <button
                   type="button"
                   onClick={handleAddService}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gold px-5 py-3.5 text-sm font-bold text-cream shadow-lg shadow-charcoal/30 transition hover:bg-gold sm:w-auto"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gold px-5 py-3.5 text-sm font-bold text-cream shadow-sm transition hover:bg-gold sm:w-auto"
                 >
                   <span className="text-xl leading-none">
                     +
@@ -633,7 +633,7 @@ export default function VendorServices() {
         <section className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
           <div className="rounded-2xl border border-line bg-raised p-4 shadow-sm sm:p-5">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-bold uppercase tracking-wider text-fog">
+              <p className="text-xs font-bold text-fog">
                 Total services
               </p>
 
@@ -649,7 +649,7 @@ export default function VendorServices() {
 
           <div className="rounded-2xl border border-line bg-raised p-4 shadow-sm sm:p-5">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-bold uppercase tracking-wider text-fog">
+              <p className="text-xs font-bold text-fog">
                 Published
               </p>
 
@@ -663,7 +663,7 @@ export default function VendorServices() {
 
           <div className="col-span-2 rounded-2xl border border-line bg-raised p-4 shadow-sm sm:col-span-1 sm:p-5">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-bold uppercase tracking-wider text-fog">
+              <p className="text-xs font-bold text-fog">
                 Drafts
               </p>
 
@@ -681,11 +681,11 @@ export default function VendorServices() {
         ====================================================== */}
 
         {showForm && (
-          <section className="mt-6 overflow-hidden rounded-[28px] border border-line bg-raised shadow-sm">
+          <section className="mt-6 overflow-hidden rounded-2xl border border-line bg-raised shadow-sm">
             <div className="border-b border-line bg-surface/70 px-5 py-5 sm:px-8">
               <div className="flex items-start justify-between gap-5">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-gold">
+                  <p className="text-xs font-bold text-gold">
                     {editingId !== null
                       ? "Edit service"
                       : "New service"}
@@ -951,7 +951,7 @@ export default function VendorServices() {
         <section className="mt-9">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-gold">
+              <p className="text-xs font-bold text-gold">
                 Your catalogue
               </p>
 
@@ -1011,7 +1011,7 @@ export default function VendorServices() {
             return (
               <article
                 key={service.id}
-                className="group flex flex-col overflow-hidden rounded-[26px] border border-line bg-raised shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-gold/20 hover:shadow-lg hover:shadow-gray-200/50"
+                className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-raised shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-gold/20 hover:shadow-lg hover:shadow-gray-200/50"
               >
                 <div className="p-5 sm:p-6">
                   <div className="flex items-start justify-between gap-4">
@@ -1020,7 +1020,7 @@ export default function VendorServices() {
                     </div>
 
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider ${
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${
                         isAvailable
                           ? "bg-emerald-50 text-emerald-700"
                           : "bg-surface text-mist"
@@ -1041,12 +1041,12 @@ export default function VendorServices() {
                   </div>
 
                   <div className="mt-6 flex items-center gap-2">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-gold-dim">
+                    <p className="text-xs font-bold text-gold-dim">
                       {category}
                     </p>
 
                     {!published && (
-                      <span className="rounded-full bg-paper px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-mist ring-1 ring-line">
+                      <span className="rounded-full bg-paper px-2 py-0.5 text-xs font-bold text-mist ring-1 ring-line">
                         Draft
                       </span>
                     )}
@@ -1063,11 +1063,11 @@ export default function VendorServices() {
 
                   <div className="mt-5 rounded-2xl border border-line bg-surface p-4">
                     <div className="flex items-center justify-between gap-3">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-fog">
+                      <p className="text-xs font-bold text-fog">
                         {pricingType}
                       </p>
 
-                      <span className="text-[10px] font-semibold text-fog">
+                      <span className="text-xs font-semibold text-fog">
                         Organizer pricing
                       </span>
                     </div>
@@ -1164,7 +1164,7 @@ export default function VendorServices() {
           ==================================================== */}
 
           {filteredServices.length === 0 && (
-            <div className="rounded-[26px] border border-dashed border-line-bright bg-raised px-6 py-14 text-center md:col-span-2 xl:col-span-3">
+            <div className="rounded-2xl border border-dashed border-line-bright bg-raised px-6 py-14 text-center md:col-span-2 xl:col-span-3">
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-surface text-2xl">
                 <Icon name={services.length === 0 ? "box" : "search"} />
               </div>
@@ -1202,14 +1202,14 @@ export default function VendorServices() {
             BUSINESS INFORMATION
         ====================================================== */}
 
-        <section className="mt-8 overflow-hidden rounded-[26px] border border-gold/20 bg-gold/10">
+        <section className="mt-8 overflow-hidden rounded-2xl border border-gold/20 bg-gold/10">
           <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-start sm:p-7">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-raised text-xl shadow-sm">
               <Icon name="sparkle" />
             </div>
 
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-gold">
+              <p className="text-xs font-bold text-gold">
                 EventFlow pricing
               </p>
 

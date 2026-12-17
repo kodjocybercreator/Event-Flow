@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import { isBlacklisted } from "../lib/blacklist";
 import Footer from "../components/Footer";
 import { Icon } from "../components/ui/Icon";
 
@@ -142,6 +143,13 @@ export default function Register() {
             .toLowerCase() === email
       );
 
+      if (isBlacklisted({ email, phone })) {
+        setError(
+          "We can't open an account with these details. If you think this is a mistake, contact EventFlow support."
+        );
+        return;
+      }
+
       if (emailAlreadyExists) {
         setError(
           "An EventFlow account with this email already exists. Please log in instead."
@@ -263,7 +271,7 @@ export default function Register() {
           <div className="absolute -right-40 top-40 h-96 w-96 rounded-full bg-gold/15/50 blur-3xl" />
         </div>
 
-        <div className="relative mx-auto grid w-full max-w-6xl overflow-hidden rounded-[2rem] border border-line bg-raised shadow-2xl shadow-black/30 lg:grid-cols-[0.8fr_1.2fr]">
+        <div className="relative mx-auto grid w-full max-w-6xl overflow-hidden rounded-2xl border border-line bg-raised shadow-sm lg:grid-cols-[0.8fr_1.2fr]">
           {/* ======================================================
               LEFT INFORMATION PANEL
           ====================================================== */}
@@ -284,7 +292,7 @@ export default function Register() {
               </Link>
 
               <div className="mt-20">
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
+                <p className="text-xs font-bold text-gold">
                   Get started
                 </p>
 
@@ -344,7 +352,7 @@ export default function Register() {
 
             {/* Header */}
             <div className="max-w-xl">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">
+              <p className="text-xs font-bold text-gold">
                 Create an account
               </p>
 

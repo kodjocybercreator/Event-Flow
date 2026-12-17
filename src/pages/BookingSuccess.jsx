@@ -163,7 +163,7 @@ function SectionHeading({ eyebrow, title, description }) {
   return (
     <div>
       {eyebrow && (
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">
+        <p className="text-xs font-bold text-gold">
           {eyebrow}
         </p>
       )}
@@ -251,7 +251,7 @@ export default function BookingSuccess() {
         <Navbar />
 
         <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
-          <div className="animate-pulse rounded-3xl border border-line bg-raised p-6 shadow-sm sm:p-10">
+          <div className="animate-pulse rounded-2xl border border-line bg-raised p-6 shadow-sm sm:p-10">
             <div className="mx-auto h-20 w-20 rounded-full bg-elevated" />
 
             <div className="mx-auto mt-6 h-8 w-64 rounded bg-elevated" />
@@ -276,12 +276,12 @@ export default function BookingSuccess() {
         <Navbar />
 
         <main className="mx-auto flex min-h-[72vh] max-w-2xl items-center justify-center px-4 py-16 sm:px-6">
-          <div className="w-full rounded-3xl border border-line bg-raised p-8 text-center shadow-sm sm:p-10">
+          <div className="w-full rounded-2xl border border-line bg-raised p-8 text-center shadow-sm sm:p-10">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber/10 text-2xl">
               !
             </div>
 
-            <p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-fog">
+            <p className="mt-6 text-xs font-bold text-fog">
               EventFlow booking
             </p>
 
@@ -333,7 +333,7 @@ export default function BookingSuccess() {
 
       <main className="mx-auto max-w-4xl px-4 py-8 pb-16 sm:px-6 lg:px-8 lg:py-12">
         {/* Success header */}
-        <section className="overflow-hidden rounded-3xl border border-line bg-raised shadow-sm">
+        <section className="overflow-hidden rounded-2xl border border-line bg-raised shadow-sm">
           <div className="relative px-6 pb-8 pt-10 text-center sm:px-10 sm:pt-12">
             <div className="absolute inset-x-0 top-0 h-1 bg-gold" />
 
@@ -343,7 +343,7 @@ export default function BookingSuccess() {
               </div>
             </div>
 
-            <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-gold">
+            <p className="mt-6 text-xs font-bold text-gold">
               Request submitted
             </p>
 
@@ -375,11 +375,11 @@ export default function BookingSuccess() {
           <div className="border-t border-line bg-surface/70 px-6 py-5 sm:px-10">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-fog">
+                <p className="text-xs font-semibold text-fog">
                   Booking reference
                 </p>
 
-                <p className="mt-1 font-mono text-sm font-bold tracking-wide text-cream">
+                <p className="mt-1 font-mono text-sm font-bold text-cream">
                   {booking.id}
                 </p>
               </div>
@@ -432,7 +432,7 @@ export default function BookingSuccess() {
         {/* Main grid */}
         <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
           {/* Event details */}
-          <section className="rounded-3xl border border-line bg-raised p-6 shadow-sm sm:p-8">
+          <section className="rounded-2xl border border-line bg-raised p-6 shadow-sm sm:p-8">
             <SectionHeading
               eyebrow="Your request"
               title="Event details"
@@ -486,7 +486,7 @@ export default function BookingSuccess() {
 
             {booking.message && (
               <div className="mt-6 rounded-2xl bg-surface p-5">
-                <p className="text-xs font-bold uppercase tracking-wide text-fog">
+                <p className="text-xs font-bold text-fog">
                   Additional requirements
                 </p>
 
@@ -499,7 +499,7 @@ export default function BookingSuccess() {
 
           {/* Provider */}
           <aside className="space-y-5">
-            <section className="rounded-3xl border border-line bg-raised p-6 shadow-sm">
+            <section className="rounded-2xl border border-line bg-raised p-6 shadow-sm">
               <SectionHeading
                 eyebrow={
                   isVenue
@@ -532,7 +532,7 @@ export default function BookingSuccess() {
 
               {formattedQuotedPrice && (
                 <div className="mt-5 rounded-2xl border border-gold/20 bg-gold/10 p-4">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-gold">
+                  <p className="text-xs font-semibold text-gold">
                     Current quotation
                   </p>
 
@@ -544,7 +544,7 @@ export default function BookingSuccess() {
 
               {!formattedQuotedPrice && (
                 <div className="mt-5 rounded-2xl border border-line bg-surface p-4">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-fog">
+                  <p className="text-xs font-semibold text-fog">
                     Pricing
                   </p>
 
@@ -561,7 +561,7 @@ export default function BookingSuccess() {
             </section>
 
             {/* What happens next */}
-            <section className="rounded-3xl border border-line bg-raised p-6 shadow-sm">
+            <section className="rounded-2xl border border-line bg-raised p-6 shadow-sm">
               <SectionHeading
                 eyebrow="Next steps"
                 title="What happens next?"
@@ -598,7 +598,7 @@ export default function BookingSuccess() {
         </div>
 
         {/* Important pricing note */}
-        <section className="mt-5 rounded-3xl border border-gold/20 bg-gold/10 p-6 sm:p-7">
+        <section className="mt-5 rounded-2xl border border-gold/20 bg-gold/10 p-6 sm:p-7">
           <div className="flex gap-4">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-raised font-bold text-gold shadow-sm">
               ₵

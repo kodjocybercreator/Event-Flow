@@ -1634,7 +1634,7 @@ export default function OrganizerDashboard() {
             HERO
         ================================================= */}
 
-        <section className="eventflow-hero overflow-hidden rounded-3xl border border-line bg-raised shadow-sm">
+        <section className="eventflow-hero overflow-hidden rounded-2xl border border-line bg-raised shadow-sm">
 
           <div className="relative px-6 py-8 sm:px-8 lg:px-10 lg:py-10">
 
@@ -1714,7 +1714,7 @@ export default function OrganizerDashboard() {
             ORGANIZER NOTIFICATIONS
         ================================================= */}
 
-        <section className="eventflow-notifications mt-6 overflow-hidden rounded-3xl border border-line bg-raised shadow-sm">
+        <section className="eventflow-notifications mt-6 overflow-hidden rounded-2xl border border-line bg-raised shadow-sm">
           <div className="flex flex-col justify-between gap-3 border-b border-line px-5 py-5 sm:flex-row sm:items-center sm:px-7">
             <div className="flex items-center gap-3">
               <div className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-gold/10 text-xl text-gold">
@@ -1726,7 +1726,7 @@ export default function OrganizerDashboard() {
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="text-lg font-bold text-cream">Notifications</h2>
-                  <span className="rounded-full bg-gold/10 px-2.5 py-1 text-[11px] font-extrabold text-gold">
+                  <span className="rounded-full bg-gold/10 px-2.5 py-1 text-[11px] font-bold text-gold">
                     {notifications.filter((item) => !item.read).length} unread
                   </span>
                 </div>
@@ -1780,7 +1780,7 @@ export default function OrganizerDashboard() {
                       {notification.bookingId ? `, Booking ${notification.bookingId}` : ""}
                     </span>
                   </span>
-                  {!notification.read && <span className="shrink-0 rounded-full bg-gold/15 px-2 py-1 text-[10px] font-extrabold text-gold">NEW</span>}
+                  {!notification.read && <span className="shrink-0 rounded-full bg-gold/15 px-2 py-1 text-xs font-bold text-gold">NEW</span>}
                 </button>
               ))}
             </div>
@@ -1796,7 +1796,7 @@ export default function OrganizerDashboard() {
           <div className="flex items-center justify-between">
 
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
+              <p className="text-xs font-bold text-gold">
                 Workspace
               </p>
 
@@ -1845,12 +1845,12 @@ export default function OrganizerDashboard() {
             PROVIDER NEGOTIATIONS
         ================================================= */}
 
-        <section id="organizer-provider-negotiations" className="eventflow-negotiations mt-12 scroll-mt-6 rounded-3xl border border-line bg-raised p-5 sm:p-7">
+        <section id="organizer-provider-negotiations" className="eventflow-negotiations mt-12 scroll-mt-6 rounded-2xl border border-line bg-raised p-5 sm:p-7">
 
           <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
 
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
+              <p className="text-xs font-bold text-gold">
                 Booking management
               </p>
 
@@ -2252,7 +2252,7 @@ function BookingNegotiationCard({
     hasNegotiableProviderPrice;
 
   return (
-    <article className="overflow-hidden rounded-3xl border border-line bg-raised shadow-sm transition hover:shadow-md">
+    <article className="overflow-hidden rounded-2xl border border-line bg-raised shadow-sm transition hover:shadow-md">
 
       {/* =================================================
           CARD HEADER
@@ -2274,7 +2274,7 @@ function BookingNegotiationCard({
 
               <div className="flex flex-wrap items-center gap-2">
 
-                <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-fog">
+                <span className="text-xs font-bold text-fog">
                   {providerLabel}
                 </span>
 
@@ -2291,7 +2291,7 @@ function BookingNegotiationCard({
 
                 {status ===
                   "accepted" && (
-                  <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700">
+                  <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
                     Confirmed
                   </span>
                 )}
@@ -2317,7 +2317,7 @@ function BookingNegotiationCard({
 
           <div className="rounded-xl bg-surface px-4 py-3 lg:text-right">
 
-            <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-fog">
+            <p className="text-xs font-bold text-fog">
               Booking reference
             </p>
 
@@ -2443,13 +2443,13 @@ function BookingNegotiationCard({
 
               <div className="flex items-start gap-4">
 
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-raised text-sm font-extrabold text-gold shadow-sm">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-raised text-sm font-bold text-gold shadow-sm">
                   GH
                 </div>
 
                 <div>
 
-                  <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-gold">
+                  <p className="text-xs font-bold text-gold">
                     Quotation received
                   </p>
 
@@ -2469,11 +2469,11 @@ function BookingNegotiationCard({
 
               <div className="shrink-0 rounded-2xl border border-gold/20 bg-raised px-6 py-4 text-left shadow-sm sm:text-right">
 
-                <p className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-fog">
+                <p className="text-xs font-bold text-fog">
                   Provider quotation
                 </p>
 
-                <p className="mt-1 text-2xl font-extrabold tracking-tight text-cream">
+                <p className="mt-1 text-2xl font-bold tracking-tight text-cream">
                   GH₵
                   {money(
                     quotationPrice
@@ -2528,12 +2528,12 @@ function BookingNegotiationCard({
           <div className="mt-6 overflow-hidden rounded-2xl border border-blue-200 bg-gold/10">
             <div className="p-5">
               <div className="flex items-start gap-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-raised text-xs font-extrabold text-gold">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-raised text-xs font-bold text-gold">
                   GH
                 </div>
 
                 <div>
-                  <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-gold">
+                  <p className="text-xs font-bold text-gold">
                     New price received
                   </p>
 
@@ -2587,13 +2587,13 @@ function BookingNegotiationCard({
         {showFallbackNegotiationActions && (
           <div className="mt-6 overflow-hidden rounded-2xl border border-gold/30 bg-gold/10">
             <div className="p-5">
-              <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-gold">
+              <p className="text-xs font-bold text-gold">
                 Provider price available
               </p>
               <p className="mt-2 text-sm text-cream">
                 Review the price from {providerName} and choose how you want to proceed.
               </p>
-              <p className="mt-3 text-2xl font-extrabold text-cream">
+              <p className="mt-3 text-2xl font-bold text-cream">
                 GH₵{money(quotationPrice || providerCounterPrice || vendorCounter || venueCounter)}
               </p>
             </div>
@@ -2632,7 +2632,7 @@ function BookingNegotiationCard({
         {waitingForProvider && (
           <div className="mt-6 rounded-2xl border border-gold/30 bg-gold/10 p-5">
 
-            <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-gold">
+            <p className="text-xs font-bold text-gold">
               Counter offer sent
             </p>
 
@@ -2663,7 +2663,7 @@ function BookingNegotiationCard({
           "pending" && (
           <div className="mt-6 rounded-2xl border border-amber/20 bg-amber/10 p-5">
 
-            <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-amber">
+            <p className="text-xs font-bold text-amber">
               Request submitted
             </p>
 
@@ -2703,13 +2703,13 @@ function BookingNegotiationCard({
                       <Icon name="check" />
                     </span>
 
-                    <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-emerald-700">
+                    <p className="text-xs font-bold text-emerald-700">
                       Agreement confirmed
                     </p>
 
                   </div>
 
-                  <p className="mt-3 text-3xl font-extrabold tracking-tight text-cream">
+                  <p className="mt-3 text-3xl font-bold tracking-tight text-cream">
                     GH₵
                     {money(
                       agreedPrice
@@ -2740,7 +2740,7 @@ function BookingNegotiationCard({
         ].includes(status) && (
           <div className="mt-6 rounded-2xl border border-rose/20 bg-rose/10 p-5">
 
-            <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-rose">
+            <p className="text-xs font-bold text-rose">
               Booking closed
             </p>
 
@@ -2825,14 +2825,14 @@ function NotificationDetailModal({ notification, onClose, onViewBooking }) {
 
   return (
     <div className="fixed inset-0 z-[110] flex items-center justify-center bg-paper/60 p-4 backdrop-blur-xl" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <section role="dialog" aria-modal="true" aria-labelledby="notification-detail-title" className="w-full max-w-lg overflow-hidden rounded-3xl border border-line bg-raised shadow-2xl">
-        <div className="bg-gradient-to-r from-purple-700 to-indigo-700 px-6 py-6 text-cream sm:px-7">
+      <section role="dialog" aria-modal="true" aria-labelledby="notification-detail-title" className="w-full max-w-lg overflow-hidden rounded-2xl border border-line bg-raised shadow-lg">
+        <div className="bg-ink px-6 py-6 text-raised sm:px-7">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-start gap-3">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-raised/15 text-xl"><Icon name={isMessage ? "mail" : "bell"} /></span>
               <div>
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-cream">{isMessage ? "Message" : "Notification details"}</p>
-                <h2 id="notification-detail-title" className="mt-1 text-xl font-extrabold">{notification?.title || (isMessage ? "New message" : "EventFlow update")}</h2>
+                <p className="text-xs font-bold text-raised/70">{isMessage ? "Message" : "Notification details"}</p>
+                <h2 id="notification-detail-title" className="mt-1 text-xl font-bold">{notification?.title || (isMessage ? "New message" : "EventFlow update")}</h2>
               </div>
             </div>
             <button type="button" onClick={onClose} aria-label="Close notification" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-raised/10 text-xl hover:bg-raised/20"><Icon name="x" /></button>
@@ -2840,7 +2840,7 @@ function NotificationDetailModal({ notification, onClose, onViewBooking }) {
         </div>
         <div className="px-6 py-6 sm:px-7">
           <div className="rounded-2xl border border-line bg-surface p-5">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-fog">{type}</p>
+            <p className="text-xs font-bold text-fog">{type}</p>
             <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-cream">{message}</p>
             {notification?.createdAt && <p className="mt-4 border-t border-line pt-3 text-xs text-fog">{new Date(notification.createdAt).toLocaleString("en-GH")}</p>}
           </div>
@@ -2881,7 +2881,7 @@ function ConfirmedBookingRow({ booking }) {
                 {providerName}
               </h3>
 
-              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700">
+              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
                 Agreement confirmed
               </span>
 
@@ -2892,7 +2892,7 @@ function ConfirmedBookingRow({ booking }) {
               {booking?.serviceName || booking?.service || "Event service"}
             </p>
 
-            <p className="mt-1 font-mono text-[10px] text-fog">
+            <p className="mt-1 font-mono text-xs text-fog">
               {itemId(booking)}
             </p>
 
@@ -2902,15 +2902,15 @@ function ConfirmedBookingRow({ booking }) {
 
         <div className="flex flex-col gap-1 sm:items-end">
 
-          <p className="text-[9px] font-extrabold uppercase tracking-wider text-fog">
+          <p className="text-xs font-bold text-fog">
             Agreed price
           </p>
 
-          <p className="text-lg font-extrabold text-cream">
+          <p className="text-lg font-bold text-cream">
             GH₵{money(agreedPrice)}
           </p>
 
-          <p className="text-[11px] font-semibold text-emerald-700">
+          <p className="text-xs font-semibold text-emerald-700">
             Price locked
           </p>
 
@@ -2933,11 +2933,11 @@ function HeroMetric({
   return (
     <div className="border-line px-6 py-5 sm:border-l sm:first:border-l-0">
 
-      <p className="text-xs font-bold uppercase tracking-wider text-fog">
+      <p className="text-xs font-bold text-fog">
         {label}
       </p>
 
-      <p className="mt-1 text-2xl font-extrabold tracking-tight text-cream">
+      <p className="mt-1 text-2xl font-bold tracking-tight text-cream">
         {value}
       </p>
 
@@ -2957,7 +2957,7 @@ function QuickAction({
       className="group flex items-center gap-4 rounded-2xl border border-line bg-raised p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-gold/30 hover:shadow-md"
     >
 
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold/10 text-sm font-extrabold text-gold transition group-hover:bg-gold group-hover:text-cream">
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold/10 text-sm font-bold text-gold transition group-hover:bg-gold group-hover:text-cream">
         <Icon name={icon} />
       </div>
 
@@ -3013,7 +3013,7 @@ function SectionHeading({
 
       <div>
 
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">
+        <p className="text-xs font-bold text-gold">
           {eyebrow}
         </p>
 
@@ -3042,7 +3042,7 @@ function Detail({
   return (
     <div className="min-w-0">
 
-      <p className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-fog">
+      <p className="text-xs font-bold text-fog">
         {label}
       </p>
 
@@ -3084,11 +3084,11 @@ function PriceBox({
       className={`rounded-2xl border p-4 ${classes}`}
     >
 
-      <p className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-fog">
+      <p className="text-xs font-bold text-fog">
         {label}
       </p>
 
-      <p className="mt-2 text-lg font-extrabold text-cream">
+      <p className="mt-2 text-lg font-bold text-cream">
         GH₵
         {money(
           value
@@ -3104,7 +3104,7 @@ function ProviderIcon({
 }) {
   return (
     <div
-      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold ${
+      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xs font-bold ${
         type === "venue"
           ? "bg-amber/10 text-amber"
           : "bg-gold/10 text-gold"
@@ -3129,7 +3129,7 @@ function EventCard({
 
       <div className="flex items-start justify-between gap-4">
 
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gold/10 text-sm font-extrabold text-gold">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gold/10 text-sm font-bold text-gold">
           {event?.icon ||
             "E"}
         </div>
@@ -3189,7 +3189,7 @@ function UpcomingEvent({
 
       <div className="flex items-start gap-4">
 
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold/10 text-sm font-extrabold text-gold">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold/10 text-sm font-bold text-gold">
           {event?.icon ||
             "E"}
         </div>
@@ -3253,7 +3253,7 @@ function SavedItemsSection({
 
         <div>
 
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-fog">
+          <p className="text-xs font-bold text-fog">
             Shortlist
           </p>
 
@@ -3263,7 +3263,7 @@ function SavedItemsSection({
 
         </div>
 
-        <span className="rounded-full bg-surface px-3 py-1 text-xs font-extrabold text-mist">
+        <span className="rounded-full bg-surface px-3 py-1 text-xs font-bold text-mist">
           {items.length}
         </span>
 
@@ -3292,7 +3292,7 @@ function SavedItemsSection({
                   className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3"
                 >
 
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-raised text-xs font-extrabold text-gold shadow-sm">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-raised text-xs font-bold text-gold shadow-sm">
                     {type ===
                     "venue"
                       ? "V"
@@ -3340,7 +3340,7 @@ function EmptyState({
   return (
     <div className="mt-6 rounded-2xl border border-dashed border-line-bright bg-raised p-10 text-center">
 
-      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-surface text-sm font-extrabold text-mist">
+      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-surface text-sm font-bold text-mist">
         <Icon name={icon} />
       </div>
 

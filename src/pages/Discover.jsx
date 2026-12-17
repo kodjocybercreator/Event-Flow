@@ -1,4 +1,5 @@
-import { isPublished, isVendorAccountPublic } from "../lib/listings";
+import { isPublished, isVendorAccountPublic, isVenueVisible } from "../lib/listings";
+import { createAccessChecker } from "../lib/access";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -67,12 +68,13 @@ export default function Discover() {
       setCurrentUser(storedUser);
 
       const allServices = [];
+      const check = createAccessChecker();
 
       storedAccounts
         .filter(
           (account) =>
             account.accountType === "vendor" &&
-            isVendorAccountPublic(account)
+            isVendorAccountPublic(account, check)
         )
         .forEach((vendor) => {
           const vendorEmail = vendor.email?.toLowerCase();
@@ -154,8 +156,9 @@ export default function Discover() {
   }, []);
 
   const listings = useMemo(() => {
+    const venueCheck = createAccessChecker();
     const publishedVenues = venues
-      .filter(isPublished)
+      .filter((venue) => isVenueVisible(venue, venueCheck))
       .map((venue) => ({
         id: venue.id,
         type: "Venues",
@@ -387,7 +390,7 @@ export default function Discover() {
           <div className="relative mx-auto max-w-7xl px-6 pb-24 pt-16 sm:px-8 sm:pb-28 sm:pt-20 lg:px-12 lg:pb-32 lg:pt-24">
             <div>
               <div className="max-w-3xl">
-                <div className="inline-flex items-center gap-2 rounded-xl border border-gold bg-gold/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-gold">
+                <div className="inline-flex items-center gap-2 rounded-xl border border-gold bg-gold/10 px-3 py-1.5 text-xs font-bold text-gold">
                   <span className="h-1.5 w-1.5 rounded-xl bg-gold" />
                   EVENTFLOW MARKETPLACE
                 </div>
@@ -438,7 +441,7 @@ export default function Discover() {
                       </svg>
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-fog">
+                      <p className="text-xs font-bold text-fog">
                         What are you looking for?
                       </p>
                       <input
@@ -465,7 +468,7 @@ export default function Discover() {
                       </svg>
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-fog">
+                      <p className="text-xs font-bold text-fog">
                         Location
                       </p>
                       <input
@@ -485,7 +488,7 @@ export default function Discover() {
                         .getElementById("discover-results")
                         ?.scrollIntoView({ behavior: "smooth", block: "start" });
                     }}
-                    className="flex min-h-[68px] items-center justify-center rounded-xl bg-paper px-8 text-xs font-bold uppercase tracking-[0.15em] text-cream transition-colors duration-200 hover:bg-gold hover:text-cream"
+                    className="flex min-h-[68px] items-center justify-center rounded-xl bg-paper px-8 text-xs font-bold text-cream transition-colors duration-200 hover:bg-gold hover:text-cream"
                   >
                     Search
                   </button>
@@ -493,7 +496,7 @@ export default function Discover() {
 
                 {/* QUICK CATEGORY LINKS */}
                 <div className="mt-8 flex flex-wrap items-start gap-2">
-                  <span className="mr-1 text-xs font-bold uppercase tracking-[0.2em] text-fog">
+                  <span className="mr-1 text-xs font-bold text-fog">
                     Popular:
                   </span>
                   {[
@@ -511,7 +514,7 @@ export default function Discover() {
                           .getElementById("discover-results")
                           ?.scrollIntoView({ behavior: "smooth", block: "start" });
                       }}
-                      className="rounded-xl border border-line bg-paper px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.1em] text-mist transition-colors hover:border-gold hover:bg-gold/10 hover:text-gold"
+                      className="rounded-xl border border-line bg-paper px-3.5 py-1.5 text-xs font-bold text-mist transition-colors hover:border-gold hover:bg-gold/10 hover:text-gold"
                     >
                       {category}
                     </button>
@@ -531,7 +534,7 @@ export default function Discover() {
           <div>
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
+                <p className="text-xs font-bold text-gold">
                   Explore
                 </p>
                 <h2 className="mt-2 text-3xl font-bold tracking-tight text-cream sm:text-4xl">
@@ -553,7 +556,7 @@ export default function Discover() {
                     onClick={() => setActiveCategory(category)}
                     className={`rounded-xl border p-4 text-left transition-colors duration-200 ${
                       active
-                        ? "border-gold bg-gold text-cream shadow-lg shadow-gold/20"
+                        ? "border-gold bg-gold text-cream shadow-sm"
                         : "border-line bg-paper text-cream hover:border-gold/30 hover:shadow-sm"
                     }`}
                   >
@@ -566,7 +569,7 @@ export default function Discover() {
                     >
                       <Icon name={category === "All" ? "grid" : categoryIcons[category]} />
                     </div>
-                    <p className="mt-3 text-xs font-bold uppercase tracking-[0.1em] leading-4">
+                    <p className="mt-3 text-xs font-bold leading-4">
                       {category}
                     </p>
                     <p
@@ -591,7 +594,7 @@ export default function Discover() {
           <div className="mt-12 border-b border-line pb-6">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
+                <p className="text-xs font-bold text-gold">
                   Marketplace
                 </p>
                 <h2 className="mt-2 text-3xl font-bold text-cream">
@@ -614,7 +617,7 @@ export default function Discover() {
                   <button
                     type="button"
                     onClick={clearFilters}
-                    className="rounded-xl border border-line bg-paper px-4 py-2.5 text-sm font-bold uppercase tracking-[0.1em] text-mist transition-colors hover:border-gold hover:text-cream"
+                    className="rounded-xl border border-line bg-paper px-4 py-2.5 text-sm font-bold text-mist transition-colors hover:border-gold hover:text-cream"
                   >
                     Clear filters
                   </button>
@@ -622,7 +625,7 @@ export default function Discover() {
                 <select
                   value={sortBy}
                   onChange={(event) => setSortBy(event.target.value)}
-                  className="rounded-xl border border-line bg-paper px-4 py-2.5 text-sm font-bold uppercase tracking-[0.1em] text-mist outline-none transition-colors focus:border-gold focus:ring-0"
+                  className="rounded-xl border border-line bg-paper px-4 py-2.5 text-sm font-bold text-mist outline-none transition-colors focus:border-gold focus:ring-0"
                 >
                   <option value="recommended">
                     Sort: Recommended
@@ -660,7 +663,7 @@ export default function Discover() {
                 </svg>
                 Filters
                 {activeFilterCount > 0 && (
-                  <span className="rounded-xl bg-gold px-2 py-0.5 text-[10px] text-cream">
+                  <span className="rounded-xl bg-gold px-2 py-0.5 text-xs text-cream">
                     {activeFilterCount}
                   </span>
                 )}
@@ -673,7 +676,7 @@ export default function Discover() {
             {showMobileFilters && (
               <div className="mt-4 grid gap-4 rounded-xl border border-line bg-paper p-4 lg:hidden">
                 <div>
-                  <label className="text-xs font-bold uppercase tracking-[0.2em] text-fog">
+                  <label className="text-xs font-bold text-fog">
                     Search
                   </label>
                   <input
@@ -685,7 +688,7 @@ export default function Discover() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold uppercase tracking-[0.2em] text-fog">
+                  <label className="text-xs font-bold text-fog">
                     Location
                   </label>
                   <input
@@ -757,7 +760,7 @@ export default function Discover() {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="mt-6 rounded-xl bg-paper px-6 py-3 text-xs font-bold uppercase tracking-[0.15em] text-cream transition-colors hover:bg-gold hover:text-cream"
+                className="mt-6 rounded-xl bg-paper px-6 py-3 text-xs font-bold text-cream transition-colors hover:bg-gold hover:text-cream"
               >
                 Clear all filters
               </button>
@@ -804,7 +807,7 @@ export default function Discover() {
 
                       {/* IMAGE OVERLAY */}
                       <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4">
-                        <span className="rounded-xl bg-raised/95 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-mist shadow-sm">
+                        <span className="rounded-xl bg-raised/95 px-3 py-1.5 text-xs font-bold text-mist shadow-sm">
                           {listing.type}
                         </span>
                         <button
@@ -891,7 +894,7 @@ export default function Discover() {
 
                         <div className="mt-8 flex items-end justify-between border-t border-line pt-4">
                           <div>
-                            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-fog">
+                            <p className="text-xs font-bold text-fog">
                               Starting from
                             </p>
                             <p className="mt-1 text-base font-bold text-cream">
@@ -905,7 +908,7 @@ export default function Discover() {
                           </div>
                           <Link
                             to={profileLink}
-                            className="inline-flex items-center gap-2 rounded-xl bg-paper px-6 py-3 text-xs font-bold uppercase tracking-[0.1em] text-cream transition-colors hover:bg-gold hover:text-cream"
+                            className="inline-flex items-center gap-2 rounded-xl bg-paper px-6 py-3 text-xs font-bold text-cream transition-colors hover:bg-gold hover:text-cream"
                           >
                             View
                             <svg
@@ -965,7 +968,7 @@ export default function Discover() {
           <div className="mt-16 overflow-hidden rounded-xl border border-line bg-paper shadow-lg">
             <div className="grid lg:grid-cols-[1fr_1.1fr]">
               <div className="p-8 sm:p-10 lg:p-12">
-                <span className="inline-flex rounded-xl bg-surface px-3 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-gold">
+                <span className="inline-flex rounded-xl bg-surface px-3 py-1.5 text-xs font-bold text-gold">
                   Coming to EventFlow
                 </span>
                 <h2 className="mt-4 text-3xl font-bold tracking-tight text-cream sm:text-4xl">
@@ -979,13 +982,13 @@ export default function Discover() {
                 </p>
                 <div className="mt-8 flex flex-wrap gap-4">
                   <div className="rounded-xl bg-gold/10 px-4 py-3">
-                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-fog">Search</p>
+                    <p className="text-xs font-bold text-fog">Search</p>
                     <p className="mt-1 text-sm font-bold text-cream">
                       By location
                     </p>
                   </div>
                   <div className="rounded-xl bg-gold/10 px-4 py-3">
-                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-fog">Explore</p>
+                    <p className="text-xs font-bold text-fog">Explore</p>
                     <p className="mt-1 text-sm font-bold text-cream">
                       Nearby options
                     </p>
@@ -998,7 +1001,7 @@ export default function Discover() {
                   <div className="absolute right-[18%] top-[40%] h-32 w-32 rounded-xl border border-gold/30" />
                   <div className="absolute bottom-[10%] left-[40%] h-20 w-20 rounded-xl border border-line-200" />
                 </div>
-                <div className="absolute left-[25%] top-[30%] flex h-12 w-12 items-center justify-center rounded-lg bg-paper text-cream shadow-lg shadow-black/20">
+                <div className="absolute left-[25%] top-[30%] flex h-12 w-12 items-center justify-center rounded-lg bg-paper text-cream shadow-sm">
                   <svg
                     viewBox="0 0 24 24"
                     fill="none"
@@ -1017,7 +1020,7 @@ export default function Discover() {
                   <Icon name="camera" />
                 </div>
                 <div className="absolute bottom-6 left-6 rounded-xl border border-line-bright/70 bg-raised/90 px-4 py-3 shadow-lg backdrop-blur">
-                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-fog">
+                  <p className="text-xs font-bold text-fog">
                     EventFlow
                   </p>
                   <p className="mt-1 text-sm font-bold text-cream">
@@ -1033,7 +1036,7 @@ export default function Discover() {
             <div className="absolute -right-20 -top-20 h-64 w-64 rounded-xl bg-gold/20 blur-[120px]" />
             <div className="relative grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
               <div className="max-w-2xl">
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
+                <p className="text-xs font-bold text-gold">
                   For event businesses
                 </p>
                 <h2 className="mt-4 text-3xl font-bold tracking-tight text-cream sm:text-4xl">
@@ -1046,7 +1049,7 @@ export default function Discover() {
               </div>
               <Link
                 to="/register"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-paper px-8 py-4 text-xs font-bold uppercase tracking-[0.15em] text-cream transition-colors hover:bg-gold hover:text-cream"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-paper px-8 py-4 text-xs font-bold text-cream transition-colors hover:bg-gold hover:text-cream"
               >
                 Register your business
                 <svg

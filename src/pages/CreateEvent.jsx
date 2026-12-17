@@ -117,11 +117,11 @@ export default function CreateEvent() {
 
       <main className="mx-auto max-w-3xl px-5 py-10">
         <div className="mb-8">
-          <p className="text-sm font-bold uppercase tracking-wider text-gold">
+          <p className="text-sm font-bold text-gold">
             EventFlow
           </p>
 
-          <h1 className="mt-2 text-3xl font-extrabold text-cream">
+          <h1 className="mt-2 text-3xl font-bold text-cream">
             Create an event
           </h1>
 
@@ -139,7 +139,7 @@ export default function CreateEvent() {
 
         <form
           onSubmit={handleSubmit}
-          className="space-y-6 rounded-3xl border border-line bg-raised p-6 shadow-sm sm:p-8"
+          className="space-y-6 rounded-2xl border border-line bg-raised p-6 shadow-sm sm:p-8"
         >
           <div>
             <label className="text-sm font-bold text-mist">

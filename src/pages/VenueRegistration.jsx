@@ -585,7 +585,7 @@ export default function VenueRegistration() {
         <Navbar />
 
         <main className="mx-auto flex min-h-[80vh] max-w-3xl items-center justify-center px-4 py-12 sm:px-6 sm:py-16">
-          <div className="w-full overflow-hidden rounded-3xl border border-line bg-raised shadow-xl">
+          <div className="w-full overflow-hidden rounded-2xl border border-line bg-raised shadow-md">
             <div className="bg-ink px-6 py-10 text-center text-raised sm:px-10">
               <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-raised/15 ring-8 ring-white/10">
                 <span className="text-4xl">
@@ -593,7 +593,7 @@ export default function VenueRegistration() {
                 </span>
               </div>
 
-              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-raised/70">
+              <p className="text-sm font-semibold text-raised/70">
                 EventFlow Venues
               </p>
 
@@ -658,7 +658,7 @@ export default function VenueRegistration() {
                         />
 
                         {index === 0 && (
-                          <span className="absolute bottom-2 left-2 rounded-full bg-surface/80 px-2 py-1 text-[10px] font-semibold text-cream">
+                          <span className="absolute bottom-2 left-2 rounded-full bg-surface/80 px-2 py-1 text-xs font-semibold text-cream">
                             Cover
                           </span>
                         )}
@@ -711,7 +711,7 @@ export default function VenueRegistration() {
           </div>
 
           <div className="mt-5 max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-gold/20 bg-gold/10 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-gold">
+            <div className="inline-flex items-center gap-2 rounded-full border border-gold/20 bg-gold/10 px-3 py-1.5 text-xs font-bold text-gold">
               <span className="h-1.5 w-1.5 rounded-full bg-gold" />
               EventFlow Venues
             </div>
@@ -738,7 +738,7 @@ export default function VenueRegistration() {
 
         <form onSubmit={handleSubmit}>
           <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-            <div className="overflow-hidden rounded-3xl border border-line bg-raised shadow-sm">
+            <div className="overflow-hidden rounded-2xl border border-line bg-raised shadow-sm">
               {/* VENUE INFORMATION */}
 
               <section className="p-5 sm:p-8">
@@ -1027,7 +1027,7 @@ export default function VenueRegistration() {
 
                               {index ===
                                 0 && (
-                                <span className="absolute left-2 top-2 rounded-full bg-gold px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-cream">
+                                <span className="absolute left-2 top-2 rounded-full bg-gold px-2.5 py-1 text-xs font-bold text-cream">
                                   Cover photo
                                 </span>
                               )}
@@ -1042,7 +1042,7 @@ export default function VenueRegistration() {
                                         image.id
                                       )
                                     }
-                                    className="flex-1 rounded-lg bg-raised/95 px-2 py-2 text-[10px] font-bold text-cream shadow-sm"
+                                    className="flex-1 rounded-lg bg-raised/95 px-2 py-2 text-xs font-bold text-cream shadow-sm"
                                   >
                                     Set Cover
                                   </button>
@@ -1055,7 +1055,7 @@ export default function VenueRegistration() {
                                       image.id
                                     )
                                   }
-                                  className="rounded-lg bg-rose px-3 py-2 text-[10px] font-bold text-cream shadow-sm"
+                                  className="rounded-lg bg-rose px-3 py-2 text-xs font-bold text-cream shadow-sm"
                                 >
                                   Remove
                                 </button>
@@ -1299,7 +1299,7 @@ export default function VenueRegistration() {
             {/* SIDEBAR */}
 
             <aside className="space-y-5">
-              <div className="rounded-3xl bg-ink p-6 text-raised shadow-sm">
+              <div className="rounded-2xl bg-ink p-6 text-raised shadow-sm">
                 <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-raised/15 text-xl">
                   <Icon name="sparkle" />
                 </div>
@@ -1348,8 +1348,8 @@ export default function VenueRegistration() {
                 </div>
               </div>
 
-              <div className="rounded-3xl border border-line bg-raised p-6 shadow-sm">
-                <p className="text-xs font-bold uppercase tracking-wider text-fog">
+              <div className="rounded-2xl border border-line bg-raised p-6 shadow-sm">
+                <p className="text-xs font-bold text-fog">
                   Registration checklist
                 </p>
 
@@ -1410,7 +1410,7 @@ export default function VenueRegistration() {
                 </div>
               </div>
 
-              <div className="rounded-3xl border border-line bg-raised p-6 shadow-sm">
+              <div className="rounded-2xl border border-line bg-raised p-6 shadow-sm">
                 <p className="text-sm font-bold text-cream">
                   Need to update your venue later?
                 </p>

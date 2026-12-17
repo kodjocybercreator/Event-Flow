@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import CommissionPanel from "../components/billing/CommissionPanel";
 import { sendExternalNotification, withDelivery } from "../lib/notifications";
 import CommissionStatus from "../components/CommissionStatus";
 import { Icon } from "../components/ui/Icon";
@@ -1050,7 +1051,7 @@ export default function VenueDashboard() {
         <div className="border-b border-line p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-wider text-gold-dim">
+              <p className="text-xs font-semibold text-gold-dim">
                 {booking.eventType || "Event booking"}
               </p>
 
@@ -1125,11 +1126,7 @@ export default function VenueDashboard() {
             </div>
           )}
 
-          <CommissionStatus
-            booking={booking}
-            canSettle
-            onSettled={() => refreshBookings()}
-          />
+          <CommissionStatus booking={booking} />
 
           {needsVenueResponse && (
             <p className="rounded-xl border border-gold/20 bg-gold/10 p-3 text-sm text-gold-dim">
@@ -1214,7 +1211,7 @@ export default function VenueDashboard() {
               Venue partner portal
             </div>
 
-            <h1 className="text-3xl font-extrabold tracking-tight text-cream sm:text-4xl">
+            <h1 className="text-3xl font-bold tracking-tight text-cream sm:text-4xl">
               Venue Dashboard
             </h1>
 
@@ -1260,7 +1257,7 @@ export default function VenueDashboard() {
           </div>
         )}
 
-        <div className="mb-8 overflow-hidden rounded-3xl bg-ink p-6 text-raised shadow-lg sm:p-8">
+        <div className="mb-8 overflow-hidden rounded-2xl bg-ink p-6 text-raised shadow-lg sm:p-8">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
             <div>
               <p className="text-sm font-medium text-raised/70">
@@ -1282,7 +1279,7 @@ export default function VenueDashboard() {
 
             <div className="rounded-2xl border border-white/20 bg-raised/10 p-5 backdrop-blur-xl">
               <p className="text-sm text-raised/80">Your venues</p>
-              <p className="mt-2 text-3xl font-extrabold">
+              <p className="mt-2 text-3xl font-bold">
                 {ownedVenues.length}
               </p>
               <p className="mt-1 text-xs text-raised/70">
@@ -1302,7 +1299,7 @@ export default function VenueDashboard() {
                 <Icon name="camera" />
               </span>
             </div>
-            <p className="mt-4 text-3xl font-extrabold">
+            <p className="mt-4 text-3xl font-bold">
               {venueBookings.length}
             </p>
             <p className="mt-1 text-xs text-mist">
@@ -1319,7 +1316,7 @@ export default function VenueDashboard() {
                 <Icon name="clock" />
               </span>
             </div>
-            <p className="mt-4 text-3xl font-extrabold">
+            <p className="mt-4 text-3xl font-bold">
               {pendingBookings.length}
             </p>
             <p className="mt-1 text-xs text-mist">
@@ -1336,7 +1333,7 @@ export default function VenueDashboard() {
                 <Icon name="check" />
               </span>
             </div>
-            <p className="mt-4 text-3xl font-extrabold">
+            <p className="mt-4 text-3xl font-bold">
               {acceptedBookings.length}
             </p>
             <p className="mt-1 text-xs text-mist">
@@ -1353,7 +1350,7 @@ export default function VenueDashboard() {
                 <Icon name="bell" />
               </span>
             </div>
-            <p className="mt-4 text-3xl font-extrabold">
+            <p className="mt-4 text-3xl font-bold">
               {unreadNotifications}
             </p>
             <p className="mt-1 text-xs text-mist">
@@ -1404,6 +1401,8 @@ export default function VenueDashboard() {
 
         {activeTab === "overview" && (
           <div className="space-y-8">
+            {user && <CommissionPanel user={user} />}
+
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
               <div className="rounded-2xl border border-line bg-raised p-6 shadow-sm lg:col-span-2">
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1529,7 +1528,7 @@ export default function VenueDashboard() {
                       <p className="text-sm text-mist">
                         Total agreed booking value
                       </p>
-                      <p className="mt-1 text-2xl font-extrabold text-cream">
+                      <p className="mt-1 text-2xl font-bold text-cream">
                         {formatPrice(totalRevenue)}
                       </p>
                     </div>
@@ -1700,7 +1699,7 @@ export default function VenueDashboard() {
                           <p className="text-xs font-medium text-gold-dim">
                             Organizer's offer
                           </p>
-                          <p className="mt-2 text-xl font-extrabold text-gold-dim">
+                          <p className="mt-2 text-xl font-bold text-gold-dim">
                             {formatPrice(getOrganizerCounterPrice(booking))}
                           </p>
                         </div>
@@ -1855,7 +1854,7 @@ export default function VenueDashboard() {
                           Capacity: {venue.capacity || "Not specified"}
                         </p>
 
-                        <p className="mt-3 text-xl font-extrabold text-gold-dim">
+                        <p className="mt-3 text-xl font-bold text-gold-dim">
                           {formatPrice(venue.price)}
                         </p>
 
@@ -2011,12 +2010,12 @@ export default function VenueDashboard() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="venue-quote-title"
-            className="my-auto w-full max-w-lg overflow-hidden rounded-2xl bg-raised shadow-2xl"
+            className="my-auto w-full max-w-lg overflow-hidden rounded-2xl bg-raised shadow-lg"
           >
             <div className="bg-ink px-6 py-5 text-raised">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-raised/70">
+                  <p className="text-xs font-semibold text-raised/70">
                     Venue quotation
                   </p>
 
@@ -2174,11 +2173,11 @@ export default function VenueDashboard() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="venue-booking-details-title"
-            className="my-auto max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-raised shadow-2xl"
+            className="my-auto max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-raised shadow-lg"
           >
             <div className="sticky top-0 flex items-start justify-between gap-4 border-b border-line bg-raised px-6 py-5">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-gold-dim">
+                <p className="text-xs font-semibold text-gold-dim">
                   Booking details
                 </p>
 
@@ -2319,7 +2318,7 @@ export default function VenueDashboard() {
                     <span className="text-sm font-semibold text-mist">
                       Agreed price
                     </span>
-                    <span className="text-lg font-extrabold text-emerald-700">
+                    <span className="text-lg font-bold text-emerald-700">
                       {formatPrice(getAgreedPrice(selectedBooking))}
                     </span>
                   </div>
