@@ -36,8 +36,8 @@ const columns = [
 export default function Footer() {
   return (
     <footer className="border-t border-line bg-raised pb-4">
-      <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:px-12">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
+      <div className="mx-auto max-w-7xl px-5 py-8 sm:py-14 sm:px-8 lg:px-12">
+        <div className="grid gap-6 sm:gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
           <div>
             <Link to="/" className="inline-flex items-center gap-3">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gold text-sm font-bold text-raised">
@@ -68,7 +68,7 @@ export default function Footer() {
           ))}
         </div>
 
-        <div className="mt-12 flex flex-col gap-2 border-t border-line pt-6 text-xs text-fog sm:flex-row sm:justify-between">
+        <div className="mt-8 sm:mt-12 flex flex-col gap-2 border-t border-line pt-6 text-xs text-fog sm:flex-row sm:justify-between">
           <p className="flex items-center gap-2">
             <GhanaFlag />
             <span>© {new Date().getFullYear()} EventFlow</span>

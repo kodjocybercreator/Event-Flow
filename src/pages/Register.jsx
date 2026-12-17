@@ -262,7 +262,7 @@ export default function Register() {
     <div className="min-h-screen bg-paper text-cream">
       <Navbar />
 
-      <main className="relative overflow-hidden px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+      <main className="relative overflow-hidden px-4 py-6 sm:py-10 sm:px-6 lg:px-8 lg:py-14">
         {/* Background decoration */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute -left-40 top-20 h-80 w-80 rounded-full bg-gold/15/50 blur-3xl" />
@@ -274,7 +274,7 @@ export default function Register() {
               LEFT INFORMATION PANEL
           ====================================================== */}
 
-          <div className="hidden bg-paper p-10 text-cream lg:flex lg:flex-col lg:justify-between xl:p-14">
+          <div className="hidden bg-paper p-5 sm:p-10 text-cream lg:flex lg:flex-col lg:justify-between xl:p-14">
             <div>
               <Link
                 to="/"
@@ -289,12 +289,12 @@ export default function Register() {
                 </span>
               </Link>
 
-              <div className="mt-20">
+              <div className="mt-12 sm:mt-20">
                 <p className="text-xs font-bold text-gold">
                   Get started
                 </p>
 
-                <h1 className="mt-4 text-4xl font-bold leading-tight tracking-tight xl:text-5xl">
+                <h1 className="mt-4 text-3xl sm:text-4xl font-bold leading-tight tracking-tight xl:text-5xl">
                   Everything you need for your event.
                 </h1>
 

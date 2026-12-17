@@ -61,7 +61,7 @@ function Column({ title, hint, count, children, empty }) {
         <span className="text-2xl font-bold tabular-nums text-cream">{count}</span>
       </header>
       {count === 0 ? (
-        <p className="px-5 py-8 text-sm text-mist">{empty}</p>
+        <p className="px-5 py-6 sm:py-8 text-sm text-mist">{empty}</p>
       ) : (
         <ul className="divide-y divide-line">{children}</ul>
       )}

@@ -681,7 +681,7 @@ function VendorDashboard() {
       <div className="min-h-screen bg-paper">
         <Navbar />
 
-        <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <main className="mx-auto max-w-7xl px-4 py-6 sm:py-8 sm:px-6 lg:px-8">
           <div className="animate-pulse space-y-6">
             <div className="h-48 rounded-2xl bg-raised" />
 
@@ -694,7 +694,7 @@ function VendorDashboard() {
               ))}
             </div>
 
-            <div className="h-96 rounded-2xl bg-raised" />
+            <div className="h-56 sm:h-96 rounded-2xl bg-raised" />
           </div>
         </main>
       </div>
@@ -999,7 +999,7 @@ function VendorDashboard() {
                   </div>
 
                   {recentBookings.length === 0 ? (
-                    <div className="px-6 py-16 text-center">
+                    <div className="px-6 py-10 sm:py-16 text-center">
                       <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-surface text-fog">
                         <Icon name="calendar" className="h-6 w-6" />
                       </div>
@@ -1163,7 +1163,7 @@ function VendorDashboard() {
                     </div>
 
                     {services.length === 0 ? (
-                      <div className="mt-5 rounded-2xl border border-dashed border-line bg-surface/60 px-5 py-8 text-center">
+                      <div className="mt-5 rounded-2xl border border-dashed border-line bg-surface/60 px-5 py-6 sm:py-8 text-center">
                         <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-raised text-fog shadow-sm">
                           <Icon
                             name="plus"
@@ -1296,7 +1296,7 @@ function VendorDashboard() {
 
                 {pendingRequests.length === 0 &&
                 counterOffers.length === 0 ? (
-                  <div className="px-6 py-16 text-center">
+                  <div className="px-6 py-10 sm:py-16 text-center">
                     <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-surface text-fog">
                       <Icon
                         name="check"
@@ -1514,7 +1514,7 @@ function VendorDashboard() {
               </div>
 
               {notifications.length === 0 ? (
-                <div className="px-5 py-8">
+                <div className="px-5 py-6 sm:py-8">
                   <p className="text-sm font-bold text-cream">
                     You're all caught up.
                   </p>

@@ -105,7 +105,7 @@ export default function AdminAnalytics() {
   return (
     <div className="min-h-screen bg-surface text-cream">
       <Navbar />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:py-8 sm:px-6 lg:px-8 lg:py-12">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-bold text-gold">Platform analytics</p>

@@ -525,8 +525,8 @@ export default function VendorServices() {
       <div className="min-h-screen bg-[#f7f7fb]">
         <Navbar />
 
-        <main className="mx-auto flex min-h-[calc(100vh-80px)] max-w-3xl items-center justify-center px-5 py-16">
-          <div className="w-full rounded-2xl border border-line bg-raised p-8 text-center shadow-sm sm:p-12">
+        <main className="mx-auto flex min-h-[calc(100vh-80px)] max-w-3xl items-center justify-center px-5 py-10 sm:py-16">
+          <div className="w-full rounded-2xl border border-line bg-raised p-5 text-center shadow-sm sm:p-12">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gold/10 text-2xl">
               <Icon name="lock" />
             </div>
@@ -1164,7 +1164,7 @@ export default function VendorServices() {
           ==================================================== */}
 
           {filteredServices.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-line-bright bg-raised px-6 py-14 text-center md:col-span-2 xl:col-span-3">
+            <div className="rounded-2xl border border-dashed border-line-bright bg-raised px-6 py-8 sm:py-14 text-center md:col-span-2 xl:col-span-3">
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-surface text-2xl">
                 <Icon name={services.length === 0 ? "box" : "search"} />
               </div>
@@ -1234,7 +1234,7 @@ export default function VendorServices() {
             FOOTER
         ====================================================== */}
 
-        <div className="py-8 text-center">
+        <div className="py-6 sm:py-8 text-center">
           <Link
             to="/dashboard/vendor"
             className="inline-flex items-center gap-2 text-sm font-bold text-gold transition hover:text-gold-dim"

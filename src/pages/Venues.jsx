@@ -364,11 +364,11 @@ export default function Venues() {
           <div className="absolute -right-32 -top-32 h-80 w-80 rounded-full bg-gold/20 blur-3xl" />
           <div className="absolute -bottom-40 left-1/4 h-96 w-96 rounded-full bg-gold/10 blur-3xl" />
 
-          <div className="relative mx-auto max-w-7xl px-5 pb-24 pt-12 sm:px-6 sm:pt-16 lg:px-8 lg:pb-28">
+          <div className="relative mx-auto max-w-7xl px-5 pb-12 sm:pb-24 pt-12 sm:px-6 sm:pt-16 lg:px-8 lg:pb-28">
             <div className="max-w-3xl">
               <DiscoverTabs />
 
-              <h1 className="mt-6 text-4xl font-bold leading-tight tracking-tight text-cream sm:text-5xl lg:text-6xl">
+              <h1 className="mt-6 text-3xl font-bold leading-tight tracking-tight text-cream sm:text-5xl lg:text-6xl">
                 Venues and places to stay.
               </h1>
 
@@ -520,7 +520,7 @@ export default function Venues() {
         ====================================================== */}
         <section
           id="venue-results"
-          className="mx-auto max-w-7xl scroll-mt-24 px-5 py-10 sm:px-6 lg:px-8 lg:py-14"
+          className="mx-auto max-w-7xl scroll-mt-24 px-5 py-6 sm:py-10 sm:px-6 lg:px-8 lg:py-14"
         >
           {/* Results header */}
           <div className="flex flex-col gap-5 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
@@ -650,7 +650,7 @@ export default function Venues() {
             </div>
           ) : (
             <section className="mt-8 overflow-hidden rounded-2xl border border-line bg-raised">
-              <div className="flex flex-col items-center px-6 py-20 text-center">
+              <div className="flex flex-col items-center px-6 py-12 sm:py-20 text-center">
                 <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-gold/10">
                   <svg
                     viewBox="0 0 24 24"
@@ -693,10 +693,10 @@ export default function Venues() {
             VENUE OWNER CTA
         ====================================================== */}
         <section className="mx-auto max-w-7xl px-5 pb-14 sm:px-6 lg:px-8 lg:pb-20">
-          <div className="relative overflow-hidden rounded-2xl bg-paper px-6 py-10 sm:px-10 sm:py-12">
+          <div className="relative overflow-hidden rounded-2xl bg-paper px-6 py-6 sm:px-10 sm:py-12">
             <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-gold/20 blur-3xl" />
 
-            <div className="relative flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
+            <div className="relative flex flex-col gap-5 sm:gap-8 md:flex-row md:items-center md:justify-between">
               <div className="max-w-2xl">
                 <span className="text-xs font-bold text-gold">
                   Venue owners

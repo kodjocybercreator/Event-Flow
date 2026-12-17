@@ -268,7 +268,7 @@ export default function Login() {
     <div className="min-h-screen bg-paper text-cream">
       <Navbar />
 
-      <main className="relative flex min-h-[calc(100vh-80px)] items-center overflow-hidden px-4 py-10 sm:px-6 lg:px-8">
+      <main className="relative flex min-h-[calc(100vh-80px)] items-center overflow-hidden px-4 py-6 sm:py-10 sm:px-6 lg:px-8">
         {/* Background decoration */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute -left-32 -top-32 h-72 w-72 rounded-full bg-gold/10 blur-3xl" />
@@ -277,7 +277,7 @@ export default function Login() {
 
         <div className="relative mx-auto grid w-full max-w-6xl overflow-hidden rounded-2xl border border-line bg-raised shadow-sm lg:grid-cols-2">
           {/* Left panel */}
-          <div className="hidden bg-paper p-10 text-cream lg:flex lg:flex-col lg:justify-between xl:p-14">
+          <div className="hidden bg-paper p-5 sm:p-10 text-cream lg:flex lg:flex-col lg:justify-between xl:p-14">
             <div>
               <Link
                 to="/"
@@ -292,12 +292,12 @@ export default function Login() {
                 </span>
               </Link>
 
-              <div className="mt-20 max-w-md">
+              <div className="mt-12 sm:mt-20 max-w-md">
                 <p className="text-xs font-bold text-gold">
                   Your event marketplace
                 </p>
 
-                <h1 className="mt-4 text-4xl font-bold leading-tight tracking-tight xl:text-5xl">
+                <h1 className="mt-4 text-3xl sm:text-4xl font-bold leading-tight tracking-tight xl:text-5xl">
                   Bring your event together in one place.
                 </h1>
 

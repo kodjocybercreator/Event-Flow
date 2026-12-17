@@ -1,5 +1,7 @@
 import { OCCUPANCY_OPTIONS, ROOM_TYPES, newRoom, roomTypeById, sleepsLabel } from "../../lib/stays";
 
+const WORDS = ["One", "Two", "Three", "Four", "Five", "Six"];
+
 const field =
   "w-full rounded-lg border border-line-bright bg-raised px-3 py-2.5 text-sm text-cream outline-none focus:border-gold focus:ring-2 focus:ring-gold/20";
 
@@ -32,7 +34,7 @@ export default function RoomsEditor({ rooms, onChange }) {
               <select value={room.sleeps} onChange={(event) => update(room.id, { sleeps: Number(event.target.value) })} className={`${field} mt-1`}>
                 {OCCUPANCY_OPTIONS.map((count) => (
                   <option key={count} value={count}>
-                    {count === 1 ? "One in a room" : count === 2 ? "Two in a room" : `${count} in a room`}
+                    {WORDS[count - 1]}
                   </option>
                 ))}
               </select>

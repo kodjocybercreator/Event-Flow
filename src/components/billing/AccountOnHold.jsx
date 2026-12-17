@@ -33,7 +33,7 @@ export default function AccountOnHold({ user }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-5 py-10">
+      <main className="mx-auto max-w-3xl px-5 py-6 sm:py-10">
         <h1 className="text-2xl font-bold text-cream sm:text-3xl">Your account is on hold</h1>
         <p className="mt-3 text-base leading-7 text-mist">
           {oldest

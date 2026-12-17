@@ -80,7 +80,7 @@ function HeroMedia() {
   const poster = ghanaPhotos.accraArch;
 
   return (
-    <figure className="relative h-full min-h-[340px] overflow-hidden rounded-2xl bg-elevated sm:min-h-[440px]">
+    <figure className="relative h-full min-h-[220px] overflow-hidden rounded-2xl bg-elevated sm:min-h-[440px]">
       {playVideo ? (
         <video
           className="absolute inset-0 h-full w-full object-cover"
@@ -175,8 +175,8 @@ export default function Home() {
 
       <main>
         {/* HERO */}
-        <section className="mx-auto max-w-7xl px-5 pb-16 pt-10 sm:px-8 lg:px-12 lg:pb-24 lg:pt-16">
-          <div className="grid items-stretch gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
+        <section className="mx-auto max-w-7xl px-5 pb-10 sm:pb-16 pt-10 sm:px-8 lg:px-12 lg:pb-24 lg:pt-16">
+          <div className="grid items-stretch gap-6 sm:gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
             <div className="flex flex-col justify-center">
               <p className="text-sm font-medium text-gold-dim">Event planning, made in Ghana</p>
 
@@ -204,7 +204,7 @@ export default function Home() {
         </section>
 
         {/* OCCASIONS */}
-        <section className="border-t border-line bg-raised py-16 lg:py-24">
+        <section className="border-t border-line bg-raised py-10 sm:py-16 lg:py-24">
           <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <h2 className="max-w-xl text-3xl font-bold tracking-tight sm:text-4xl">
@@ -215,18 +215,19 @@ export default function Home() {
               </Link>
             </div>
 
-            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {/* Phones: a swipeable row of small cards. Wider screens: a grid. */}
+            <div className="-mx-5 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:mt-10 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
               {occasions.map((item) => (
                 <Link
                   key={item.name}
                   to="/discover"
-                  className="group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-elevated"
+                  className="group relative block aspect-[3/4] w-[62%] shrink-0 snap-start overflow-hidden rounded-2xl bg-elevated sm:aspect-[4/5] sm:w-auto"
                 >
-                  <Photo photo={item.photo} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="transition-transform duration-500 group-hover:scale-[1.03]" />
+                  <Photo photo={item.photo} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 62vw" className="transition-transform duration-500 group-hover:scale-[1.03]" />
                   <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-transparent" />
-                  <div className="absolute inset-x-0 bottom-0 p-5 text-raised">
-                    <h3 className="text-lg font-semibold">{item.name}</h3>
-                    <p className="mt-1 text-sm text-raised/75">{item.note}</p>
+                  <div className="absolute inset-x-0 bottom-0 p-3.5 text-raised sm:p-5">
+                    <h3 className="text-base font-semibold sm:text-lg">{item.name}</h3>
+                    <p className="mt-0.5 text-xs text-raised/75 sm:mt-1 sm:text-sm">{item.note}</p>
                   </div>
                 </Link>
               ))}
@@ -248,8 +249,8 @@ export default function Home() {
         </section>
 
         {/* HOW IT WORKS */}
-        <section id="how-it-works" className="py-16 lg:py-24">
-          <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:px-12">
+        <section id="how-it-works" className="py-10 sm:py-16 lg:py-24">
+          <div className="mx-auto grid max-w-7xl gap-6 sm:gap-12 px-5 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:px-12">
             <div>
               <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
                 No more chasing people on WhatsApp.
@@ -280,9 +281,9 @@ export default function Home() {
         </section>
 
         {/* SERVICES */}
-        <section className="border-y border-line bg-raised py-16 lg:py-24">
+        <section className="border-y border-line bg-raised py-10 sm:py-16 lg:py-24">
           <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-            <div className="grid gap-12 lg:grid-cols-[1fr_1.4fr]">
+            <div className="grid gap-6 sm:gap-12 lg:grid-cols-[1fr_1.4fr]">
               <div>
                 <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
                   Every role, one marketplace.
@@ -291,7 +292,7 @@ export default function Home() {
                   Compare portfolios and starting prices, then message the ones
                   you like. Prices are agreed with each provider, never fixed by us.
                 </p>
-                <div className="mt-8 aspect-[4/3] overflow-hidden rounded-2xl">
+                <div className="mt-6 aspect-[16/10] overflow-hidden rounded-2xl sm:mt-8 sm:aspect-[4/3]">
                   <Photo photo={ghanaPhotos.bridalDetails} sizes="(min-width: 1024px) 35vw, 100vw" />
                 </div>
               </div>
@@ -321,10 +322,10 @@ export default function Home() {
         </section>
 
         {/* FOR BUSINESSES */}
-        <section id="businesses" className="py-16 lg:py-24">
+        <section id="businesses" className="py-10 sm:py-16 lg:py-24">
           <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
             <div className="grid overflow-hidden rounded-2xl bg-ink text-raised lg:grid-cols-2">
-              <div className="p-8 sm:p-12">
+              <div className="p-5 sm:p-12">
                 <p className="text-sm font-medium text-gold">For vendors and venue owners</p>
                 <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
                   Get booked by people already planning.
@@ -348,7 +349,7 @@ export default function Home() {
                   </Link>
                 </div>
               </div>
-              <div className="relative min-h-[260px]">
+              <div className="relative min-h-[200px] sm:min-h-[260px]">
                 <Photo photo={ghanaPhotos.dancer} sizes="(min-width: 1024px) 50vw, 100vw" />
                 <span className="absolute bottom-3 right-4 text-[11px] text-raised/80">
                   {ghanaPhotos.dancer.credit}
@@ -359,7 +360,7 @@ export default function Home() {
         </section>
 
         {/* CLOSING */}
-        <section className="px-5 pb-20 text-center sm:px-8 lg:pb-28">
+        <section className="px-5 pb-10 sm:pb-20 text-center sm:px-8 lg:pb-28">
           <h2 className="mx-auto max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">
             Your next event starts with one message.
           </h2>

@@ -250,7 +250,7 @@ function AdminLogin() {
         <div className="relative hidden overflow-hidden bg-ink lg:flex">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.22),transparent_35%),radial-gradient(circle_at_bottom_left,rgba(0,0,0,0.2),transparent_40%)]" />
 
-          <div className="relative flex w-full flex-col justify-between p-12 xl:p-16">
+          <div className="relative flex w-full flex-col justify-between p-6 sm:p-12 xl:p-16">
             <div>
               <div className="flex items-center gap-3">
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-raised text-xl font-bold text-ink shadow-lg">
@@ -268,12 +268,12 @@ function AdminLogin() {
                 </div>
               </div>
 
-              <div className="mt-24 max-w-xl">
+              <div className="mt-12 sm:mt-24 max-w-xl">
                 <p className="text-sm font-semibold text-raised/70">
                   Secure Operations
                 </p>
 
-                <h1 className="mt-4 text-5xl font-bold leading-tight text-raised">
+                <h1 className="mt-4 text-3xl sm:text-5xl font-bold leading-tight text-raised">
                   Manage your event marketplace with confidence.
                 </h1>
 
@@ -307,7 +307,7 @@ function AdminLogin() {
         </div>
 
         {/* Login panel */}
-        <div className="flex items-center justify-center bg-surface px-5 py-10 sm:px-8">
+        <div className="flex items-center justify-center bg-surface px-5 py-6 sm:py-10 sm:px-8">
           <div className="w-full max-w-md">
             <div className="mb-8 lg:hidden">
               <div className="flex items-center gap-3">

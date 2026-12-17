@@ -1638,11 +1638,11 @@ export default function OrganizerDashboard() {
 
         <section className="eventflow-hero overflow-hidden rounded-2xl border border-line bg-raised shadow-sm">
 
-          <div className="relative px-6 py-8 sm:px-8 lg:px-10 lg:py-10">
+          <div className="relative px-6 py-6 sm:py-8 sm:px-8 lg:px-10 lg:py-10">
 
             <div className="absolute right-0 top-0 h-48 w-48 rounded-full bg-gold/15/50 blur-3xl" />
 
-            <div className="relative flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
+            <div className="relative flex flex-col justify-between gap-5 sm:gap-8 lg:flex-row lg:items-center">
 
               <div className="max-w-3xl">
 
@@ -1758,7 +1758,7 @@ export default function OrganizerDashboard() {
           </div>
 
           {notifications.length === 0 ? (
-            <div className="px-6 py-8 text-center">
+            <div className="px-6 py-6 sm:py-8 text-center">
               <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-surface text-lg"><Icon name="check" /></div>
               <p className="mt-3 text-sm font-bold text-cream">You're all caught up</p>
               <p className="mt-1 text-xs text-mist">New provider responses and booking updates will appear here.</p>
@@ -1847,7 +1847,7 @@ export default function OrganizerDashboard() {
             PROVIDER NEGOTIATIONS
         ================================================= */}
 
-        <section id="organizer-provider-negotiations" className="eventflow-negotiations mt-12 scroll-mt-6 rounded-2xl border border-line bg-raised p-5 sm:p-7">
+        <section id="organizer-provider-negotiations" className="eventflow-negotiations mt-8 sm:mt-12 scroll-mt-6 rounded-2xl border border-line bg-raised p-5 sm:p-7">
 
           <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
 
@@ -2121,7 +2121,7 @@ export default function OrganizerDashboard() {
           FOOTER
       ================================================= */}
 
-      <footer className="mt-16 border-t border-line bg-raised">
+      <footer className="mt-10 sm:mt-16 border-t border-line bg-raised">
 
         <div className="mx-auto flex max-w-[1500px] flex-col justify-between gap-3 px-5 py-7 text-sm text-mist sm:flex-row sm:items-center sm:px-6 lg:px-8">
 
@@ -3345,7 +3345,7 @@ function EmptyState({
   action,
 }) {
   return (
-    <div className="mt-6 rounded-2xl border border-dashed border-line-bright bg-raised p-10 text-center">
+    <div className="mt-6 rounded-2xl border border-dashed border-line-bright bg-raised p-5 sm:p-10 text-center">
 
       <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-surface text-sm font-bold text-mist">
         <Icon name={icon} />

@@ -976,7 +976,7 @@ export default function VendorRegistration() {
     <div className="min-h-screen bg-paper text-cream">
       <Navbar />
 
-      <main className="relative overflow-hidden px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+      <main className="relative overflow-hidden px-4 py-6 sm:py-10 sm:px-6 lg:px-8 lg:py-14">
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute -left-40 top-20 h-80 w-80 rounded-full bg-gold/15/50 blur-3xl" />
 

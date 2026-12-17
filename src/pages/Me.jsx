@@ -291,7 +291,7 @@ export default function Me() {
         {/* PROFILE HERO */}
         <section className="overflow-hidden rounded-2xl border border-line/80 bg-raised shadow-sm">
           <div className="relative h-36 overflow-hidden bg-gradient-to-r from-[#30205d] via-[#5835a0] to-[#7455cb] sm:h-44">
-            <div className="absolute -right-12 -top-24 h-64 w-64 rounded-full border border-line" />
+            <div className="absolute -right-12 -top-24 h-44 sm:h-64 w-64 rounded-full border border-line" />
             <div className="absolute -right-1 -top-12 h-48 w-48 rounded-full border border-line" />
             <div className="absolute -bottom-20 left-1/3 h-52 w-52 rounded-full bg-raised/5" />
 

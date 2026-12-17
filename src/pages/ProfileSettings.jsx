@@ -103,7 +103,7 @@ export default function ProfileSettings() {
     <div className="min-h-screen bg-paper">
       <Navbar />
 
-      <main className="mx-auto max-w-2xl px-5 py-10 sm:px-8">
+      <main className="mx-auto max-w-2xl px-5 py-6 sm:py-10 sm:px-8">
         <Link to={DASHBOARD[role] || "/"} className="text-sm text-mist hover:text-cream">
           Back to dashboard
         </Link>

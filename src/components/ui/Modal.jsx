@@ -25,7 +25,7 @@ export function Modal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             transition={{ duration: 0.3 }}
-            className={`fixed left-[50%] top-[50%] z-50 -translate-x-1/2 -translate-y-1/2 w-full max-w-2xl overflow-hidden rounded-2xl border border-white/20 bg-raised shadow-lg p-8 text-cream ${className}`}
+            className={`fixed left-[50%] top-[50%] z-50 -translate-x-1/2 -translate-y-1/2 w-full max-w-2xl overflow-hidden rounded-2xl border border-white/20 bg-raised shadow-lg p-5 sm:p-8 text-cream ${className}`}
           >
             {title && (
               <div className="mb-6">

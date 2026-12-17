@@ -391,7 +391,7 @@ export default function Discover() {
             <div className="absolute -right-48 -top-48 h-[600px] w-[600px] rounded-full bg-gold/10 blur-[120px]" />
           </div>
 
-          <div className="relative mx-auto max-w-7xl px-6 pb-24 pt-16 sm:px-8 sm:pb-28 sm:pt-20 lg:px-12 lg:pb-32 lg:pt-24">
+          <div className="relative mx-auto max-w-7xl px-6 pb-12 pt-8 sm:px-8 sm:pb-28 sm:pt-20 lg:px-12 lg:pb-32 lg:pt-24">
             <div>
               <div className="max-w-3xl">
                 <DiscoverTabs />
@@ -400,7 +400,7 @@ export default function Discover() {
                   initial={{ opacity: 0, y: 40 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.7 }}
-                  className="mt-6 text-4xl font-bold tracking-tight text-cream sm:text-5xl lg:text-6xl leading-[1]"
+                  className="mt-6 text-3xl font-bold tracking-tight text-cream sm:text-5xl lg:text-6xl leading-[1]"
                 >
                   Find the people and places{' '}
                   <span className="block text-gold">
@@ -489,7 +489,7 @@ export default function Discover() {
                         .getElementById("discover-results")
                         ?.scrollIntoView({ behavior: "smooth", block: "start" });
                     }}
-                    className="flex min-h-[68px] items-center justify-center rounded-xl bg-paper px-8 text-xs font-bold text-cream transition-colors duration-200 hover:bg-gold hover:text-cream"
+                    className="flex min-h-[68px] items-center justify-center rounded-xl bg-paper px-5 sm:px-8 text-xs font-bold text-cream transition-colors duration-200 hover:bg-gold hover:text-cream"
                   >
                     Search
                   </button>
@@ -529,7 +529,7 @@ export default function Discover() {
         {/* MARKETPLACE CONTENT */}
         <section
           id="discover-results"
-          className="mx-auto max-w-7xl px-6 py-10 sm:px-8 sm:py-16 lg:px-12 lg:py-24"
+          className="mx-auto max-w-7xl px-6 py-6 sm:px-8 sm:py-16 lg:px-12 lg:py-24"
         >
           {/* CATEGORY EXPLORER */}
           <div>
@@ -592,7 +592,7 @@ export default function Discover() {
           </div>
 
           {/* TOOLBAR */}
-          <div className="mt-12 border-b border-line pb-6">
+          <div className="mt-8 sm:mt-12 border-b border-line pb-6">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <div>
                 <p className="text-xs font-bold text-gold">
@@ -736,7 +736,7 @@ export default function Discover() {
 
           {/* LISTINGS */}
           {filteredListings.length === 0 ? (
-            <div className="mt-10 rounded-xl border border-line bg-paper px-8 py-20 text-center shadow-sm">
+            <div className="mt-10 rounded-xl border border-line bg-paper px-5 sm:px-8 py-12 sm:py-20 text-center shadow-sm">
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-xl bg-surface">
                 <svg
                   viewBox="0 0 24 24"
@@ -798,7 +798,7 @@ export default function Discover() {
                     className="group overflow-hidden border border-line bg-paper shadow-sm transition-colors duration-300 hover:border-line hover:shadow-lg"
                   >
                     {/* IMAGE */}
-                    <div className="relative h-64 overflow-hidden bg-surface">
+                    <div className="relative h-44 sm:h-64 overflow-hidden bg-surface">
                       {listing.image ? (
                         <img
                           src={listing.image}
@@ -809,7 +809,7 @@ export default function Discover() {
                         />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-surface via-raised to-gold/10">
-                          <div className="flex h-20 w-20 items-center justify-center rounded-lg bg-paper text-4xl shadow-sm">
+                          <div className="flex h-20 w-20 items-center justify-center rounded-lg bg-paper text-3xl sm:text-4xl shadow-sm">
                             <Icon name={listing.icon} />
                           </div>
                         </div>
@@ -942,7 +942,7 @@ export default function Discover() {
           )}
 
           {/* TRUST SECTION */}
-          <div className="mt-16 grid gap-4 sm:grid-cols-3">
+          <div className="mt-10 sm:mt-16 grid gap-4 sm:grid-cols-3">
             <Card padding="p-6">
               <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-gold/10 text-lg font-bold text-gold mb-4">
                 <Icon name="check" />
@@ -976,9 +976,9 @@ export default function Discover() {
           </div>
 
           {/* MAP / LOCATION AREA */}
-          <div className="mt-16 overflow-hidden rounded-xl border border-line bg-paper shadow-lg">
+          <div className="mt-10 sm:mt-16 overflow-hidden rounded-xl border border-line bg-paper shadow-lg">
             <div className="grid lg:grid-cols-[1fr_1.1fr]">
-              <div className="p-8 sm:p-10 lg:p-12">
+              <div className="p-5 sm:p-10 lg:p-12">
                 <span className="inline-flex rounded-xl bg-surface px-3 py-1.5 text-xs font-bold text-gold">
                   Coming to EventFlow
                 </span>
@@ -1043,9 +1043,9 @@ export default function Discover() {
           </div>
 
           {/* BUSINESS CTA */}
-          <div className="relative mt-16 overflow-hidden rounded-xl bg-paper px-8 py-10 text-cream sm:px-10 sm:py-12 lg:px-12 lg:py-16">
-            <div className="absolute -right-20 -top-20 h-64 w-64 rounded-xl bg-gold/20 blur-[120px]" />
-            <div className="relative grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
+          <div className="relative mt-10 sm:mt-16 overflow-hidden rounded-xl bg-paper px-5 py-6 text-cream sm:px-10 sm:py-12 lg:px-12 lg:py-16">
+            <div className="absolute -right-20 -top-20 h-44 sm:h-64 w-64 rounded-xl bg-gold/20 blur-[120px]" />
+            <div className="relative grid gap-5 sm:gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
               <div className="max-w-2xl">
                 <p className="text-xs font-bold text-gold">
                   For event businesses
@@ -1060,7 +1060,7 @@ export default function Discover() {
               </div>
               <Link
                 to="/register"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-paper px-8 py-4 text-xs font-bold text-cream transition-colors hover:bg-gold hover:text-cream"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-paper px-5 sm:px-8 py-4 text-xs font-bold text-cream transition-colors hover:bg-gold hover:text-cream"
               >
                 Register your business
                 <svg

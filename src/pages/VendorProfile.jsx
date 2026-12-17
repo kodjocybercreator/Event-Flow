@@ -305,8 +305,8 @@ export default function VendorProfile() {
     return (
       <div className="min-h-screen bg-surface">
         <Navbar />
-        <main className="mx-auto flex min-h-[70vh] max-w-4xl items-center justify-center px-5 py-16">
-          <div className="w-full rounded-2xl border border-line bg-raised p-8 text-center shadow-sm sm:p-12">
+        <main className="mx-auto flex min-h-[70vh] max-w-4xl items-center justify-center px-5 py-10 sm:py-16">
+          <div className="w-full rounded-2xl border border-line bg-raised p-5 text-center shadow-sm sm:p-12">
             <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-gold/10 text-3xl">
               <Icon name="search" />
             </div>
@@ -337,10 +337,10 @@ export default function VendorProfile() {
       <div className="min-h-screen bg-surface text-cream">
         <Navbar />
 
-        <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
-          <div className="rounded-2xl border border-amber/20 bg-amber/10 p-8 sm:p-12 shadow-sm text-center">
+        <main className="mx-auto max-w-3xl px-4 py-10 sm:py-16 sm:px-6 lg:px-8">
+          <div className="rounded-2xl border border-amber/20 bg-amber/10 p-5 sm:p-12 shadow-sm text-center">
             <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-amber/15 mb-6">
-              <span className="text-4xl"><Icon name="lock" /></span>
+              <span className="text-3xl sm:text-4xl"><Icon name="lock" /></span>
             </div>
             <p className="mt-4 text-xs font-bold text-amber">
               Profile unavailable
@@ -361,7 +361,7 @@ export default function VendorProfile() {
                 <p className="text-xs font-bold text-amber mb-2">
                   Profile picture
                 </p>
-                <div className="flex h-24 w-24 items-center justify-center rounded-xl bg-amber-200 text-4xl mx-auto">
+                <div className="flex h-24 w-24 items-center justify-center rounded-xl bg-amber-200 text-3xl sm:text-4xl mx-auto">
                   <Icon name={vendor.icon} />
                 </div>
                 <p className="mt-2 text-xs text-amber">
@@ -421,8 +421,8 @@ export default function VendorProfile() {
         <section className="mt-5 overflow-hidden rounded-2xl border border-line bg-raised shadow-sm">
           <div className="relative h-48 overflow-hidden bg-surface sm:h-64">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(99,102,241,0.5),_transparent_45%),linear-gradient(115deg,_#020617,_#1e1b4b,_#4338ca)]" />
-            <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full border border-line" />
-            <div className="absolute -bottom-32 -left-16 h-72 w-72 rounded-full border border-line" />
+            <div className="absolute -right-20 -top-20 h-44 sm:h-64 w-64 rounded-full border border-line" />
+            <div className="absolute -bottom-32 -left-16 h-48 sm:h-72 w-72 rounded-full border border-line" />
 
             <div className="absolute left-5 top-5 sm:left-7 sm:top-7">
               <Link
@@ -444,7 +444,7 @@ export default function VendorProfile() {
           <div className="px-5 pb-7 sm:px-8 lg:px-10">
             <div className="-mt-14 flex flex-col gap-6 sm:-mt-16 lg:-mt-20 lg:flex-row lg:items-end lg:justify-between">
               <div className="flex flex-col gap-5 sm:flex-row sm:items-end">
-                <div className="relative z-10 flex h-28 w-28 shrink-0 items-center justify-center rounded-2xl border-[5px] border-white bg-ink text-raised text-5xl shadow-md sm:h-36 sm:w-36 sm:text-6xl">
+                <div className="relative z-10 flex h-28 w-28 shrink-0 items-center justify-center rounded-2xl border-[5px] border-white bg-ink text-raised text-3xl shadow-md sm:h-36 sm:w-36 sm:text-6xl">
                   <Icon name={vendor.icon} />
                 </div>
 
@@ -502,7 +502,7 @@ export default function VendorProfile() {
           </div>
         </section>
 
-        <section className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(320px,0.8fr)]">
+        <section className="mt-8 grid gap-5 sm:gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(320px,0.8fr)]">
           <div className="min-w-0 space-y-8">
             <section className="rounded-2xl border border-line bg-raised p-6 shadow-sm sm:p-8">
               <div className="flex items-start gap-4">
@@ -552,7 +552,7 @@ export default function VendorProfile() {
 
               <div className="mt-6 space-y-4">
                 {availableServices.length === 0 && (
-                  <div className="rounded-2xl border border-dashed border-line-bright bg-raised p-10 text-center">
+                  <div className="rounded-2xl border border-dashed border-line-bright bg-raised p-5 sm:p-10 text-center">
                     <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-surface text-2xl">
                       <Icon name="box" />
                     </div>

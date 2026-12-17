@@ -654,7 +654,7 @@ export default function BookingRequest() {
       <div className="min-h-screen bg-surface">
         <Navbar />
         <main className="flex min-h-[70vh] items-center justify-center px-4">
-          <div className="w-full max-w-md rounded-2xl border border-line bg-raised p-8 text-center shadow-sm">
+          <div className="w-full max-w-md rounded-2xl border border-line bg-raised p-5 sm:p-8 text-center shadow-sm">
             <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-gold/20 border-t-indigo-600" />
             <h1 className="mt-5 text-xl font-bold text-cream">
               Preparing your booking
@@ -676,8 +676,8 @@ export default function BookingRequest() {
     return (
       <div className="min-h-screen bg-surface">
         <Navbar />
-        <main className="mx-auto flex max-w-3xl items-center justify-center px-4 py-20">
-          <div className="w-full rounded-2xl border border-line bg-raised p-8 text-center shadow-sm sm:p-12">
+        <main className="mx-auto flex max-w-3xl items-center justify-center px-4 py-12 sm:py-20">
+          <div className="w-full rounded-2xl border border-line bg-raised p-5 text-center shadow-sm sm:p-12">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-50 text-3xl">
               !
             </div>
@@ -719,7 +719,7 @@ export default function BookingRequest() {
     <div className="min-h-screen bg-paper text-cream">
       <Navbar />
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:py-8 sm:px-6 lg:px-8 lg:py-12">
         <div className="mb-7">
           <Link
             to={`/vendor/${vendor.id}`}

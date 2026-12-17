@@ -249,7 +249,7 @@ function ListingDetails() {
       <div className="min-h-screen bg-[#f7f7fb] text-cream">
         <Navbar />
 
-        <main className="mx-auto flex min-h-[70vh] max-w-7xl items-center justify-center px-5 py-16 sm:px-6 lg:px-8">
+        <main className="mx-auto flex min-h-[70vh] max-w-7xl items-center justify-center px-5 py-10 sm:py-16 sm:px-6 lg:px-8">
           <div className="max-w-md text-center">
             <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-gold/10">
               <svg
@@ -430,7 +430,7 @@ function ListingDetails() {
 
             <div className="mt-5 overflow-hidden rounded-2xl border border-line bg-raised shadow-sm">
               {/* COVER */}
-              <div className="relative flex h-64 items-center justify-center overflow-hidden bg-gradient-to-br from-indigo-100 via-purple-50 to-white sm:h-80 lg:h-96">
+              <div className="relative flex h-44 items-center justify-center overflow-hidden bg-gradient-to-br from-indigo-100 via-purple-50 to-white sm:h-80 lg:h-96">
                 <div className="absolute -left-20 -top-20 h-72 w-72 rounded-full bg-gold/30/20 blur-3xl" />
                 <div className="absolute -bottom-20 -right-20 h-72 w-72 rounded-full bg-gold/30/20 blur-3xl" />
 
@@ -568,8 +568,8 @@ function ListingDetails() {
         {/* =====================================================
             MAIN CONTENT
         ====================================================== */}
-        <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6 lg:px-8 lg:py-14">
-          <div className="grid gap-8 lg:grid-cols-[1.55fr_0.85fr]">
+        <section className="mx-auto max-w-7xl px-5 py-6 sm:py-10 sm:px-6 lg:px-8 lg:py-14">
+          <div className="grid gap-5 sm:gap-8 lg:grid-cols-[1.55fr_0.85fr]">
             {/* =================================================
                 LEFT COLUMN
             ================================================== */}

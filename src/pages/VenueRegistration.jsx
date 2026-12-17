@@ -640,11 +640,11 @@ export default function VenueRegistration() {
       <div className="min-h-screen bg-surface">
         <Navbar />
 
-        <main className="mx-auto flex min-h-[80vh] max-w-3xl items-center justify-center px-4 py-12 sm:px-6 sm:py-16">
+        <main className="mx-auto flex min-h-[80vh] max-w-3xl items-center justify-center px-4 py-8 sm:px-6 sm:py-16">
           <div className="w-full overflow-hidden rounded-2xl border border-line bg-raised shadow-md">
-            <div className="bg-ink px-6 py-10 text-center text-raised sm:px-10">
+            <div className="bg-ink px-6 py-6 sm:py-10 text-center text-raised sm:px-10">
               <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-raised/15 ring-8 ring-white/10">
-                <span className="text-4xl">
+                <span className="text-3xl sm:text-4xl">
                   <Icon name="check" />
                 </span>
               </div>
@@ -749,7 +749,7 @@ export default function VenueRegistration() {
     <div className="min-h-screen bg-surface">
       <Navbar />
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-12">
         <div className="mb-8">
           <div className="flex flex-wrap items-center gap-2 text-sm text-mist">
             <Link
@@ -1031,7 +1031,7 @@ export default function VenueRegistration() {
                         MAX_GALLERY_IMAGES ||
                       isProcessingImages
                     }
-                    className="group flex w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-line-bright bg-surface px-5 py-10 text-center transition hover:border-gold/50 hover:bg-gold/10/40 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="group flex w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-line-bright bg-surface px-5 py-6 sm:py-10 text-center transition hover:border-gold/50 hover:bg-gold/10/40 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-raised text-2xl shadow-sm">
                       <Icon name={isProcessingImages ? "clock" : "camera"} />

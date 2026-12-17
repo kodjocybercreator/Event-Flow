@@ -250,7 +250,7 @@ export default function BookingSuccess() {
       <div className="min-h-screen bg-paper">
         <Navbar />
 
-        <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
+        <main className="mx-auto max-w-3xl px-4 py-8 sm:py-12 sm:px-6 lg:px-8">
           <div className="animate-pulse rounded-2xl border border-line bg-raised p-6 shadow-sm sm:p-10">
             <div className="mx-auto h-20 w-20 rounded-full bg-elevated" />
 
@@ -275,8 +275,8 @@ export default function BookingSuccess() {
       <div className="min-h-screen bg-paper text-cream">
         <Navbar />
 
-        <main className="mx-auto flex min-h-[72vh] max-w-2xl items-center justify-center px-4 py-16 sm:px-6">
-          <div className="w-full rounded-2xl border border-line bg-raised p-8 text-center shadow-sm sm:p-10">
+        <main className="mx-auto flex min-h-[72vh] max-w-2xl items-center justify-center px-4 py-10 sm:py-16 sm:px-6">
+          <div className="w-full rounded-2xl border border-line bg-raised p-5 text-center shadow-sm sm:p-10">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber/10 text-2xl">
               !
             </div>
@@ -331,7 +331,7 @@ export default function BookingSuccess() {
     <div className="min-h-screen bg-paper text-cream">
       <Navbar />
 
-      <main className="mx-auto max-w-4xl px-4 py-8 pb-16 sm:px-6 lg:px-8 lg:py-12">
+      <main className="mx-auto max-w-4xl px-4 py-6 sm:py-8 pb-10 sm:pb-16 sm:px-6 lg:px-8 lg:py-12">
         {/* Success header */}
         <section className="overflow-hidden rounded-2xl border border-line bg-raised shadow-sm">
           <div className="relative px-6 pb-8 pt-10 text-center sm:px-10 sm:pt-12">

@@ -816,8 +816,8 @@ export default function VenueDetails() {
       <div className="min-h-screen bg-surface">
         <Navbar />
 
-        <main className="mx-auto flex min-h-[70vh] max-w-4xl items-center justify-center px-5 py-12">
-          <div className="w-full rounded-2xl border border-line bg-raised p-8 text-center shadow-sm sm:p-12">
+        <main className="mx-auto flex min-h-[70vh] max-w-4xl items-center justify-center px-5 py-8 sm:py-12">
+          <div className="w-full rounded-2xl border border-line bg-raised p-5 text-center shadow-sm sm:p-12">
             <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-gold/10 text-3xl">
               <Icon name="building" />
             </div>
@@ -878,7 +878,7 @@ export default function VenueDetails() {
         <section className="mt-5 overflow-hidden rounded-2xl border border-line bg-raised shadow-sm">
           {/* GALLERY HERO */}
 
-          <div className="relative h-72 overflow-hidden bg-surface sm:h-96 lg:h-[500px]">
+          <div className="relative h-48 overflow-hidden bg-surface sm:h-96 lg:h-[500px]">
             {venueImages.length > 0 ? (
               <>
                 <button
@@ -916,14 +916,14 @@ export default function VenueDetails() {
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(99,102,241,0.5),_transparent_45%),linear-gradient(115deg,_#020617,_#1e1b4b,_#4338ca)]" />
 
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="flex h-28 w-28 items-center justify-center rounded-2xl border border-line bg-raised/10 text-6xl shadow-lg backdrop-blur-xl sm:h-36 sm:w-36 sm:text-7xl">
+                  <div className="flex h-28 w-28 items-center justify-center rounded-2xl border border-line bg-raised/10 text-4xl shadow-lg backdrop-blur-xl sm:h-36 sm:w-36 sm:text-7xl">
                     <Icon name="building" />
                   </div>
                 </div>
 
-                <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full border border-line" />
+                <div className="absolute -right-24 -top-24 h-52 sm:h-80 w-80 rounded-full border border-line" />
 
-                <div className="absolute -bottom-40 -left-20 h-96 w-96 rounded-full border border-line" />
+                <div className="absolute -bottom-40 -left-20 h-56 sm:h-96 w-96 rounded-full border border-line" />
               </>
             )}
 
@@ -1091,7 +1091,7 @@ export default function VenueDetails() {
             MAIN CONTENT
         ====================================================== */}
 
-        <section className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(320px,0.75fr)]">
+        <section className="mt-8 grid gap-5 sm:gap-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(320px,0.75fr)]">
           {/* ===================================================
               LEFT
           ==================================================== */}
@@ -1435,13 +1435,17 @@ export default function VenueDetails() {
                     )}
 
                     <div className="sm:col-span-2">
-                      <Field label="Message to venue owner">
+                      <Field label={stay ? "Message to the owner" : "Message to venue owner"}>
                         <textarea
                           name="message"
                           value={formData.message}
                           onChange={handleChange}
-                          rows="5"
-                          placeholder="Tell the venue owner anything important about your event, setup requirements, expected guests, or special arrangements..."
+                          rows="4"
+                          placeholder={
+                            stay
+                              ? "Arrival time, airport pickup, extra bed, or anything the owner should know..."
+                              : "Tell the venue owner anything important about your event, setup requirements, expected guests, or special arrangements..."
+                          }
                           className="form-input resize-none"
                         />
                       </Field>

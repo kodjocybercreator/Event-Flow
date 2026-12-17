@@ -154,7 +154,7 @@ export default function Messages() {
     return (
       <div className="min-h-screen bg-paper text-cream">
         <Navbar />
-        <main className="mx-auto flex min-h-[60vh] max-w-2xl flex-col items-center justify-center px-4 py-16 text-center">
+        <main className="mx-auto flex min-h-[60vh] max-w-2xl flex-col items-center justify-center px-4 py-10 sm:py-16 text-center">
           <h1 className="text-2xl font-bold text-cream">Sign in to view messages</h1>
           <p className="mt-3 text-sm text-mist">
             Your booking updates, quotations and counter offers live in your
@@ -177,7 +177,7 @@ export default function Messages() {
     <div className="min-h-screen bg-paper text-cream">
       <Navbar />
 
-      <main className="mx-auto max-w-4xl px-4 pb-28 pt-8 sm:px-6 lg:px-8 lg:pb-16">
+      <main className="mx-auto max-w-4xl px-4 pb-12 sm:pb-28 pt-8 sm:px-6 lg:px-8 lg:pb-16">
         {/* Header */}
         <section className="overflow-hidden rounded-2xl border border-line bg-raised shadow-sm">
           <div className="relative px-6 py-7 sm:px-8">
@@ -250,7 +250,7 @@ export default function Messages() {
         {/* Message list */}
         <section className="mt-5 overflow-hidden rounded-2xl border border-line bg-raised shadow-sm">
           {visible.length === 0 ? (
-            <div className="px-6 py-14 text-center">
+            <div className="px-6 py-8 sm:py-14 text-center">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gold/10 text-xl text-gold">
                 <Icon name="mail" />
               </div>

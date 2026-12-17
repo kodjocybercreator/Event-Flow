@@ -1013,7 +1013,7 @@ export default function AdminDashboard() {
 
                   <div className="max-h-[420px] overflow-y-auto">
                     {notifications.length === 0 ? (
-                      <div className="px-5 py-10 text-center">
+                      <div className="px-5 py-6 sm:py-10 text-center">
                         <div className="text-3xl"><Icon name="bell" /></div>
 
                         <p className="mt-3 text-sm font-semibold text-mist">
@@ -2615,7 +2615,7 @@ function InfoItem({ label, value }) {
 
 function EmptyState({ icon, title, text }) {
   return (
-    <div className="px-6 py-14 text-center">
+    <div className="px-6 py-8 sm:py-14 text-center">
       <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-surface text-xl text-fog">
         <Icon name={icon} />
       </div>

@@ -115,7 +115,7 @@ export default function CreateEvent() {
     <div className="min-h-screen bg-surface">
       <Navbar />
 
-      <main className="mx-auto max-w-3xl px-5 py-10">
+      <main className="mx-auto max-w-3xl px-5 py-6 sm:py-10">
         <div className="mb-8">
           <p className="text-sm font-bold text-gold">
             EventFlow

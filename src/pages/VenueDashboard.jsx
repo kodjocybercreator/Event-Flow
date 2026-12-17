@@ -1406,7 +1406,7 @@ export default function VenueDashboard() {
 
                 <div className="mt-6 space-y-4">
                   {venueBookings.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-line-bright px-5 py-10 text-center">
+                    <div className="rounded-xl border border-dashed border-line-bright px-5 py-6 sm:py-10 text-center">
                       <div className="text-3xl"><Icon name="calendar" /></div>
                       <h3 className="mt-3 font-semibold text-cream">
                         No bookings yet
@@ -1585,8 +1585,8 @@ export default function VenueDashboard() {
 
             <div className="mt-6">
               {filteredBookings.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-line-bright px-5 py-12 text-center">
-                  <div className="text-4xl"><Icon name="search" /></div>
+                <div className="rounded-2xl border border-dashed border-line-bright px-5 py-8 sm:py-12 text-center">
+                  <div className="text-3xl sm:text-4xl"><Icon name="search" /></div>
                   <h3 className="mt-3 text-lg font-bold text-cream">
                     No matching bookings
                   </h3>
@@ -1633,8 +1633,8 @@ export default function VenueDashboard() {
             </div>
 
             {counterOfferBookings.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-line-bright bg-raised px-5 py-14 text-center">
-                <div className="text-4xl"><Icon name="check-circle" /></div>
+              <div className="rounded-2xl border border-dashed border-line-bright bg-raised px-5 py-8 sm:py-14 text-center">
+                <div className="text-3xl sm:text-4xl"><Icon name="check-circle" /></div>
                 <h3 className="mt-3 text-lg font-bold text-cream">
                   No counter-offers to review
                 </h3>
@@ -1766,8 +1766,8 @@ export default function VenueDashboard() {
             </div>
 
             {ownedVenues.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-line-bright bg-raised px-5 py-14 text-center">
-                <div className="text-4xl"><Icon name="building" /></div>
+              <div className="rounded-2xl border border-dashed border-line-bright bg-raised px-5 py-8 sm:py-14 text-center">
+                <div className="text-3xl sm:text-4xl"><Icon name="building" /></div>
                 <h3 className="mt-3 text-lg font-bold text-cream">
                   No registered venues found
                 </h3>
@@ -1802,7 +1802,7 @@ export default function VenueDashboard() {
                           className="h-48 w-full object-cover"
                         />
                       ) : (
-                        <div className="flex h-48 items-center justify-center bg-gold/10 text-5xl">
+                        <div className="flex h-48 items-center justify-center bg-gold/10 text-3xl sm:text-5xl">
                           <Icon name="building" />
                         </div>
                       )}
@@ -1910,7 +1910,7 @@ export default function VenueDashboard() {
 
             <div className="mt-6 space-y-3">
               {notifications.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-line-bright px-5 py-10 text-center">
+                <div className="rounded-xl border border-dashed border-line-bright px-5 py-6 sm:py-10 text-center">
                   <div className="text-3xl"><Icon name="bell" /></div>
                   <h3 className="mt-3 font-semibold text-cream">
                     You're all caught up

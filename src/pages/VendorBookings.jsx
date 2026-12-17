@@ -1579,7 +1579,7 @@ export default function VendorBookings() {
       <div className="min-h-screen bg-paper">
         <Navbar />
 
-        <main className="mx-auto max-w-3xl px-5 py-20 text-center">
+        <main className="mx-auto max-w-3xl px-5 py-12 sm:py-20 text-center">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gold/10 text-2xl">
             <Icon name="lock" />
           </div>
@@ -1803,7 +1803,7 @@ export default function VendorBookings() {
 
           <section className="min-w-0 space-y-4">
             {filteredBookings.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-line-bright bg-raised px-6 py-16 text-center">
+              <div className="rounded-2xl border border-dashed border-line-bright bg-raised px-6 py-10 sm:py-16 text-center">
                 <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-surface text-2xl">
                   <Icon name="clipboard" />
                 </div>
