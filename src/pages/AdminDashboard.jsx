@@ -1,3 +1,4 @@
+import { LogoMark } from "../components/Logo";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { withDelivery } from "../lib/notifications";
@@ -852,9 +853,7 @@ export default function AdminDashboard() {
       >
         <div className="flex h-20 items-center border-b border-line px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gold text-lg font-bold text-raised">
-              EF
-            </div>
+            <LogoMark className="h-10" />
 
             <div>
               <p className="font-bold tracking-tight">

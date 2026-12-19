@@ -1,3 +1,4 @@
+import { LogoMark } from "../Logo";
 import { Link, useNavigate } from "react-router-dom";
 import { useProviderBilling } from "../../lib/access";
 import { formatCedis, formatDay } from "../../lib/commission";
@@ -24,8 +25,11 @@ export default function AccountOnHold({ user }) {
     <div className="min-h-screen bg-paper">
       <header className="border-b border-line bg-raised">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-4">
-          <Link to="/" className="text-lg font-bold text-cream">
-            Event<span className="text-gold">Flow</span>
+          <Link to="/" className="flex items-center gap-2.5 text-lg font-bold text-cream">
+            <LogoMark className="h-10" />
+            <span>
+              Event<span className="text-gold">Flow</span>
+            </span>
           </Link>
           <button type="button" onClick={signOut} className="text-sm font-medium text-mist hover:text-cream">
             Sign out

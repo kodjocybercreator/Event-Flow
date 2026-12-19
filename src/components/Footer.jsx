@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Icon } from './ui/Icon';
+import { LogoFull } from './Logo';
 
 /* Small inline flag of Ghana: red, gold and green bands with a black star. */
 function GhanaFlag() {
@@ -70,13 +71,8 @@ export default function Footer() {
       <div className="mx-auto hidden max-w-7xl px-8 py-14 sm:block lg:px-12">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
           <div>
-            <Link to="/" className="inline-flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gold text-sm font-bold text-raised">
-                EF
-              </span>
-              <span className="text-lg font-bold tracking-tight text-cream">
-                Event<span className="text-gold">Flow</span>
-              </span>
+            <Link to="/" className="inline-block">
+              <LogoFull />
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-6 text-mist">
               The easier way to find and book event vendors and venues in Ghana.

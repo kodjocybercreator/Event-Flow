@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Avatar } from './ui/Avatar';
+import { LogoMark } from './Logo';
 import MobileNav from './MobileNav';
 import MeMenu from './MeMenu';
 import { useSiteSettings } from '../lib/settings';
@@ -64,10 +65,9 @@ export default function Navbar() {
       <header className="sticky top-0 z-50 border-b border-line bg-paper/90 backdrop-blur-xl">
         <div className="mx-auto flex min-h-[60px] max-w-7xl items-center justify-between gap-3 px-4 sm:min-h-[68px] sm:px-8 lg:px-12">
           <Link to={homePath} className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-gold to-gold-dim text-sm font-bold text-cream sm:h-10 sm:w-10">
-              EF
-            </span>
-            <span className="text-lg font-bold tracking-tight text-cream sm:text-xl">
+            <LogoMark className="h-9 sm:h-11" />
+            {/* The narrowest phones show the mark alone, so the buttons fit. */}
+            <span className="text-lg max-[389px]:sr-only font-bold tracking-tight text-cream sm:text-xl">
               Event<span className="text-gold">Flow</span>
             </span>
           </Link>
