@@ -4,6 +4,7 @@ import Navbar from "../components/Navbar";
 import { isBlacklisted } from "../lib/blacklist";
 import Footer from "../components/Footer";
 import { Icon } from "../components/ui/Icon";
+import { LogoMark } from "../components/Logo";
 import TermsDialog from "../components/terms/TermsDialog";
 import { TERMS_VERSION } from "../content/terms";
 import { sendWelcomeNotification } from "../lib/profile";
@@ -280,9 +281,7 @@ export default function Register() {
                 to="/"
                 className="inline-flex items-center gap-3"
               >
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gold text-lg font-bold">
-                  E
-                </div>
+                <LogoMark className="h-10" />
 
                 <span className="text-lg font-bold tracking-tight">
                   EventFlow
@@ -338,9 +337,7 @@ export default function Register() {
                 to="/"
                 className="inline-flex items-center gap-3"
               >
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gold text-lg font-bold text-cream">
-                  E
-                </div>
+                <LogoMark className="h-10" />
 
                 <span className="text-lg font-bold tracking-tight text-cream">
                   EventFlow

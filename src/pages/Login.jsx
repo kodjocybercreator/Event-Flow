@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import { isBlacklisted } from "../lib/blacklist";
-import { isAdminEmail } from "../lib/admin";
 import { Icon } from "../components/ui/Icon";
+import { LogoMark } from "../components/Logo";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -94,12 +94,6 @@ export default function Login() {
 
     if (!password) {
       setError("Please enter your password.");
-      return;
-    }
-
-    // The admin account has its own sign-in page.
-    if (isAdminEmail(email)) {
-      navigate("/admin/login", { state: { email, fromUserLogin: true } });
       return;
     }
 
@@ -290,9 +284,7 @@ export default function Login() {
                 to="/"
                 className="inline-flex items-center gap-3"
               >
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gold text-lg font-bold">
-                  E
-                </div>
+                <LogoMark className="h-10" />
 
                 <span className="text-lg font-bold tracking-tight">
                   EventFlow
@@ -345,9 +337,7 @@ export default function Login() {
                 to="/"
                 className="inline-flex items-center gap-3"
               >
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gold text-lg font-bold text-cream">
-                  E
-                </div>
+                <LogoMark className="h-10" />
 
                 <span className="text-lg font-bold tracking-tight text-cream">
                   EventFlow
@@ -537,10 +527,6 @@ export default function Login() {
                 className="text-sm font-medium text-fog transition hover:text-gold"
               >
                 <Icon name="arrow-left" /> Back to EventFlow
-              </Link>
-
-              <Link to="/admin/login" className="text-xs font-medium text-fog transition hover:text-gold">
-                Admin sign in
               </Link>
             </div>
           </div>

@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Navigate, Routes, Route, useLocation } from "react-router-dom";
 import ProtectedRoute from "./components/ProtectedRoute";
-import AdminRoute from "./components/AdminRoute";
 
 /*
  * Every page is loaded on demand so visitors only download the page
@@ -34,10 +33,6 @@ const Terms = lazy(() => import("./pages/Terms"));
 const ListingDetails = lazy(() => import("./pages/ListingDetails"));
 const BookingRequest = lazy(() => import("./pages/BookingRequest"));
 const BookingSuccess = lazy(() => import("./pages/BookingSuccess"));
-
-const AdminLogin = lazy(() => import("./pages/AdminLogin"));
-const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
-const AdminAnalytics = lazy(() => import("./pages/AdminAnalytics"));
 
 /* Start each new page at the top, or at #section when the link has one. */
 function ScrollManager() {
@@ -77,7 +72,6 @@ const organizer = (page) => <ProtectedRoute allowedRole="organizer">{page}</Prot
 const vendor = (page) => <ProtectedRoute allowedRole="vendor">{page}</ProtectedRoute>;
 const venue = (page) => <ProtectedRoute allowedRole="venue">{page}</ProtectedRoute>;
 const signedIn = (page) => <ProtectedRoute>{page}</ProtectedRoute>;
-const admin = (page) => <AdminRoute>{page}</AdminRoute>;
 
 export default function App() {
   return (
@@ -120,12 +114,7 @@ export default function App() {
           <Route path="/messages" element={signedIn(<Messages />)} />
           <Route path="/account/profile" element={signedIn(<ProfileSettings />)} />
 
-          {/* Admin */}
-          <Route path="/admin/login" element={<AdminLogin />} />
-          <Route path="/admin" element={admin(<AdminDashboard />)} />
-          {/* Approvals were removed: providers publish their own listings. */}
-          <Route path="/admin/approvals" element={<Navigate to="/admin" replace />} />
-          <Route path="/admin/analytics" element={admin(<AdminAnalytics />)} />
+          {/* The admin console (pages/Admin*.jsx) is deliberately not routed: it needs a server-side sign-in first. */}
 
           <Route path="*" element={<Home />} />
         </Routes>
