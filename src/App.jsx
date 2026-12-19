@@ -30,6 +30,10 @@ const Messages = lazy(() => import("./pages/Messages"));
 const ProfileSettings = lazy(() => import("./pages/ProfileSettings"));
 const Terms = lazy(() => import("./pages/Terms"));
 
+const AdminGate = lazy(() => import("./components/admin/AdminGate"));
+const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
+const AdminAnalytics = lazy(() => import("./pages/AdminAnalytics"));
+
 const ListingDetails = lazy(() => import("./pages/ListingDetails"));
 const BookingRequest = lazy(() => import("./pages/BookingRequest"));
 const BookingSuccess = lazy(() => import("./pages/BookingSuccess"));
@@ -114,7 +118,12 @@ export default function App() {
           <Route path="/messages" element={signedIn(<Messages />)} />
           <Route path="/account/profile" element={signedIn(<ProfileSettings />)} />
 
-          {/* The admin console (pages/Admin*.jsx) is deliberately not routed: it needs a server-side sign-in first. */}
+          {/* Admin: not linked anywhere on the site. The server checks the password (api/admin.js). */}
+          <Route
+            path="/admin"
+            element={<AdminGate>{(session, signOut) => <AdminDashboard session={session} onSignOut={signOut} />}</AdminGate>}
+          />
+          <Route path="/admin/analytics" element={<AdminGate>{() => <AdminAnalytics />}</AdminGate>} />
 
           <Route path="*" element={<Home />} />
         </Routes>

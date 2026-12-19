@@ -15,7 +15,6 @@ import { Icon } from "../components/ui/Icon";
 import LiveActivity from "../components/admin/LiveActivity";
 import { getLiveSnapshot } from "../lib/liveActivity";
 
-const ADMIN_SESSION_KEY = "eventflowAdmin";
 const ACCOUNTS_KEY = "eventflowAccounts";
 const VENUES_KEY = "eventflowVenues";
 const BOOKINGS_KEY = "eventflowBookings";
@@ -229,7 +228,7 @@ function getImageSource(image) {
   return "";
 }
 
-export default function AdminDashboard() {
+export default function AdminDashboard({ session, onSignOut }) {
   const navigate = useNavigate();
 
   const [admin, setAdmin] = useState(null);
@@ -261,35 +260,12 @@ export default function AdminDashboard() {
 
   const loadData = useCallback(() => {
     try {
-      const storedAdmin = JSON.parse(
-        localStorage.getItem(ADMIN_SESSION_KEY) || "null"
-      );
-
-      if (!storedAdmin || storedAdmin.role !== "admin") {
-        navigate("/admin/login", { replace: true });
+      if (Date.now() > new Date(session.sessionExpiresAt).getTime()) {
+        onSignOut();
         return;
       }
 
-      if (
-        storedAdmin.sessionExpiresAt &&
-        Date.now() > new Date(storedAdmin.sessionExpiresAt).getTime()
-      ) {
-        localStorage.removeItem(ADMIN_SESSION_KEY);
-        navigate("/admin/login", { replace: true });
-        return;
-      }
-
-      const updatedAdmin = {
-        ...storedAdmin,
-        lastActivityAt: new Date().toISOString(),
-      };
-
-      localStorage.setItem(
-        ADMIN_SESSION_KEY,
-        JSON.stringify(updatedAdmin)
-      );
-
-      setAdmin(updatedAdmin);
+      setAdmin({ ...session, lastActivityAt: new Date().toISOString() });
       setAccounts(getJson(ACCOUNTS_KEY, []));
       setVenues(getJson(VENUES_KEY, []));
       setBookings(getJson(BOOKINGS_KEY, []));
@@ -297,10 +273,10 @@ export default function AdminDashboard() {
       setSecurityLogs(getJson(SECURITY_LOGS_KEY, []));
       setEvents(getJson(EVENTS_KEY, []));
       setLastUpdated(Date.now());
-    } catch {
-      navigate("/admin/login", { replace: true });
+    } catch (error) {
+      console.error("Failed to load admin data:", error);
     }
-  }, [navigate]);
+  }, [session, onSignOut]);
 
   useEffect(() => {
     loadData();
@@ -587,13 +563,7 @@ export default function AdminDashboard() {
       severity: "info",
     });
 
-    localStorage.removeItem(ADMIN_SESSION_KEY);
-
-    window.dispatchEvent(
-      new Event("eventflow-admin-auth-changed")
-    );
-
-    navigate("/admin/login", { replace: true });
+    onSignOut();
   };
 
   const openVendorGallery = (vendor) => {
