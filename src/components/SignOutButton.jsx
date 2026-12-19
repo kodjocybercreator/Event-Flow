@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { signOut } from "../lib/navigation";
 
 /*
- * Sign-out lives only in the navigation and always asks first, so a stray
+ * Sign-out lives in the "Me" menu and always asks first, so a stray
  * tap on a phone doesn't throw anyone out mid-booking.
  */
 export default function SignOutButton({ className = "", children = "Sign out", onDone }) {

@@ -101,13 +101,8 @@ function HeroMedia() {
 
       <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink/70 to-transparent" />
 
-      <figcaption className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-4 text-raised">
-        <span className="text-sm font-medium">
-          {playVideo ? ghanaVideo.place : poster.place}
-        </span>
-        <span className="text-[11px] text-raised/70">
-          {playVideo ? ghanaVideo.credit : poster.credit}
-        </span>
+      <figcaption className="absolute bottom-4 left-5 right-5 text-sm font-medium text-raised">
+        {playVideo ? ghanaVideo.place : poster.place}
       </figcaption>
     </figure>
   );
@@ -288,30 +283,31 @@ export default function Home() {
                 <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
                   Every role, one marketplace.
                 </h2>
-                <p className="mt-5 max-w-md leading-7 text-mist">
+                <p className="mt-5 hidden max-w-md leading-7 text-mist sm:block">
                   Compare portfolios and starting prices, then message the ones
                   you like. Prices are agreed with each provider, never fixed by us.
                 </p>
-                <div className="mt-6 aspect-[16/10] overflow-hidden rounded-2xl sm:mt-8 sm:aspect-[4/3]">
+                <div className="mt-8 hidden aspect-[4/3] overflow-hidden rounded-2xl sm:block">
                   <Photo photo={ghanaPhotos.bridalDetails} sizes="(min-width: 1024px) 35vw, 100vw" />
                 </div>
               </div>
 
-              <ul className="grid content-start gap-x-10 sm:grid-cols-2">
+              {/* Phones: icon tiles, three across. Wider screens: a described list. */}
+              <ul className="grid grid-cols-3 content-start gap-2 sm:grid-cols-2 sm:gap-x-10 sm:gap-y-0">
                 {services.map((service) => (
-                  <li key={service.title} className="border-b border-line py-6">
-                    <Link to="/discover" className="group flex gap-4">
+                  <li key={service.title} className="sm:border-b sm:border-line sm:py-6">
+                    <Link to="/discover" className="group flex h-full flex-col items-center gap-2 rounded-xl border border-line px-1.5 py-4 text-center sm:h-auto sm:flex-row sm:items-start sm:gap-4 sm:rounded-none sm:border-0 sm:p-0 sm:text-left">
                       <Icon name={service.icon} className="mt-0.5 text-xl text-gold" />
                       <span>
-                        <span className="block font-semibold group-hover:text-gold-dim">
+                        <span className="block text-xs font-semibold group-hover:text-gold-dim sm:text-base">
                           {service.title}
                         </span>
-                        <span className="mt-1 block text-sm leading-6 text-mist">{service.text}</span>
+                        <span className="mt-1 hidden text-sm leading-6 text-mist sm:block">{service.text}</span>
                       </span>
                     </Link>
                   </li>
                 ))}
-                <li className="py-6 sm:col-span-2">
+                <li className="col-span-3 pt-4 text-sm sm:col-span-2 sm:py-6 sm:text-base">
                   <Link to="/discover/venues" className="inline-flex items-center gap-2 font-semibold text-gold-dim hover:text-gold">
                     Looking for a venue instead? Browse venues <Icon name="arrow-right" />
                   </Link>
@@ -349,18 +345,15 @@ export default function Home() {
                   </Link>
                 </div>
               </div>
-              <div className="relative min-h-[200px] sm:min-h-[260px]">
+              <div className="relative hidden min-h-[260px] sm:block">
                 <Photo photo={ghanaPhotos.dancer} sizes="(min-width: 1024px) 50vw, 100vw" />
-                <span className="absolute bottom-3 right-4 text-[11px] text-raised/80">
-                  {ghanaPhotos.dancer.credit}
-                </span>
               </div>
             </div>
           </div>
         </section>
 
-        {/* CLOSING */}
-        <section className="px-5 pb-10 sm:pb-20 text-center sm:px-8 lg:pb-28">
+        {/* CLOSING: left out on phones, where the same buttons are always in reach. */}
+        <section className="hidden px-8 pb-20 text-center sm:block lg:pb-28">
           <h2 className="mx-auto max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">
             Your next event starts with one message.
           </h2>

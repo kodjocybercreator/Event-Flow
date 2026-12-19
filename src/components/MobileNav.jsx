@@ -2,12 +2,13 @@ import { Link, useLocation } from "react-router-dom";
 import { getNotificationKey, readNotifications } from "../lib/notifications";
 import { isNavItemActive, navItemsFor } from "../lib/navigation";
 import { useLiveValue } from "../lib/useLive";
+import MeMenu from "./MeMenu";
 
 const BADGE_EVENTS = ["eventflow-notifications-updated", "eventflow-auth-changed", "storage"];
 
 /*
  * Phone bottom bar. Each account type gets its own buttons (see
- * lib/navigation.js); signing out is in the top menu, behind a confirm.
+ * lib/navigation.js). "Me" opens a small menu with the profile and sign out.
  */
 
 const ICONS = {
@@ -46,38 +47,46 @@ export default function MobileNav({ user }) {
         {items.map((item) => {
           const active = isNavItemActive(item, location);
           const badge = item.badge ? unread : 0;
+          const className = `relative flex min-h-[56px] w-full flex-col items-center justify-center gap-0.5 px-1 pt-1.5 text-[11px] font-semibold transition-colors ${
+            active ? "text-gold" : "text-mist hover:text-cream"
+          }`;
+          const content = (
+            <>
+              <span className="relative">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-5 w-5"
+                  aria-hidden="true"
+                >
+                  <path d={ICONS[item.icon] || ICONS.home} />
+                </svg>
+                {badge > 0 && (
+                  <span className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[9px] font-bold text-cream">
+                    {badge > 9 ? "9+" : badge}
+                    <span className="sr-only"> unread</span>
+                  </span>
+                )}
+              </span>
+              <span className="truncate">{item.label}</span>
+              {active && <span className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-gold" />}
+            </>
+          );
           return (
             <li key={item.label} className="min-w-0 flex-1">
-              <Link
-                to={item.to}
-                aria-current={active ? "page" : undefined}
-                className={`relative flex min-h-[56px] flex-col items-center justify-center gap-0.5 px-1 pt-1.5 text-[11px] font-semibold transition-colors ${
-                  active ? "text-gold" : "text-mist hover:text-cream"
-                }`}
-              >
-                <span className="relative">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="h-5 w-5"
-                    aria-hidden="true"
-                  >
-                    <path d={ICONS[item.icon] || ICONS.home} />
-                  </svg>
-                  {badge > 0 && (
-                    <span className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[9px] font-bold text-cream">
-                      {badge > 9 ? "9+" : badge}
-                      <span className="sr-only"> unread</span>
-                    </span>
-                  )}
-                </span>
-                <span className="truncate">{item.label}</span>
-                {active && <span className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-gold" />}
-              </Link>
+              {item.me ? (
+                <MeMenu user={user} placement="above" buttonClassName={className}>
+                  {content}
+                </MeMenu>
+              ) : (
+                <Link to={item.to} aria-current={active ? "page" : undefined} className={className}>
+                  {content}
+                </Link>
+              )}
             </li>
           );
         })}

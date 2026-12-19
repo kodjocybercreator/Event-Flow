@@ -1,15 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Button } from './ui/Button';
 import { Avatar } from './ui/Avatar';
 import MobileNav from './MobileNav';
-import SignOutButton from './SignOutButton';
+import MeMenu from './MeMenu';
 import { useSiteSettings } from '../lib/settings';
 import { roleOf } from '../lib/profile';
 import {
   DASHBOARD_PATH,
-  ME_PATH,
   displayNameFor,
   isNavItemActive,
   navItemsFor,
@@ -51,7 +49,6 @@ export default function Navbar() {
 
   const role = roleOf(user);
   const homePath = DASHBOARD_PATH[role] || '/';
-  const mePath = ME_PATH[role] || '/';
   const name = displayNameFor(user);
   // "Me" has its own button beside the avatar, so the link row skips it.
   const links = navItemsFor(user).filter((item) => !item.me && !(user && item.to === '/login'));
@@ -112,20 +109,26 @@ export default function Navbar() {
 
           <div className="flex items-center gap-2">
             {!user ? (
-              <div className="hidden items-center gap-2 md:flex">
-                <Link to="/login" className="rounded-lg px-4 py-2.5 text-sm font-medium text-mist hover:bg-raised hover:text-cream">
-                  Sign in
-                </Link>
-                <Button to="/register" variant="gold" asChild className="rounded-xl px-5 py-2.5 text-sm">
-                  Get started
-                </Button>
-              </div>
-            ) : (
               <>
                 <Link
-                  to={mePath}
-                  aria-label={`Me: ${name}`}
-                  className="flex items-center gap-2 rounded-xl border border-line bg-raised py-1.5 pl-1.5 pr-3 transition-colors hover:border-gold/30"
+                  to="/login"
+                  className="flex min-h-[40px] items-center whitespace-nowrap rounded-xl border border-ink/25 bg-raised px-3 text-sm font-semibold text-cream transition-colors hover:border-ink/50 sm:px-5"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  to="/register"
+                  className="flex min-h-[40px] items-center whitespace-nowrap rounded-xl bg-gold px-3 text-sm font-semibold text-ink transition-colors hover:bg-gold-300 sm:px-5"
+                >
+                  Sign up
+                </Link>
+              </>
+            ) : (
+              <>
+                <MeMenu
+                  user={user}
+                  label={`Me: ${name}`}
+                  buttonClassName="flex text-left items-center gap-2 rounded-xl border border-line bg-raised py-1.5 pl-1.5 pr-3 transition-colors hover:border-gold/30"
                 >
                   <Avatar src={user.profileImage} label={name} size="sm" />
                   <span className="hidden max-w-[140px] sm:block">
@@ -133,27 +136,29 @@ export default function Navbar() {
                     <span className="block text-xs text-gold-dim">Me</span>
                   </span>
                   <span className="text-sm font-semibold text-cream sm:hidden">Me</span>
-                </Link>
-                <SignOutButton className="hidden rounded-lg px-3 py-2 text-sm font-medium text-mist transition-colors hover:text-rose lg:block" />
+                </MeMenu>
               </>
             )}
 
-            <button
-              type="button"
-              aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-              aria-expanded={mobileOpen}
-              onClick={() => setMobileOpen(!mobileOpen)}
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-line text-cream hover:bg-raised lg:hidden"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5" aria-hidden="true">
-                <path d={mobileOpen ? 'M18 6 6 18M6 6l12 12' : 'M4 6h16M4 12h16M4 18h16'} />
-              </svg>
-            </button>
+            {/* Guests have everything in the bottom bar and the two buttons above. */}
+            {user && (
+              <button
+                type="button"
+                aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+                aria-expanded={mobileOpen}
+                onClick={() => setMobileOpen(!mobileOpen)}
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-line text-cream hover:bg-raised lg:hidden"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5" aria-hidden="true">
+                  <path d={mobileOpen ? 'M18 6 6 18M6 6l12 12' : 'M4 6h16M4 12h16M4 18h16'} />
+                </svg>
+              </button>
+            )}
           </div>
         </div>
 
         <AnimatePresence>
-          {mobileOpen && (
+          {user && mobileOpen && (
             <motion.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
@@ -163,7 +168,7 @@ export default function Navbar() {
             >
               <div className="px-4 pb-6 pt-3 sm:px-8">
                 <nav aria-label="Menu" className="flex flex-col gap-1">
-                  {navItemsFor(user).map((item) => (
+                  {links.map((item) => (
                     <Link
                       key={item.label}
                       to={item.to}
@@ -175,35 +180,15 @@ export default function Navbar() {
                       {item.label}
                     </Link>
                   ))}
-                  {user && (
-                    <Link
-                      to="/"
-                      onClick={() => setMobileOpen(false)}
-                      className="flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium text-mist hover:bg-raised hover:text-cream"
-                    >
-                      {globe}
-                      EventFlow website
-                    </Link>
-                  )}
+                  <Link
+                    to="/"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium text-mist hover:bg-raised hover:text-cream"
+                  >
+                    {globe}
+                    EventFlow website
+                  </Link>
                 </nav>
-
-                <div className="mt-3 border-t border-line pt-3">
-                  {!user ? (
-                    <div className="grid grid-cols-2 gap-2">
-                      <Link to="/login" className="rounded-xl border border-line-bright bg-raised px-4 py-3 text-center text-sm font-semibold text-cream">
-                        Sign in
-                      </Link>
-                      <Link to="/register" className="rounded-xl bg-gold px-4 py-3 text-center text-sm font-semibold text-ink">
-                        Get started
-                      </Link>
-                    </div>
-                  ) : (
-                    <SignOutButton
-                      onDone={() => setMobileOpen(false)}
-                      className="w-full rounded-lg px-4 py-3 text-left text-sm font-medium text-rose hover:bg-rose/10"
-                    />
-                  )}
-                </div>
               </div>
             </motion.div>
           )}

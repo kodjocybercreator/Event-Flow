@@ -1,6 +1,6 @@
 /*
  * Photography and video shot in Ghana, served from the Pexels / Unsplash
- * CDNs (free licences, credited below). Images are requested at the size
+ * CDNs (free licences; sources are recorded here, not shown on the site). Images are requested at the size
  * they are shown so pages stay light; nothing is bundled into the app.
  */
 

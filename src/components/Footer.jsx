@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Icon } from './ui/Icon';
 
 /* Small inline flag of Ghana: red, gold and green bands with a black star. */
 function GhanaFlag() {
@@ -33,11 +34,41 @@ const columns = [
   },
 ];
 
+/* Phones: the link groups stay folded until tapped, so the page ends cleanly. */
+function PhoneFooter() {
+  return (
+    <div className="px-5 pb-5 pt-2 sm:hidden">
+      {columns.map((column) => (
+        <details key={column.title} className="group border-b border-line">
+          <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between text-sm font-semibold text-cream [&::-webkit-details-marker]:hidden">
+            {column.title}
+            <Icon name="chevron-down" className="text-base text-mist transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+          </summary>
+          <ul className="pb-3 text-sm text-mist">
+            {column.links.map((link) => (
+              <li key={link.label}>
+                <Link to={link.to} className="flex min-h-[44px] items-center hover:text-gold-dim">
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+      <p className="mt-5 flex items-center justify-center gap-2 text-xs text-mist">
+        <GhanaFlag />
+        <span>© {new Date().getFullYear()} EventFlow</span>
+      </p>
+    </div>
+  );
+}
+
 export default function Footer() {
   return (
-    <footer className="border-t border-line bg-raised pb-4">
-      <div className="mx-auto max-w-7xl px-5 py-8 sm:py-14 sm:px-8 lg:px-12">
-        <div className="grid gap-6 sm:gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
+    <footer className="border-t border-line bg-raised sm:pb-4">
+      <PhoneFooter />
+      <div className="mx-auto hidden max-w-7xl px-8 py-14 sm:block lg:px-12">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
           <div>
             <Link to="/" className="inline-flex items-center gap-3">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gold text-sm font-bold text-raised">
@@ -68,12 +99,11 @@ export default function Footer() {
           ))}
         </div>
 
-        <div className="mt-8 sm:mt-12 flex flex-col gap-2 border-t border-line pt-6 text-xs text-fog sm:flex-row sm:justify-between">
+        <div className="mt-12 border-t border-line pt-6 text-xs text-fog">
           <p className="flex items-center gap-2">
             <GhanaFlag />
             <span>© {new Date().getFullYear()} EventFlow</span>
           </p>
-          <p>Photos from Unsplash and Pexels photographers.</p>
         </div>
       </div>
     </footer>
