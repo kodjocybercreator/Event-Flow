@@ -72,8 +72,6 @@ let logo;
 function signoff(b) {
   g.fillStyle = WHITE; g.fillRect(0, 0, W, H);
   const u = out(prog(b, 64, 65)), w = 600, h = w * logo.height / logo.width; g.globalAlpha = u; g.drawImage(logo, (W - w) / 2, 210 + (1 - u) * 50, w, h); g.globalAlpha = 1;
-  const word = (t, y, size, sp, col, from) => { g.globalAlpha = out(prog(b, from, from + .8)); g.font = `600 ${size}px Inter`; g.letterSpacing = `${sp}px`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = col; g.fillText(t, W / 2 + sp / 2, y); g.letterSpacing = '0px'; g.globalAlpha = 1; };
-  word('EVENT FLOW', 580, 76, 22, '#1d3a80', 64.4); word('GHANA', 652, 40, 24, '#4a90d9', 64.7);
   [['Find them.', 65.5, NAVY], ['Talk price.', 66.5, NAVY], ['Book.', 67.5, ORANGE]].forEach(([t, f, c], i) => type(b, f, [t], { x: W / 2, align: 'center', y: 890 + i * 150, size: 136, fill: c }));
   // the music licence (CC BY 4.0) requires this credit
   g.font = '500 25px Inter'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#64748b'; g.fillText('Music: “Afrobeast” by Joseph Sacco, CC BY 4.0, edited', W / 2, 1888);
