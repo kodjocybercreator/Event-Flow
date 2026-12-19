@@ -1,7 +1,7 @@
 /*
  * EventFlow advert, cut from the site's own photos, its Accra video and real
  * recordings of the site (record.mjs). Nothing is illustrated. Every frame is
- * a function of time; `b` is the beat of music.py (108 bpm).
+ * a function of time; `b` is the beat of the song as fitted by song.sh (108 bpm).
  */
 const cv = document.getElementById('cv'), g = cv.getContext('2d'), W = 1080, H = 1920, BEAT = 60 / 108, FPS = 30;
 const NAVY = '#142b4a', ORANGE = '#ff7a30', WHITE = '#ffffff';
@@ -75,6 +75,8 @@ function signoff(b) {
   const word = (t, y, size, sp, col, from) => { g.globalAlpha = out(prog(b, from, from + .8)); g.font = `600 ${size}px Inter`; g.letterSpacing = `${sp}px`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = col; g.fillText(t, W / 2 + sp / 2, y); g.letterSpacing = '0px'; g.globalAlpha = 1; };
   word('EVENT FLOW', 580, 76, 22, '#1d3a80', 64.4); word('GHANA', 652, 40, 24, '#4a90d9', 64.7);
   [['Find them.', 65.5, NAVY], ['Talk price.', 66.5, NAVY], ['Book.', 67.5, ORANGE]].forEach(([t, f, c], i) => type(b, f, [t], { x: W / 2, align: 'center', y: 890 + i * 150, size: 136, fill: c }));
+  // the music licence (CC BY 4.0) requires this credit
+  g.font = '500 25px Inter'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#64748b'; g.fillText('Music: “Afrobeast” by Joseph Sacco, CC BY 4.0, edited', W / 2, 1888);
   // the same photos people see on the site, rolling past
   const names = ['kente', 'dj', 'stage', 'bride', 'food', 'party', 'beach'], pw = 330, gap = 20, total = names.length * (pw + gap), slide = out(prog(b, 64, 66));
   names.forEach((n, i) => { const x = ((i * (pw + gap) - (b - 64) * 46) % total + total) % total - pw; if (x < W) { g.save(); g.beginPath(); g.roundRect(x, 1400 + (1 - slide) * 560, pw, 440, 30); g.clip(); cover(photo[n], ...FOCUS[n], 1.02, x, 1400 + (1 - slide) * 560, pw, 440); g.restore(); } });

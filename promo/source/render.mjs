@@ -1,5 +1,5 @@
 // Renders film.js frame by frame in headless Chromium and pipes it to ffmpeg.
-// node render.mjs out.mp4 music.wav logo.png assetDir        full film
+// node render.mjs out.mp4 song.wav logo.png assetDir        full film
 // node render.mjs --stills dir logo.png assetDir 3 12.5 ...  single frames, given in beats
 // assetDir holds media/*.jpg (the site's photos) and rec/<clip>/0000.jpg (recordings and the Accra video).
 import http from 'node:http';
