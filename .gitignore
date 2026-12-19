@@ -7,3 +7,6 @@ node_modules/
 .neon
 
 .vercel
+
+# Rendered advert videos (built from promo/source)
+promo/*.mp4
