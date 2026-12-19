@@ -23,6 +23,7 @@ const VenueDashboard = lazy(() => import("./pages/VenueDashboard"));
 const VenueRegistration = lazy(() => import("./pages/VenueRegistration"));
 const VenueDetails = lazy(() => import("./pages/VenueDetails"));
 const Venues = lazy(() => import("./pages/Venues"));
+const Stays = lazy(() => import("./pages/Stays"));
 
 const OrganizerDashboard = lazy(() => import("./pages/OrganizerDashboard"));
 const Me = lazy(() => import("./pages/Me"));
@@ -88,6 +89,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/discover" element={<Discover />} />
           <Route path="/discover/venues" element={<Venues />} />
+          <Route path="/discover/stays" element={<Stays />} />
           <Route path="/venues" element={<Navigate to="/discover/venues" replace />} />
           <Route path="/venues/:id" element={<VenueDetails />} />
           <Route path="/vendor/:id" element={<VendorProfile />} />

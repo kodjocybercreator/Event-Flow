@@ -6,6 +6,7 @@ import MapToggle from "../components/discover/MapToggle";
 import { Icon } from "../components/ui/Icon";
 import { isVenueVisible } from "../lib/listings";
 import { createAccessChecker } from "../lib/access";
+import { isStay } from "../lib/stays";
 
 const SAVED_ITEMS_PREFIX = "eventflowSavedItems_";
 
@@ -98,7 +99,7 @@ export default function Venues() {
         );
 
         const check = createAccessChecker();
-        setVenues(savedVenues.filter((venue) => isVenueVisible(venue, check)));
+        setVenues(savedVenues.filter((venue) => !isStay(venue) && isVenueVisible(venue, check)));
       } catch (error) {
         console.error("Failed to load venues:", error);
         setVenues([]);
@@ -369,7 +370,7 @@ export default function Venues() {
               <DiscoverTabs />
 
               <h1 className="mt-6 text-3xl font-bold leading-tight tracking-tight text-cream sm:text-5xl lg:text-6xl">
-                Venues and places to stay.
+                Venues for your event.
               </h1>
 
               <p className="mt-5 max-w-2xl text-sm leading-7 text-mist sm:text-base">

@@ -106,6 +106,37 @@ export function staySummary(rooms) {
   };
 }
 
+const isoDay = (date) => [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
+
+export function todayISO() {
+  return isoDay(new Date());
+}
+
+export function dayAfter(day) {
+  const date = new Date(`${day}T12:00:00`);
+  if (Number.isNaN(date.getTime())) return "";
+  date.setDate(date.getDate() + 1);
+  return isoDay(date);
+}
+
+/* Place search: every word must appear, and the rooms must sleep the group. */
+export function matchesStaySearch(venue, { where = "", guests = "" } = {}) {
+  const text = [venue?.name, venue?.businessName, venue?.location, venue?.city, venue?.region, venue?.venueType]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+  const words = where.toLowerCase().split(/[\s,]+/).filter(Boolean);
+  return words.every((word) => text.includes(word)) && staySummary(venue?.rooms).sleeps >= (Number(guests) || 0);
+}
+
+/* "Sat, 13 Feb 2027 to Mon, 15 Feb 2027 (2 nights)", or "" for event bookings. */
+export function stayDates(booking) {
+  if (booking?.bookingKind !== "stay") return "";
+  const day = (value) =>
+    new Date(`${value}T12:00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  return `${day(booking.checkIn)} to ${day(booking.checkOut)} (${booking.nights} night${booking.nights === 1 ? "" : "s"})`;
+}
+
 export function nightsBetween(checkIn, checkOut) {
   const start = new Date(`${checkIn}T12:00:00`);
   const end = new Date(`${checkOut}T12:00:00`);
@@ -125,7 +156,7 @@ export function sleepsLabel(sleeps) {
 export function checkStayRequest(form, venue) {
   const rooms = Array.isArray(venue?.rooms) ? venue.rooms : [];
   const room = rooms.find((item) => String(item.id) === String(form.roomId));
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayISO();
 
   if (!form.checkIn || !form.checkOut) return { error: "Choose your check-in and check-out dates." };
   if (form.checkIn < today) return { error: "Check-in can't be in the past." };

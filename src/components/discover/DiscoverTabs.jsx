@@ -1,9 +1,10 @@
 import { NavLink } from "react-router-dom";
 
-/* Vendors and venues both live under Discover. */
+/* Vendors, venues and places to stay all live under Discover. */
 const TABS = [
   { label: "Vendors", to: "/discover", end: true },
-  { label: "Venues & stays", to: "/discover/venues" },
+  { label: "Venues", to: "/discover/venues" },
+  { label: "Places to stay", to: "/discover/stays" },
 ];
 
 export default function DiscoverTabs() {
@@ -15,7 +16,7 @@ export default function DiscoverTabs() {
           to={tab.to}
           end={tab.end}
           className={({ isActive }) =>
-            `rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
+            `whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition-colors sm:px-4 ${
               isActive ? "bg-ink text-raised" : "text-mist hover:text-cream"
             }`
           }

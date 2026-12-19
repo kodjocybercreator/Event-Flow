@@ -1,4 +1,4 @@
-import { nightsBetween, sleepsLabel, staySummary } from "../../lib/stays";
+import { dayAfter, nightsBetween, sleepsLabel, staySummary, todayISO } from "../../lib/stays";
 
 const money = (value) => `GH₵ ${Number(value || 0).toLocaleString("en-GH")}`;
 
@@ -61,7 +61,7 @@ export function StayRequestFields({ venue, formData, onChange }) {
   const rooms = Array.isArray(venue?.rooms) ? venue.rooms : [];
   const room = rooms.find((item) => String(item.id) === String(formData.roomId));
   const nights = nightsBetween(formData.checkIn, formData.checkOut);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayISO();
   const roomCount = Math.max(1, Number(formData.roomCount) || 1);
 
   return (
@@ -72,7 +72,7 @@ export function StayRequestFields({ venue, formData, onChange }) {
       </label>
       <label className="block text-sm font-semibold text-mist">
         Check-out <span className="text-gold">*</span>
-        <input type="date" name="checkOut" min={formData.checkIn || today} value={formData.checkOut} onChange={onChange} className="form-input mt-2" />
+        <input type="date" name="checkOut" min={formData.checkIn ? dayAfter(formData.checkIn) : today} value={formData.checkOut} onChange={onChange} className="form-input mt-2" />
       </label>
 
       <label className="block text-sm font-semibold text-mist sm:col-span-2">

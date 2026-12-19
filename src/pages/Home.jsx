@@ -228,6 +228,20 @@ export default function Home() {
               ))}
             </div>
 
+            <Link
+              to="/discover/stays"
+              className="group mt-6 flex items-center gap-4 rounded-2xl border border-line bg-surface p-4 transition-colors hover:border-gold/50 sm:mt-8 sm:p-6"
+            >
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gold/10 text-2xl text-gold">
+                <Icon name="bed" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold sm:text-lg">Need a place to stay for the night?</span>
+                <span className="mt-0.5 block text-sm text-mist">Book a hotel, guest house or apartment for you or your guests.</span>
+              </span>
+              <Icon name="arrow-right" className="shrink-0 text-xl text-gold-dim" />
+            </Link>
+
             <div className="mt-8 flex flex-wrap gap-2">
               <span className="mr-1 self-center text-sm text-mist">Also:</span>
               {otherOccasions.map((name) => (

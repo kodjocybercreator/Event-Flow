@@ -4,6 +4,7 @@ import Navbar from "../components/Navbar";
 import ProfileNudge from "../components/ProfileNudge";
 import { sendExternalNotification, withDelivery } from "../lib/notifications";
 import { Icon } from "../components/ui/Icon";
+import { stayDates } from "../lib/stays";
 
 const BOOKINGS_KEY = "eventflowBookings";
 const QUOTATIONS_KEY = "eventflowQuotations";
@@ -2354,6 +2355,7 @@ function BookingNegotiationCard({
           <Detail
             label="Date"
             value={
+              stayDates(booking) ||
               booking?.eventDate ||
               "Not provided"
             }

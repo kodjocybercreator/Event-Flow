@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import { Icon } from "../components/ui/Icon";
+import { stayDates } from "../lib/stays";
 
 const BOOKINGS_KEY = "eventflowBookings";
 const LATEST_BOOKING_KEY = "eventflowLatestBooking";
@@ -348,7 +349,7 @@ export default function BookingSuccess() {
             </p>
 
             <h1 className="mt-2 text-3xl font-bold tracking-tight text-cream sm:text-4xl">
-              Your event request is on its way
+              Your {booking.bookingKind === "stay" ? "stay" : "event"} request is on its way
             </h1>
 
             <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-mist sm:text-base">
@@ -356,7 +357,7 @@ export default function BookingSuccess() {
               <span className="font-semibold text-mist">
                 {providerName}
               </span>
-              . They can review your event requirements and
+              . They can review your {booking.bookingKind === "stay" ? "dates" : "event requirements"} and
               respond with a quotation.
             </p>
 
@@ -435,13 +436,13 @@ export default function BookingSuccess() {
           <section className="rounded-2xl border border-line bg-raised p-6 shadow-sm sm:p-8">
             <SectionHeading
               eyebrow="Your request"
-              title="Event details"
+              title={booking.bookingKind === "stay" ? "Stay details" : "Event details"}
               description="The information you submitted to the provider."
             />
 
             <div className="mt-5">
               <DetailRow
-                label="Event name"
+                label={booking.bookingKind === "stay" ? "Room" : "Event name"}
                 value={booking.eventName}
                 highlight
               />
@@ -452,21 +453,22 @@ export default function BookingSuccess() {
               />
 
               <DetailRow
-                label="Event date"
-                value={formatDate(
-                  booking.eventDate
-                )}
+                label={stayDates(booking) ? "Dates" : "Event date"}
+                value={
+                  stayDates(booking) ||
+                  formatDate(booking.eventDate)
+                }
               />
 
               <DetailRow
-                label="Event time"
+                label={booking.bookingKind === "stay" ? "Check-in from" : "Event time"}
                 value={formatTime(
                   booking.eventTime
                 )}
               />
 
               <DetailRow
-                label="Expected guests"
+                label={booking.bookingKind === "stay" ? "People staying" : "Expected guests"}
                 value={
                   booking.guestCount
                     ? `${Number(

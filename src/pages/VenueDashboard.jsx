@@ -7,6 +7,7 @@ import CommissionPanel from "../components/billing/CommissionPanel";
 import { sendExternalNotification, withDelivery } from "../lib/notifications";
 import CommissionStatus from "../components/CommissionStatus";
 import { Icon } from "../components/ui/Icon";
+import { stayDates } from "../lib/stays";
 import { DRAFT, PUBLISHED, isPublished } from "../lib/listings";
 
 /* ============================================================
@@ -1062,9 +1063,9 @@ export default function VenueDashboard() {
 
           <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="rounded-xl bg-surface p-3">
-              <p className="text-xs text-mist">Event date</p>
+              <p className="text-xs text-mist">{stayDates(booking) ? "Dates" : "Event date"}</p>
               <p className="mt-1 text-sm font-semibold text-cream">
-                {formatDate(booking.eventDate || booking.date)}
+                {stayDates(booking) || formatDate(booking.eventDate || booking.date)}
               </p>
             </div>
 
@@ -1687,8 +1688,8 @@ export default function VenueDashboard() {
 
                       <div className="space-y-1 text-sm text-mist">
                         <p>
-                          <span className="font-semibold">Event date:</span>{" "}
-                          {formatDate(booking.eventDate || booking.date)}
+                          <span className="font-semibold">{stayDates(booking) ? "Dates" : "Event date"}:</span>{" "}
+                          {stayDates(booking) || formatDate(booking.eventDate || booking.date)}
                         </p>
 
                         <p>
@@ -2040,13 +2041,14 @@ export default function VenueDashboard() {
                 </p>
 
                 <p className="mt-3 text-sm text-mist">
-                  Event date
+                  {stayDates(selectedBooking) ? "Dates" : "Event date"}
                 </p>
                 <p className="mt-1 font-semibold text-cream">
-                  {formatDate(
-                    selectedBooking.eventDate ||
-                      selectedBooking.date
-                  )}
+                  {stayDates(selectedBooking) ||
+                    formatDate(
+                      selectedBooking.eventDate ||
+                        selectedBooking.date
+                    )}
                 </p>
 
                 {getOrganizerCounterPrice(selectedBooking) && (
@@ -2216,11 +2218,13 @@ export default function VenueDashboard() {
                     value: selectedBooking.eventType,
                   },
                   {
-                    label: "Event date",
-                    value: formatDate(
-                      selectedBooking.eventDate ||
-                        selectedBooking.date
-                    ),
+                    label: stayDates(selectedBooking) ? "Dates" : "Event date",
+                    value:
+                      stayDates(selectedBooking) ||
+                      formatDate(
+                        selectedBooking.eventDate ||
+                          selectedBooking.date
+                      ),
                   },
                   {
                     label: "Event location",
@@ -2230,7 +2234,7 @@ export default function VenueDashboard() {
                       "Not specified",
                   },
                   {
-                    label: "Expected guests",
+                    label: stayDates(selectedBooking) ? "People staying" : "Expected guests",
                     value:
                       selectedBooking.guestCount ||
                       selectedBooking.guests ||

@@ -1,6 +1,6 @@
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
-import { checkStayRequest, isStay, staySummary } from "../lib/stays";
+import { checkStayRequest, dayAfter, isStay, staySummary } from "../lib/stays";
 import { StayRequestFields, StayRooms } from "../components/stays/StayDetails";
 import Navbar from "../components/Navbar";
 import { PlaceMap } from "../components/map/MapView";
@@ -131,15 +131,19 @@ export default function VenueDetails() {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
+  // Dates and people chosen on the "Places to stay" search carry over.
+  const [searchParams] = useSearchParams();
+  const location = useLocation();
+
   const [formData, setFormData] = useState({
     eventName: "",
     eventType: "",
     eventDate: "",
     eventTime: "",
-    guestCount: "",
+    guestCount: searchParams.get("guests") || "",
     message: "",
-    checkIn: "",
-    checkOut: "",
+    checkIn: searchParams.get("checkIn") || "",
+    checkOut: searchParams.get("checkOut") || "",
     roomId: "",
     roomCount: "1",
   });
@@ -451,6 +455,10 @@ export default function VenueDetails() {
     setFormData((previous) => ({
       ...previous,
       [name]: value,
+      // Picking a check-in date assumes one night until told otherwise.
+      ...(name === "checkIn" && value && !(previous.checkOut > value)
+        ? { checkOut: dayAfter(value) }
+        : {}),
     }));
 
     if (error) {
@@ -468,7 +476,7 @@ export default function VenueDetails() {
     const currentUser = getCurrentUser();
 
     if (!currentUser) {
-      navigate("/login");
+      navigate("/login", { state: { from: `${location.pathname}${location.search}` } });
       return;
     }
 
@@ -504,7 +512,7 @@ export default function VenueDetails() {
     const currentUser = getCurrentUser();
 
     if (!currentUser) {
-      navigate("/login");
+      navigate("/login", { state: { from: `${location.pathname}${location.search}` } });
       return;
     }
 
@@ -1024,17 +1032,17 @@ export default function VenueDetails() {
             <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
               <div>
                 <p className="text-xs font-bold text-gold">
-                  Event venue
+                  {stay ? "Place to stay" : "Event venue"}
                 </p>
 
                 <h2 className="mt-2 text-2xl font-bold tracking-tight text-cream sm:text-3xl">
-                  A place for your next event
+                  {stay ? "Rooms for the night" : "A place for your next event"}
                 </h2>
 
                 <p className="mt-3 max-w-2xl text-sm leading-6 text-mist">
-                  Explore the venue details and photo gallery below.
-                  When you're ready, send a booking request and let
-                  the venue owner review your event requirements.
+                  {stay
+                    ? "See the rooms and nightly prices below, then choose your dates. The owner confirms your booking."
+                    : "Explore the venue details and photo gallery below. When you're ready, send a booking request and let the venue owner review your event requirements."}
                 </p>
               </div>
 

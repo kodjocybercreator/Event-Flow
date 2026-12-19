@@ -20,6 +20,7 @@ const columns = [
     links: [
       { label: 'Discover providers', to: '/discover' },
       { label: 'Browse venues', to: '/discover/venues' },
+      { label: 'Places to stay', to: '/discover/stays' },
       { label: 'How booking works', to: '/#how-it-works' },
       { label: 'Create an account', to: '/register' },
     ],
