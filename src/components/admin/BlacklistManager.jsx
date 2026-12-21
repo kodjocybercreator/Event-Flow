@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { blacklistAccount, getBlacklist, isBlacklisted, liftBlacklist } from "../../lib/blacklist";
+import { blockPerson, getBlacklist, isBlacklisted, unblockPerson } from "../../lib/blacklist";
 import { useLiveValue } from "../../lib/useLive";
 
 const readBlacklist = () => getBlacklist();
@@ -8,7 +8,8 @@ function accountName(account) {
   return (
     account.businessName ||
     [account.firstName, account.lastName].filter(Boolean).join(" ") ||
-    account.email
+    account.email ||
+    account.phone
   );
 }
 
@@ -18,12 +19,13 @@ const TYPE_LABEL = { organizer: "Organizer", vendor: "Vendor", venue: "Venue own
  * Blacklisting blocks sign-in, hides the person's listings and stops the
  * same email or phone from registering again. It can be lifted.
  */
-export default function BlacklistManager({ accounts, adminEmail }) {
+export default function BlacklistManager({ accounts, shared }) {
   const blacklist = useLiveValue(readBlacklist);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(null);
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
   const matches = useMemo(() => {
     const text = query.trim().toLowerCase();
@@ -38,25 +40,42 @@ export default function BlacklistManager({ accounts, adminEmail }) {
       .slice(0, 6);
   }, [accounts, blacklist, query]);
 
-  const confirmBlacklist = (event) => {
+  // Someone who signed up on another phone isn't in this list, so an email or number can be typed in.
+  const typed = query.trim();
+  const typedPerson = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(typed)
+    ? { email: typed }
+    : /^[+\d\s()-]{9,20}$/.test(typed)
+      ? { phone: typed }
+      : null;
+
+  const confirmBlacklist = async (event) => {
     event.preventDefault();
     if (reason.trim().length < 5) {
       setError("Write a short reason so you remember why later.");
       return;
     }
+    setBusy(true);
     try {
-      blacklistAccount(selected, reason, adminEmail);
+      await blockPerson(selected, reason, shared);
       setSelected(null);
       setReason("");
       setQuery("");
       setError("");
     } catch (blacklistError) {
       setError(blacklistError.message);
+    } finally {
+      setBusy(false);
     }
   };
 
-  const lift = (entry) => {
-    if (window.confirm(`Let ${entry.name} use EventFlow again?`)) liftBlacklist(entry.id);
+  const lift = async (entry) => {
+    if (!window.confirm(`Let ${entry.name} use EventFlow again?`)) return;
+    setError("");
+    try {
+      await unblockPerson(entry.id, shared);
+    } catch (liftError) {
+      setError(liftError.message);
+    }
   };
 
   return (
@@ -70,7 +89,8 @@ export default function BlacklistManager({ accounts, adminEmail }) {
       {selected ? (
         <form onSubmit={confirmBlacklist} className="mt-4 rounded-xl border border-rose/30 bg-rose/5 p-4">
           <p className="text-sm text-cream">
-            Blacklist <strong>{accountName(selected)}</strong> ({selected.email})?
+            Blacklist <strong>{accountName(selected)}</strong>
+            {selected.email && accountName(selected) !== selected.email && ` (${selected.email})`}?
           </p>
           <label htmlFor="blacklist-reason" className="mt-3 block text-xs text-mist">
             Reason (only admins see this)
@@ -85,8 +105,8 @@ export default function BlacklistManager({ accounts, adminEmail }) {
           />
           {error && <p role="alert" className="mt-2 text-xs text-rose">{error}</p>}
           <div className="mt-3 flex gap-2">
-            <button type="submit" className="rounded-lg bg-rose px-3 py-2 text-sm font-semibold text-raised">
-              Blacklist
+            <button type="submit" disabled={busy} className="rounded-lg bg-rose-700 px-3 py-2 text-sm font-semibold text-raised disabled:opacity-60">
+              {busy ? "Saving..." : "Blacklist"}
             </button>
             <button
               type="button"
@@ -103,7 +123,7 @@ export default function BlacklistManager({ accounts, adminEmail }) {
       ) : (
         <div className="mt-4">
           <label htmlFor="blacklist-search" className="text-xs text-mist">
-            Find an account by name, email or phone
+            Search for an account, or type the person's email or phone number
           </label>
           <input
             id="blacklist-search"
@@ -133,9 +153,18 @@ export default function BlacklistManager({ accounts, adminEmail }) {
               ))}
             </ul>
           )}
-          {query.trim().length >= 2 && matches.length === 0 && (
-            <p className="mt-2 text-sm text-mist">No matching accounts.</p>
+          {typed.length >= 2 && matches.length === 0 && (
+            typedPerson && !isBlacklisted(typedPerson, blacklist) ? (
+              <button type="button" onClick={() => setSelected(typedPerson)} className="mt-3 rounded-lg border border-rose-300 px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose/5">
+                Blacklist {typed}
+              </button>
+            ) : (
+              <p className="mt-2 text-sm text-mist">
+                {typedPerson ? "Already blacklisted." : "No matching accounts here. Type their full email or phone number to blacklist them."}
+              </p>
+            )
           )}
+          {error && <p role="alert" className="mt-2 text-sm text-rose-700">{error}</p>}
         </div>
       )}
 
@@ -151,7 +180,8 @@ export default function BlacklistManager({ accounts, adminEmail }) {
               <li key={entry.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
                 <div className="min-w-0">
                   <p className="text-sm text-cream">
-                    {entry.name} <span className="text-mist">({entry.email})</span>
+                    {entry.name}{" "}
+                    {entry.email && entry.email !== entry.name && <span className="text-mist">({entry.email})</span>}
                   </p>
                   <p className="text-xs text-mist">
                     {entry.reason || "No reason given"}, since{" "}

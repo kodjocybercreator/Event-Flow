@@ -13,6 +13,7 @@
     "@neon/config": "^1.13.2",
     "@neon/env": "^2.1.2",
     "@tailwindcss/vite": "^4.3.3",
+    "@vercel/blob": "^3.0.1",
     "framer-motion": "^14.9.0",
     "leaflet": "^1.9.4",
     "nodemailer": "^10.6.7",

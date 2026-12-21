@@ -9,6 +9,9 @@ import { useLiveValue } from "../lib/useLive";
 import CommissionAdmin from "../components/admin/CommissionAdmin";
 import AdminSettings from "../components/admin/AdminSettings";
 import BlacklistManager from "../components/admin/BlacklistManager";
+import SharedNotice from "../components/admin/SharedNotice";
+import ThemeManager from "../components/admin/ThemeManager";
+import { useSharedSite } from "../components/admin/useSharedSite";
 
 const readCommissionSummary = () => summarizeCommission();
 import { Icon } from "../components/ui/Icon";
@@ -257,6 +260,8 @@ export default function AdminDashboard({ session, onSignOut }) {
   const [selectedVenue, setSelectedVenue] = useState(null);
   const [selectedVenueImageIndex, setSelectedVenueImageIndex] =
     useState(0);
+
+  const shared = useSharedSite();
 
   const loadData = useCallback(() => {
     try {
@@ -728,6 +733,16 @@ export default function AdminDashboard({ session, onSignOut }) {
       count: accounts.length,
     },
     {
+      id: "blacklist",
+      label: "Blacklist",
+      icon: "lock",
+    },
+    {
+      id: "theme",
+      label: "Festival theme",
+      icon: "sparkle",
+    },
+    {
       id: "commission",
       label: "Commission",
       icon: "tag",
@@ -752,6 +767,8 @@ export default function AdminDashboard({ session, onSignOut }) {
     live: "Live bookings & events",
     bookings: "Bookings",
     users: "Users",
+    blacklist: "Blacklist",
+    theme: "Festival theme",
     security: "Security & Audit",
     commission: "Commission",
     settings: "Settings",
@@ -837,7 +854,7 @@ export default function AdminDashboard({ session, onSignOut }) {
           </div>
         </div>
 
-        <div className="px-4 py-5">
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5">
           <div className="mb-3 px-3 text-xs font-semibold text-mist">
             Management
           </div>
@@ -908,7 +925,7 @@ export default function AdminDashboard({ session, onSignOut }) {
             className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-fog transition hover:bg-rose/100/10 hover:text-rose"
           >
             <span><Icon name="logout" /></span>
-            Sign out
+            Log out
           </button>
         </div>
       </aside>
@@ -938,9 +955,17 @@ export default function AdminDashboard({ session, onSignOut }) {
               </div>
             </div>
 
-            <div className="relative">
+            <div className="relative flex items-center gap-2 sm:gap-3">
               <button
                 type="button"
+                onClick={logout}
+                className="flex h-11 items-center gap-2 whitespace-nowrap rounded-xl border border-line bg-raised px-3 text-sm font-semibold text-cream shadow-sm transition hover:border-rose hover:text-rose-700 sm:px-4"
+              >
+                <Icon name="logout" /> Log out
+              </button>
+              <button
+                type="button"
+                aria-label="Notifications"
                 onClick={() =>
                   setNotificationOpen(!notificationOpen)
                 }
@@ -957,7 +982,7 @@ export default function AdminDashboard({ session, onSignOut }) {
               </button>
 
               {notificationOpen && (
-                <div className="absolute right-0 mt-3 w-[360px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-line bg-raised shadow-lg">
+                <div className="absolute right-0 top-full mt-3 w-[360px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-line bg-raised shadow-lg">
                   <div className="flex items-center justify-between border-b border-line px-4 py-4">
                     <div>
                       <p className="font-bold text-cream">
@@ -2085,8 +2110,30 @@ export default function AdminDashboard({ session, onSignOut }) {
                   </div>
                 )}
               </section>
+            </div>
+          )}
 
-              <BlacklistManager accounts={accounts} adminEmail={admin?.email} />
+          {activeSection === "blacklist" && (
+            <div className="space-y-6">
+              <PageHeader
+                eyebrow="Whole site"
+                title="Blacklist"
+                description="Block someone from signing in or signing up again. You can lift it at any time."
+              />
+              <SharedNotice shared={shared} />
+              {shared.status !== "loading" && <BlacklistManager accounts={accounts} shared={shared.status === "ready"} />}
+            </div>
+          )}
+
+          {activeSection === "theme" && (
+            <div className="space-y-6">
+              <PageHeader
+                eyebrow="Whole site"
+                title="Festival theme"
+                description="Dress the whole site for a holiday or festival, with a greeting on every page."
+              />
+              <SharedNotice shared={shared} />
+              {shared.status !== "loading" && <ThemeManager shared={shared.status === "ready"} />}
             </div>
           )}
 

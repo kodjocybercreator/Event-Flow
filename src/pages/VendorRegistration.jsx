@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
-import { isBlacklisted } from "../lib/blacklist";
+import { checkBlacklisted } from "../lib/blacklist";
 import Footer from "../components/Footer";
 import { Icon } from "../components/ui/Icon";
 
@@ -685,7 +685,7 @@ export default function VendorRegistration() {
             email
         );
 
-      if (isBlacklisted({ email, phone })) {
+      if (await checkBlacklisted({ email, phone })) {
         setError(
           "We can't open an account with these details. If you think this is a mistake, contact EventFlow support."
         );

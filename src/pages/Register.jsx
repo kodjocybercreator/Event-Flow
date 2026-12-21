@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
-import { isBlacklisted } from "../lib/blacklist";
+import { checkBlacklisted } from "../lib/blacklist";
 import Footer from "../components/Footer";
 import { Icon } from "../components/ui/Icon";
 import { LogoMark } from "../components/Logo";
@@ -39,7 +39,7 @@ export default function Register() {
     setError("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
@@ -155,7 +155,7 @@ export default function Register() {
             .toLowerCase() === email
       );
 
-      if (isBlacklisted({ email, phone })) {
+      if (await checkBlacklisted({ email, phone })) {
         setError(
           "We can't open an account with these details. If you think this is a mistake, contact EventFlow support."
         );

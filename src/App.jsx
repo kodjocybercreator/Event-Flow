@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Navigate, Routes, Route, useLocation } from "react-router-dom";
 import ProtectedRoute from "./components/ProtectedRoute";
+import SiteTheme from "./components/theme/SiteTheme";
 
 /*
  * Every page is loaded on demand so visitors only download the page
@@ -81,6 +82,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <ScrollManager />
+      <SiteTheme />
       <Suspense fallback={<PageLoader />}>
         <Routes>
           {/* Public website */}

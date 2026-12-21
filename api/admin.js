@@ -10,38 +10,11 @@
  * nobody can sign in. The session is a signed cookie that page scripts cannot
  * read; its key comes from the password, so changing that ends every session.
  */
-import { createHash, createHmac, scryptSync, timingSafeEqual } from "node:crypto";
+import { MIN_LENGTH, SESSION_MS, readSession, same, setCookie, sign } from "../server/adminSession.js";
 
-const COOKIE = "eventflow_admin";
-const SESSION_MS = 8 * 60 * 60 * 1000;
-const MIN_LENGTH = 12;
 const MAX_FAILURES = 8; // wrong passwords per IP per window, on each server instance
 const WINDOW_MS = 15 * 60 * 1000;
 const failures = new Map();
-
-let cached = { password: null, key: null };
-function signingKey(password) {
-  if (cached.password !== password) cached = { password, key: scryptSync(password, "eventflow-admin-session", 32) };
-  return cached.key;
-}
-
-const sign = (password, expires) => createHmac("sha256", signingKey(password)).update(String(expires)).digest("hex");
-
-function same(a, b) {
-  const digest = (value) => createHash("sha256").update(String(value)).digest();
-  return timingSafeEqual(digest(a), digest(b));
-}
-
-function readSession(req, password) {
-  const cookies = String(req.headers.cookie || "").split(/;\s*/);
-  const value = cookies.find((part) => part.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1) || "";
-  const [expires, signature] = value.split(".");
-  if (!/^\d+$/.test(expires || "") || !signature || Number(expires) <= Date.now()) return 0;
-  return same(signature, sign(password, expires)) ? Number(expires) : 0;
-}
-
-const setCookie = (res, value, seconds) =>
-  res.setHeader("Set-Cookie", `${COOKIE}=${value}; Path=/api; HttpOnly; Secure; SameSite=Strict; Max-Age=${seconds}`);
 
 function recentFailures(ip) {
   const entry = failures.get(ip);
@@ -64,7 +37,11 @@ export default async function handler(req, res) {
   const password = process.env.ADMIN_PASSWORD || "";
   if (password.length < MIN_LENGTH) {
     if (password) console.error(`ADMIN_PASSWORD must be at least ${MIN_LENGTH} characters; admin sign-in is off.`);
-    return res.status(503).json({ error: "Admin sign-in has not been set up yet." });
+    return res.status(503).json({
+      error: password
+        ? `The admin password that was set is too short. It needs at least ${MIN_LENGTH} characters.`
+        : "Admin sign-in has not been set up yet.",
+    });
   }
 
   if (req.method === "GET") {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import Navbar from "../components/Navbar";
-import { isBlacklisted } from "../lib/blacklist";
+import { checkBlacklisted } from "../lib/blacklist";
 import { Icon } from "../components/ui/Icon";
 import { LogoMark } from "../components/Logo";
 
@@ -79,7 +79,7 @@ export default function Login() {
   // LOGIN
   // ============================================================
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     setError("");
@@ -200,7 +200,7 @@ export default function Login() {
         return;
       }
 
-      if (isBlacklisted(user)) {
+      if (await checkBlacklisted(user)) {
         setError(
           "This account has been suspended. If you think this is a mistake, contact EventFlow support."
         );
